@@ -6,7 +6,7 @@ Las fases van en orden. Cada una termina con la app funcionando y sus criterios 
 |---|---|---|
 | F0 y F1 | Hechas | Pendiente |
 | F2 a F5 | Hechas el 2026-12-23 | Pendiente |
-| F6 | Ajustes y arranque automático, hechos el 2026-12-23 | Pendiente |
+| F6 | Ajustes, arranque automático, icono e idiomas, hechos el 2026-12-23 | Pendiente |
 | F7 en adelante | Sin empezar | — |
 
 F2 a F5 se adelantaron por encargo, sin esperar a la validación de F1. Ninguna fase está cerrada hasta que confirmes lo tuyo en [VALIDATION.md](VALIDATION.md).
@@ -111,16 +111,17 @@ En la primera revisión visual la isla sobresalía por la derecha. Está corregi
 
 ## F6 · Ajustes y cierre del MVP
 
-**Empezada por encargo el 2026-12-23. Validación manual pendiente:** V6.1 y V6.2.
+**Empezada por encargo el 2026-12-23. Validación manual pendiente:** de V6.1 a V6.5.
 
 - ~~Ventana de Ajustes: Isla, Mascota y General.~~ Hecha.
 - ~~Arranque automático.~~ Hecho, sin probar con un inicio de sesión real.
 - Arte definitivo de Milo, según lo validado en F4 y F5.
-- Icono de la app (`iconutil`).
+- ~~Icono de la app.~~ Hecho con `scripts/make-icon.swift`, a partir del dibujo de Milo. Falta que lo valides (V6.4).
+- ~~App en inglés y español.~~ Hecha. Falta V6.5.
 - Prueba de 24 h y revisión de fugas con `leaks` y `footprint`.
 - Recomendado: instalar Xcode para usar Instruments.
 
-- Código abierto: README y licencia preparados. Falta publicar.
+- ~~Código abierto.~~ Publicado el 2026-12-23 como PetNotch, con licencia MIT.
 
 **Hecho cuando:** todos los requisitos **M** están superados.
 

@@ -153,6 +153,17 @@ Solo si tienes uno. Si no, se queda pendiente: no se da por bueno. Con las guía
 
 **Debe pasar:** la línea no se mueve.
 
+3. Con la barra oculta y el cursor lejos de ella, sube y baja el volumen con el teclado.
+
+**Debe pasar:** el aviso sale completo, con el icono a la izquierda y la barra de nivel a la derecha. Antes salía sin la barra.
+
+### V1.11 · Sesión bloqueada · Pendiente
+
+1. Bloquea la pantalla con Control + Comando + Q, espera cinco segundos y desbloquéala.
+2. Ejecuta `/usr/bin/log show --last 2m --predicate 'subsystem == "com.yojoalabs.projectisland" && category == "island"'`.
+
+**Debe pasar:** el registro dice "idle → hidden" unos dos segundos después de bloquear y "hidden → idle" al desbloquear. La isla responde al cursor nada más volver.
+
 ## F2 · Estados y animación
 
 ### V2.1 · Recorrido por los estados · Pendiente
@@ -319,7 +330,7 @@ Usa el Mac como siempre, con Milo puesto.
 
 ### V6.1 · Ventana de Ajustes · Pendiente
 
-1. `./scripts/run.sh release`. En el icono de la barra de menús, elige "Ajustes…". Ciérrala y ábrela otra vez haciendo doble clic en `build/PetNotch.app`.
+1. `./scripts/run.sh release`. En el icono de la barra de menús, elige "Settings…" ("Ajustes…" en español). Ciérrala y ábrela otra vez haciendo doble clic en `build/PetNotch.app`.
 2. Apaga y enciende la isla, cada módulo, a Milo y sus animaciones.
 3. Cambia algo desde el menú con la ventana abierta.
 4. Cierra la ventana con Comando + W. Cierra la app y ábrela.
@@ -342,3 +353,19 @@ Mueve la app a Aplicaciones, ábrela desde ahí y activa la opción. Cierra la s
 **2026-12-23:** al usuario le gusta el dibujo de Coco como dálmata. Falta el resto de la prueba.
 
 **Anota** qué cambiarías de cada dibujo: son provisionales, como el de Milo.
+
+### V6.4 · Icono de la app · Pendiente
+
+Mira `build/PetNotch.app` en el Finder, en vista de iconos y de lista. Abre Ajustes y mira el Dock.
+
+**Debe pasar:** se ve a Milo bajo el notch, nítido. En la vista de lista, solo su cara. Si el Finder enseña el genérico, es que guarda el anterior: copia la app a otra carpeta y mírala ahí.
+
+### V6.5 · Idiomas · Pendiente
+
+1. `./scripts/run.sh release`. Este Mac está en inglés, así que la app sale en inglés.
+2. `./scripts/run.sh release -AppleLanguages '(es)'` la abre en español.
+3. En cada una, mira el menú, Ajustes, el panel abierto y el aviso de silencio.
+
+**Debe pasar:** no queda nada en el otro idioma ni ningún texto cortado.
+
+Para dejarla en español y el Mac en inglés: System Settings → General → Language & Region → Applications, y añade PetNotch.

@@ -11,7 +11,7 @@ struct SettingsTests {
         let modules = ModuleRegistry(
             settings: settings, context: ModuleContext(post: { _ in }, end: { _ in }), endAll: { _ in }
         )
-        let island = IslandController(isOnActiveSpace: { _ in true })
+        let island = IslandController(sight: { _ in .clear })
         return SettingsView(
             island: IslandHost(settings: settings, island: island, modules: modules), modules: modules,
             pet: PetHost(settings: settings, breeds: PetAssetManager.breeds(in: petFolder)),

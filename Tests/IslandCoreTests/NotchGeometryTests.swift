@@ -149,6 +149,18 @@ struct TrailingGapTests {
         #expect(geometry.trailingGap(before: [item(1211)], whenEmpty: .infinity) == 264)
     }
 
+    @Test("Distingue una barra de menús oculta de una a la vista", arguments: [
+        (1073, true),   // en su sitio
+        (1090, true),   // a medio esconder
+        (1107, false),  // fuera, por arriba
+        (2513, false),  // la de otra pantalla
+    ] as [(CGFloat, Bool)])
+    func menuBar(y: CGFloat, isVisible: Bool) throws {
+        let geometry = try #require(NotchGeometry(airMetrics()))
+        #expect(geometry.hasMenuBar([CGRect(x: 0, y: y, width: 1710, height: 34)]) == isVisible)
+        #expect(!geometry.hasMenuBar([]))
+    }
+
     @Test("Es 0 si un icono toca el notch")
     func overlapping() throws {
         let geometry = try #require(NotchGeometry(airMetrics()))

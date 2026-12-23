@@ -116,7 +116,7 @@ struct ModuleRegistryTests {
 
     @Test("Con la isla apagada no funciona ningún módulo, y lo que se elija vale al encenderla")
     func islandSwitch() throws {
-        let island = IslandController(isOnActiveSpace: { _ in true })
+        let island = IslandController(sight: { _ in .clear })
         island.followsPointer = false
         let modules = registry()
         settings.isIslandEnabled = false
@@ -250,7 +250,7 @@ struct BatteryReadingTests {
     func unknownTime(minutes: Int) {
         let unknown = source.merging([kIOPSTimeToEmptyKey: minutes]) { $1 }
         #expect(BatteryReading(powerSource: unknown)?.minutesLeft == nil)
-        #expect(BatteryReading(powerSource: unknown)?.status == "Con batería")
+        #expect(BatteryReading(powerSource: unknown)?.status == "On battery")
     }
 
     @Test("Ignora lo que no es la batería del Mac o llega incompleto")
@@ -261,12 +261,12 @@ struct BatteryReadingTests {
     }
 
     @Test("Textos", arguments: [
-        (BatteryReading(percent: 80, isPluggedIn: false, isCharging: false, minutesLeft: 850), "Con batería · quedan 14 h 10 min"),
-        (BatteryReading(percent: 80, isPluggedIn: true, isCharging: true, minutesLeft: 120), "Cargando · completa en 2 h"),
-        (BatteryReading(percent: 80, isPluggedIn: true, isCharging: true, minutesLeft: nil), "Cargando"),
-        (BatteryReading(percent: 80, isPluggedIn: true, isCharging: false, minutesLeft: nil), "Conectada, sin cargar"),
-        (BatteryReading(percent: 100, isPluggedIn: true, isCharging: false, minutesLeft: nil), "Cargada"),
-        (BatteryReading(percent: 9, isPluggedIn: false, isCharging: false, minutesLeft: 45), "Con batería · quedan 45 min"),
+        (BatteryReading(percent: 80, isPluggedIn: false, isCharging: false, minutesLeft: 850), "On battery · 14 h 10 min left"),
+        (BatteryReading(percent: 80, isPluggedIn: true, isCharging: true, minutesLeft: 120), "Charging · full in 2 h"),
+        (BatteryReading(percent: 80, isPluggedIn: true, isCharging: true, minutesLeft: nil), "Charging"),
+        (BatteryReading(percent: 80, isPluggedIn: true, isCharging: false, minutesLeft: nil), "Plugged in, not charging"),
+        (BatteryReading(percent: 100, isPluggedIn: true, isCharging: false, minutesLeft: nil), "Charged"),
+        (BatteryReading(percent: 9, isPluggedIn: false, isCharging: false, minutesLeft: 45), "On battery · 45 min left"),
     ])
     func status(reading: BatteryReading, expected: String) {
         #expect(reading.status == expected)
@@ -308,7 +308,7 @@ struct SystemIntegrationTests {
         if let reading = BatteryReading.current { #expect((0...100).contains(reading.percent)) }
     }
 
-    @Test("Porcentajes en español", arguments: [(0.0, "0\u{00A0}%"), (0.454, "45\u{00A0}%"), (0.455, "46\u{00A0}%"), (1.0, "100\u{00A0}%")])
+    @Test("Porcentajes", arguments: [(0.0, "0%"), (0.454, "45%"), (0.455, "46%"), (1.0, "100%")])
     func percent(fraction: Double, expected: String) {
         #expect(Percent.text(fraction) == expected)
     }

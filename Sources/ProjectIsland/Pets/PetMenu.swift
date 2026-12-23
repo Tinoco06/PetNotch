@@ -17,15 +17,15 @@ enum PetMenu {
         }
         guard host.isEnabled else { return [toggle] }
 
-        let breed = submenu("Elegir mascota", host.breeds.map { breed in
+        let breed = submenu(String(localized: "Choose pet"), host.breeds.map { breed in
             NSMenuItem(breed.name, isOn: breed == host.breed) { host.breed = breed }
         })
-        let activity = submenu("Actividad", PetActivity.allCases.map { choice in
+        let activity = submenu(String(localized: "Activity"), PetActivity.allCases.map { choice in
             NSMenuItem(choice.title, isOn: choice == host.activity) { host.activity = choice }
         })
         let away = host.isAway
-            ? NSMenuItem("Mostrar a \(host.name)") { host.show() }
-            : NSMenuItem("Ocultar 1 hora") { host.hide() }
+            ? NSMenuItem(String(localized: "Show \(host.name)")) { host.show() }
+            : NSMenuItem(String(localized: "Hide for 1 hour")) { host.hide() }
         return [toggle, breed, activity, away]
     }
 
@@ -41,9 +41,9 @@ enum PetMenu {
 extension PetActivity {
     var title: String {
         switch self {
-        case .quiet: "Tranquilo"
-        case .normal: "Normal"
-        case .active: "Activo"
+        case .quiet: String(localized: "Quiet")
+        case .normal: String(localized: "Normal")
+        case .active: String(localized: "Active")
         }
     }
 }

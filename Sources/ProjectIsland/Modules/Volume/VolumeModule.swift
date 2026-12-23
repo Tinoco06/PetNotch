@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Enseña los cambios de volumen y permite ajustarlo desde el panel.
 final class VolumeModule: IslandModule {
-    static let descriptor = ModuleDescriptor(id: "volume", name: "Volumen")
+    static let descriptor = ModuleDescriptor(id: "volume", name: String(localized: "Volume"))
 
     private let context: ModuleContext
     private let model = VolumeModel()

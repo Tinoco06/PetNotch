@@ -28,7 +28,7 @@ struct OverlayPanelTests {
 @Suite("Controlador de la isla")
 struct IslandControllerTests {
     private func makeIsland() throws -> IslandController {
-        let island = IslandController(isOnActiveSpace: { _ in true })
+        let island = IslandController(sight: { _ in .clear })
         island.followsPointer = false
         island.update(try farAway(), isDisplayAwake: true)
         return island
@@ -44,6 +44,64 @@ struct IslandControllerTests {
         island.update(nil, isDisplayAwake: true)
         #expect(island.model.phase == .hidden)
         island.update(try farAway(), isDisplayAwake: true)
+        #expect(island.model.phase == .idle)
+    }
+
+    private final class World { var sight = WindowSight.clear }
+
+    private func sightChanged(_ sight: WindowSight, in world: World) {
+        world.sight = sight
+        // Cualquiera de los dos avisos hace que se vuelva a mirar.
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+    }
+
+    @Test("Con la sesión bloqueada se oculta a los dos segundos, y al desbloquear vuelve")
+    func locked() async throws {
+        let world = World()
+        let island = IslandController(sight: { [world] _ in world.sight })
+        island.followsPointer = false
+        island.update(try farAway(), isDisplayAwake: true)
+        sightChanged(.leaving, in: world)
+        #expect(island.model.phase == .idle)
+        try await eventually { island.model.phase == .hidden }
+
+        // Nada la saca mientras dure: ni un aviso, ni que se encienda la pantalla.
+        island.post(Activity(id: "x", module: "x", priority: .ongoing, duration: nil))
+        island.update(try farAway(), isDisplayAwake: true)
+        #expect(island.model.phase == .hidden)
+        sightChanged(.clear, in: world)
+        #expect(island.model.phase == .compact)
+    }
+
+    @Test("Un cambio de escritorio cancelado no la oculta, y a pantalla completa se oculta al momento")
+    func spaces() async throws {
+        let world = World()
+        let island = IslandController(sight: { [world] _ in world.sight })
+        island.followsPointer = false
+        island.update(try farAway(), isDisplayAwake: true)
+        sightChanged(.leaving, in: world)
+        sightChanged(.clear, in: world)
+        try await Task.sleep(for: WindowSight.leavingGrace + .milliseconds(200))
+        #expect(island.model.phase == .idle)
+        sightChanged(.gone, in: world)
+        #expect(island.model.phase == .hidden)
+        sightChanged(.arriving, in: world)
+        #expect(island.model.phase == .hidden)
+        sightChanged(.clear, in: world)
+        #expect(island.model.phase == .idle)
+    }
+
+    @Test("Apagarla y encenderla la devuelve aunque macOS aún no diga que se ve")
+    func reenabled() throws {
+        let world = World()
+        let island = IslandController(sight: { [world] _ in world.sight })
+        island.followsPointer = false
+        island.update(try farAway(), isDisplayAwake: true)
+        island.isEnabled = false
+        sightChanged(.gone, in: world)
+        #expect(island.model.phase == .hidden)
+        world.sight = .leaving
+        island.isEnabled = true
         #expect(island.model.phase == .idle)
     }
 

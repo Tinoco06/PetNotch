@@ -6,7 +6,7 @@ Turns the MacBook notch into a dynamic island, with a pixel art pet living next 
 |:---:|:---:|:---:|
 | **Milo** | **Coco** | **Pipo** |
 
-**Work in progress.** It runs, but on-screen testing isn't finished. So far it has only been tried on a 15" MacBook Air with macOS 26.6. The app's interface is in Spanish for now.
+**Work in progress.** It runs, but on-screen testing isn't finished. So far it has only been tried on a 15" MacBook Air with macOS 26.6. The app is available in English and Spanish, following your Mac's language.
 
 ## What it does
 

@@ -189,7 +189,7 @@ struct PetInteractionTests {
 @Suite("Motor de la mascota")
 struct PetEngineTests {
     /// Si la ventana se puede ver. En las pruebas lo decidimos nosotros.
-    private final class World { var sight = PetEngine.Sight.clear; var gap: CGFloat = 264; var measures = 0 }
+    private final class World { var sight = WindowSight.clear; var gap: CGFloat = 264; var measures = 0 }
     private let world = World()
     private let sprites: PetSprites
     private let stage: PetStage
@@ -242,7 +242,7 @@ struct PetEngineTests {
     }
 
     /// macOS avisa dos veces de cada cambio de escritorio: al empezar el gesto y al terminar.
-    private func spaceChanged(_ sight: PetEngine.Sight) {
+    private func spaceChanged(_ sight: WindowSight) {
         world.sight = sight
         NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
     }
@@ -493,11 +493,11 @@ struct PetHostTests {
 
     @Test("Sin su arte no aparece y el menú dice por qué")
     func missingArt() {
-        let host = makeHost { _ in throw PetManifestError("Falta walk.png o no es una imagen.") }
+        let host = makeHost { _ in throw PetManifestError("walk.png is missing or isn’t an image.") }
         host.update(awake)
         #expect(host.engine == nil)
         let items = PetMenu.items(for: host)
-        #expect(items.first?.subtitle == "Falta walk.png o no es una imagen.")
+        #expect(items.first?.subtitle == "walk.png is missing or isn’t an image.")
         host.stop()
     }
 
@@ -508,13 +508,13 @@ struct PetHostTests {
         func items() -> [NSMenuItem] { PetMenu.items(for: host) }
         func choose(_ item: NSMenuItem?) { _ = item?.target?.perform(item?.action) }
 
-        #expect(items().map(\.title) == ["Milo", "Elegir mascota", "Actividad", "Ocultar 1 hora"])
+        #expect(items().map(\.title) == ["Milo", "Choose pet", "Activity", "Hide for 1 hour"])
         #expect(items()[2].submenu?.items.map(\.state) == [.off, .on, .off])
         choose(items()[2].submenu?.items.last)
         #expect(settings.petActivity == .active)
         choose(items()[3])
         #expect(host.isAway)
-        #expect(items()[3].title == "Mostrar a Milo")
+        #expect(items()[3].title == "Show Milo")
         choose(items()[3])
         #expect(host.engine != nil)
         choose(items()[0])

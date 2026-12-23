@@ -13,8 +13,8 @@ struct SettingsView: View {
         Form {
             Section {
                 Toggle(isOn: $island.isEnabled) {
-                    Text("Isla dinámica")
-                    Text("Avisos y panel junto al notch")
+                    Text("Dynamic island")
+                    Text("Alerts and a panel next to the notch")
                 }
                 ForEach(modules.descriptors, id: \.id) { module in
                     Toggle(isOn: Binding { modules.isOn(module.id) } set: { modules.setEnabled($0, id: module.id) }) {
@@ -24,50 +24,50 @@ struct SettingsView: View {
                     .disabled(!island.isEnabled)
                 }
             } header: {
-                Text("Isla")
+                Text("Island")
             }
 
             Section {
                 Toggle(isOn: $pet.isEnabled) {
-                    Text("Mostrar a \(pet.name)")
+                    Text("Show \(pet.name)")
                     if let failure = pet.failure { Text(failure) }
                 }
                 Group {
                     PetPicker(pet: pet)
-                    Picker("Actividad", selection: $pet.activity) {
+                    Picker("Activity", selection: $pet.activity) {
                         ForEach(PetActivity.allCases, id: \.self) { Text($0.title) }
                     }
                     .pickerStyle(.segmented)
                     .disabled(!pet.isAnimated)
                     Toggle(isOn: $pet.isAnimated) {
-                        Text("Animaciones")
-                        Text("Sin ellas se queda en poses fijas y gasta aún menos")
+                        Text("Animations")
+                        Text("Without them it only holds still poses, and uses even less power")
                     }
-                    LabeledContent(pet.isAway ? "Vuelve en una hora como mucho" : "Descansar de \(pet.name)") {
-                        Button(pet.isAway ? "Mostrar ahora" : "Ocultar 1 hora") { pet.isAway ? pet.show() : pet.hide() }
+                    LabeledContent(pet.isAway ? "Back within an hour" : "Take a break from \(pet.name)") {
+                        Button(pet.isAway ? "Show now" : "Hide for 1 hour") { pet.isAway ? pet.show() : pet.hide() }
                     }
                 }
                 .disabled(!pet.isEnabled)
             } header: {
-                Text("Mascota")
+                Text("Pet")
             }
 
             Section {
                 Toggle(isOn: $fullScreen.isOn) {
-                    Text("Mostrar a pantalla completa")
-                    Text("La isla y la mascota, también sobre vídeos, juegos y presentaciones")
+                    Text("Show over full-screen apps")
+                    Text("The island and the pet, also over videos, games and presentations")
                 }
                 Toggle(isOn: Binding { login.isEnabled } set: { login.set($0) }) {
-                    Text("Abrir al iniciar sesión")
+                    Text("Open at login")
                     if let note = login.note { Text(note) }
                 }
             } header: {
                 Text("General")
             } footer: {
                 HStack {
-                    Text("PetNotch \(Self.version)").foregroundStyle(.secondary)
+                    Text(verbatim: "PetNotch \(Self.version)").foregroundStyle(.secondary)
                     Spacer()
-                    Button("Salir de PetNotch") { NSApp.terminate(nil) }
+                    Button("Quit PetNotch") { NSApp.terminate(nil) }
                 }
                 .padding(.top, 8)
             }

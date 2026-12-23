@@ -87,13 +87,16 @@ public struct NotchGeometry: Sendable, Equatable {
     /// - Parameter whenEmpty: lo que se supone sin iconos a la vista. Por defecto 0: si no se sabe
     ///   qué hay, es más seguro no ocupar nada.
     public func trailingGap(before menuBarItems: [CGRect], whenEmpty: CGFloat = 0) -> CGFloat {
-        let strip = CGRect(
-            x: notch.maxX,
-            y: notch.minY,
-            width: screen.maxX - notch.maxX,
-            height: notch.height
-        )
         let first = menuBarItems.filter { $0.intersects(strip) }.map(\.minX).min()
         return first.map { max(0, $0 - notch.maxX) } ?? whenEmpty
+    }
+
+    /// Si alguna de esas barras de menús está a la vista junto al notch. Cuando se oculta sola, macOS
+    /// la retira o la saca de la pantalla.
+    public func hasMenuBar(_ bars: [CGRect]) -> Bool { bars.contains { $0.intersects(strip) } }
+
+    /// Franja de la barra de menús a la derecha del notch.
+    private var strip: CGRect {
+        CGRect(x: notch.maxX, y: notch.minY, width: screen.maxX - notch.maxX, height: notch.height)
     }
 }

@@ -15,20 +15,30 @@ final class IslandController: NSObject {
 
     private let log = Logger(category: "island")
     private let panel = OverlayPanel(level: .island)
-    private let isOnActiveSpace: (NSWindow) -> Bool
+    private let sight: (NSWindow) -> WindowSight
     private let content: IslandHostingView
     private lazy var pointer = PointerTracker(view: content) { [weak self] in self?.send(.pointer(inside: $0)) }
 
     private var state = IslandState()
     private var geometry: NotchGeometry?
     private var isDisplayAwake = true
+    /// `false` a pantalla completa y con la sesión bloqueada.
+    private var isInSight = true
+    /// Cuándo se oculta, si no vuelve a verse antes.
+    private var hideAt: ContinuousClock.Instant?
     private var trailingGap: CGFloat = 0
     /// En reposo no hay ningún aviso pendiente.
-    private lazy var alarm = Alarm { [weak self] in self?.send(.tick) }
+    private lazy var alarm = Alarm { [weak self] in self?.alarmRang() }
 
     /// Con `false` no tiene ventana en pantalla.
     var isEnabled = true {
-        didSet { if isEnabled != oldValue { update(geometry, isDisplayAwake: isDisplayAwake) } }
+        didSet {
+            guard isEnabled != oldValue else { return }
+            // Lo que se supiera era de cuando no tenía ventana.
+            isInSight = true
+            hideAt = nil
+            update(geometry, isDisplayAwake: isDisplayAwake)
+        }
     }
 
     /// Si se ve también sobre apps a pantalla completa.
@@ -43,9 +53,9 @@ final class IslandController: NSObject {
     /// Con `false` no hace caso del cursor real. Lo usan la demo y las pruebas.
     var followsPointer = true
 
-    /// - Parameter isOnActiveSpace: solo cambia en las pruebas, que no controlan los Spaces.
-    init(isOnActiveSpace: @escaping (NSWindow) -> Bool = { $0.isOnActiveSpace }) {
-        self.isOnActiveSpace = isOnActiveSpace
+    /// - Parameter sight: solo cambia en las pruebas, que no controlan los Spaces ni el bloqueo.
+    init(sight: @escaping (NSWindow) -> WindowSight = { WindowSight($0) }) {
+        self.sight = sight
         content = IslandHostingView(rootView: IslandView(model: model))
         super.init()
         // El tamaño y la posición los decide NotchGeometry, no SwiftUI.
@@ -56,12 +66,13 @@ final class IslandController: NSObject {
         model.onOpen = { [weak self] in self?.send(.open) }
         model.onDismiss = { [weak self] in self?.send(.dismiss) }
 
-        // A pantalla completa la ventana no está en el Space activo.
+        // A pantalla completa la ventana no está en el Space activo. Con la sesión bloqueada sí, pero
+        // deja de contar como visible.
         NSWorkspace.shared.notificationCenter.addObserver(
-            self,
-            selector: #selector(activeSpaceChanged),
-            name: NSWorkspace.activeSpaceDidChangeNotification,
-            object: nil
+            self, selector: #selector(sightChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(sightChanged), name: NSWindow.didChangeOcclusionStateNotification, object: panel
         )
     }
 
@@ -89,18 +100,39 @@ final class IslandController: NSObject {
     func end(_ id: Activity.ID) { send(.end(id)) }
     func endAll(module: String) { send(.endAll(module: module)) }
 
-    @objc private func activeSpaceChanged(_ notification: Notification) {
+    @objc private func sightChanged(_ notification: Notification) {
         refreshAvailability()
     }
 
     private func refreshAvailability() {
-        send(.available(isEnabled && geometry != nil && isDisplayAwake && isOnActiveSpace(panel)))
+        switch sight(panel) {
+        case .clear:
+            isInSight = true
+            hideAt = nil
+        case .arriving, .gone:
+            isInSight = false
+            hideAt = nil
+        case .leaving:
+            if isInSight, isEnabled, hideAt == nil { hideAt = .now + WindowSight.leavingGrace }
+        }
+        sendAvailability()
+    }
+
+    private func sendAvailability() {
+        send(.available(isEnabled && geometry != nil && isDisplayAwake && isInSight))
+    }
+
+    private func alarmRang() {
+        guard let hideAt, hideAt <= .now else { return send(.tick) }
+        self.hideAt = nil
+        isInSight = false
+        sendAvailability()
     }
 
     func send(_ event: IslandState.Event) {
         let old = (phase: state.phase, activity: state.activity)
         state.handle(event, at: .now)
-        alarm.set(state.deadline)
+        alarm.set([hideAt, state.deadline].compactMap(\.self).min())
         guard state.phase != old.phase || state.activity != old.activity else { return }
 
         render(animation: animation(from: old.phase, to: state.phase))
@@ -124,7 +156,7 @@ final class IslandController: NSObject {
         let compact = state.activity.flatMap { modules?.compactView(for: $0) }
         // Se mide al abrir y no antes: los iconos se deslizan durante casi un segundo.
         if let geometry, !model.phase.isOpen, phase == .compact || phase.isOpen {
-            trailingGap = MenuBarGap.measure(beside: geometry, for: panel)
+            trailingGap = MenuBarGap.measure(beside: geometry, for: panel, usesHiddenBar: true)
         }
         let wings = compact == nil
             ? IslandWings.none

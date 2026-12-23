@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Avisa al conectar o quitar el cargador y cuando queda poca batería.
 final class BatteryModule: IslandModule {
-    static let descriptor = ModuleDescriptor(id: "battery", name: "Batería")
+    static let descriptor = ModuleDescriptor(id: "battery", name: String(localized: "Battery"))
 
     private let log = Logger(category: "battery")
     private let context: ModuleContext
@@ -17,7 +17,7 @@ final class BatteryModule: IslandModule {
     }
 
     func start() throws {
-        guard BatteryReading.current != nil else { throw ModuleError("Este Mac no tiene batería.") }
+        guard BatteryReading.current != nil else { throw ModuleError(String(localized: "This Mac has no battery.")) }
         try monitor.start()
         refresh()
     }

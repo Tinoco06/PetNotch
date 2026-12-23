@@ -344,6 +344,8 @@ Qué señal llega en cada caso [V]:
 | App a pantalla completa | Deja de ser visible | `isOnActiveSpace` pasa a `false` |
 | Pantalla apagada sin bloqueo | **No cambia** | `NSWorkspace.screensDidSleepNotification` |
 
+Con la barra de menús a la vista, la lista de ventanas incluye la suya: capa 24, dueño "Window Server", a lo ancho de la pantalla y 34 pt de alto. [V] Cuando se oculta sola debería faltar o quedar fuera de la pantalla. [H] Se comprueba con V1.10.
+
 Tras 7 h 49 min de reposo real, la ventana estaba en su sitio 0,1 s después de despertar. [V]
 
 ### Lo que cuesta dibujar

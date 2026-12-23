@@ -33,8 +33,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// Se rehace al abrirlo: así siempre refleja el estado real.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        menu.addItem(.sectionHeader(title: "Isla"))
-        menu.addItem(NSMenuItem("Isla dinámica", isOn: island.isEnabled) { [island] in island.isEnabled.toggle() })
+        menu.addItem(.sectionHeader(title: String(localized: "Island")))
+        menu.addItem(NSMenuItem(String(localized: "Dynamic island"), isOn: island.isEnabled) { [island] in island.isEnabled.toggle() })
         for module in modules.descriptors where island.isEnabled {
             let isRunning = modules.isRunning(module.id)
             let entry = NSMenuItem(module.name, isOn: isRunning) { [modules] in
@@ -47,14 +47,14 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             }
             menu.addItem(entry)
         }
-        menu.addItem(.sectionHeader(title: "Mascota"))
+        menu.addItem(.sectionHeader(title: String(localized: "Pet")))
         PetMenu.items(for: pet).forEach(menu.addItem)
         menu.addItem(.separator())
-        let settings = NSMenuItem("Ajustes…", run: openSettings)
+        let settings = NSMenuItem(String(localized: "Settings…"), run: openSettings)
         settings.keyEquivalent = ","
         menu.addItem(settings)
         menu.addItem(
-            withTitle: "Salir de PetNotch",
+            withTitle: String(localized: "Quit PetNotch"),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )

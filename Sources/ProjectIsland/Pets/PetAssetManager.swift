@@ -66,10 +66,10 @@ enum PetAssetManager {
 
     static func load(_ folder: URL) throws -> PetSprites {
         guard let data = try? Data(contentsOf: folder.appending(path: "manifest.json")) else {
-            throw PetManifestError("Falta manifest.json.")
+            throw PetManifestError(String(localized: "manifest.json is missing."))
         }
         guard let manifest = try? JSONDecoder().decode(PetManifest.self, from: data) else {
-            throw PetManifestError("manifest.json no tiene el formato esperado.")
+            throw PetManifestError(String(localized: "manifest.json doesn’t have the expected format."))
         }
         try manifest.validate()
 
@@ -87,22 +87,22 @@ enum PetAssetManager {
         let url = folder.appending(path: clip.file)
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let file = CGImageSourceCreateImageAtIndex(source, 0, nil)
-        else { throw PetManifestError("Falta \(clip.file) o no es una imagen.") }
+        else { throw PetManifestError(String(localized: "\(clip.file) is missing or isn’t an image.")) }
 
         let width = manifest.width, height = manifest.height
         guard file.width == width * clip.frames, file.height == height else {
             throw PetManifestError(
-                "\(clip.file) mide \(file.width)×\(file.height) y debería medir \(width * clip.frames)×\(height)."
+                String(localized: "\(clip.file) is \(file.width)×\(file.height) and should be \(width * clip.frames)×\(height).")
             )
         }
         guard let (sheet, inked) = inspect(file, frameWidth: width, frames: Set(clip.order)) else {
-            throw PetManifestError("\(clip.file) está vacío.")
+            throw PetManifestError(String(localized: "\(clip.file) is empty."))
         }
         // En horizontal elige `steps`; en vertical se recorta ya, para no depender de hacia dónde
         // cuenta cada API.
         let rows = CGRect(x: 0, y: inked.minY, width: CGFloat(sheet.width), height: inked.height)
         guard let strip = sheet.cropping(to: rows) else {
-            throw PetManifestError("No se puede recortar \(clip.file).")
+            throw PetManifestError(String(localized: "\(clip.file) can’t be cropped."))
         }
         return PetSprites.Clip(
             image: strip,

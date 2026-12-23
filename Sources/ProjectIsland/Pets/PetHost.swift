@@ -23,7 +23,7 @@ final class PetHost {
 
     /// Entre cuáles se puede elegir.
     let breeds: [PetBreed]
-    var name: String { breed?.name ?? "la mascota" }
+    var name: String { breed?.name ?? String(localized: "the pet") }
 
     init(
         settings: SettingsStore,
@@ -124,7 +124,7 @@ final class PetHost {
     private func startIfNeeded() {
         guard engine == nil, isEnabled, !isAway, let geometry = screen.geometry else { return }
         do {
-            guard let breed else { throw PetManifestError("La app no trae ninguna mascota.") }
+            guard let breed else { throw PetManifestError(String(localized: "The app comes without any pets.")) }
             let sprites = try load(breed.folder)
             let engine = makeEngine(sprites, PetStage(geometry: geometry, manifest: sprites.manifest), activity, screen.isAwake)
             engine.view.makeMenu = { [weak self] in self.map(PetMenu.contextual) }

@@ -2,7 +2,7 @@ import SwiftUI
 
 extension VolumeReading {
     var symbol: String { isMuted ? "speaker.slash.fill" : "speaker.wave.3.fill" }
-    var text: String { isMuted ? "Silencio" : Percent.text(level) }
+    var text: String { isMuted ? String(localized: "Muted") : Percent.text(level) }
 }
 
 struct VolumeIcon: View {
@@ -12,7 +12,7 @@ struct VolumeIcon: View {
         let reading = model.reading ?? VolumeReading(level: 0, isMuted: true)
         Image(systemName: reading.symbol, variableValue: reading.level)
             .contentTransition(.symbolEffect(.replace))
-            .accessibilityLabel(reading.isMuted ? "Silencio" : "Volumen")
+            .accessibilityLabel(reading.isMuted ? "Muted" : "Volume")
             .accessibilityValue(Percent.spoken(reading.level))
     }
 }
@@ -55,7 +55,7 @@ struct VolumePanel: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(reading.isMuted ? "Activar el sonido" : "Silenciar")
+                .accessibilityLabel(reading.isMuted ? "Unmute" : "Mute")
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text(model.device)
@@ -72,7 +72,7 @@ struct VolumePanel: View {
                     .accessibilityHidden(true)
             }
         } else {
-            Text(model.device.isEmpty ? "No hay salida de audio" : "\(model.device) no permite ajustar el volumen")
+            Text(model.device.isEmpty ? "No audio output" : "\(model.device) has no volume control")
                 .font(DesignTokens.Text.body)
                 .foregroundStyle(.islandSecondary)
         }
@@ -116,7 +116,7 @@ struct LevelSlider: View {
         .frame(height: 16)
         .opacity(isDimmed ? 0.4 : 1)
         .accessibilityElement()
-        .accessibilityLabel("Volumen")
+        .accessibilityLabel("Volume")
         .accessibilityValue(Percent.spoken(level))
         .accessibilityAdjustableAction { direction in
             switch direction {

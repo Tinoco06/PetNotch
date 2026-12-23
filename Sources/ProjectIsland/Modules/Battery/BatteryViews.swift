@@ -25,11 +25,11 @@ extension BatteryReading {
     var status: String {
         let time = minutesLeft.map(Self.duration)
         if isPluggedIn {
-            if percent >= 100 { return "Cargada" }
-            guard isCharging else { return "Conectada, sin cargar" }
-            return time.map { "Cargando · completa en \($0)" } ?? "Cargando"
+            if percent >= 100 { return String(localized: "Charged") }
+            guard isCharging else { return String(localized: "Plugged in, not charging") }
+            return time.map { String(localized: "Charging · full in \($0)") } ?? String(localized: "Charging")
         }
-        return time.map { "Con batería · quedan \($0)" } ?? "Con batería"
+        return time.map { String(localized: "On battery · \($0) left") } ?? String(localized: "On battery")
     }
 
     /// "1 h 20 min", "45 min" o "2 h".
@@ -47,7 +47,7 @@ struct BatteryIcon: View {
         Image(systemName: model.reading.symbol)
             .foregroundStyle(model.reading.color)
             .contentTransition(.symbolEffect(.replace))
-            .accessibilityLabel(model.reading.isPluggedIn ? "Cargador conectado" : "Batería")
+            .accessibilityLabel(model.reading.isPluggedIn ? "Charger connected" : "Battery")
     }
 }
 

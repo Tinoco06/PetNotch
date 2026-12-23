@@ -1,3 +1,5 @@
+import Foundation
+
 /// Describe el arte de una mascota: `Resources/Pets/<id>/manifest.json`.
 ///
 /// Con este archivo y sus tiras PNG se cambia el dibujo sin tocar código.
@@ -63,28 +65,28 @@ public struct PetManifest: Sendable, Equatable, Codable {
     /// Comprueba lo que se puede saber sin abrir los PNG. `PetAssetManager` hace el resto.
     public func validate() throws(PetManifestError) {
         guard canvas.count == 2, canvas.allSatisfy({ (1...256).contains($0) }) else {
-            throw PetManifestError("El lienzo debe ser [ancho, alto], de 1 a 256.")
+            throw PetManifestError(String(localized: "The canvas must be [width, height], from 1 to 256."))
         }
         for state in Self.required where self[state] == nil {
-            throw PetManifestError("Falta el clip «\(state.rawValue)».")
+            throw PetManifestError(String(localized: "The “\(state.rawValue)” clip is missing."))
         }
         for (name, clip) in clips.sorted(by: { $0.key < $1.key }) {
             guard clip.frames > 0, clip.fps > 0, clip.fps <= 60 else {
-                throw PetManifestError("«\(name)» necesita algún fotograma y entre 0 y 60 fps.")
+                throw PetManifestError(String(localized: "“\(name)” needs at least one frame, and from 0 to 60 fps."))
             }
             guard !clip.order.isEmpty, clip.order.allSatisfy({ (0..<clip.frames).contains($0) }) else {
-                throw PetManifestError("«\(name)» nombra en `sequence` un fotograma que no existe.")
+                throw PetManifestError(String(localized: "“\(name)” names a frame in `sequence` that doesn’t exist."))
             }
             guard clip.laps ?? 1 > 0 else {
-                throw PetManifestError("«\(name)» necesita al menos una vuelta en `laps`.")
+                throw PetManifestError(String(localized: "“\(name)” needs at least one lap in `laps`."))
             }
             // El nombre se une a una ruta: no puede salir de la carpeta de la mascota.
             guard !clip.file.isEmpty, !clip.file.contains("/"), !clip.file.hasPrefix(".") else {
-                throw PetManifestError("«\(name)» tiene un nombre de archivo no válido.")
+                throw PetManifestError(String(localized: "“\(name)” has an invalid file name."))
             }
         }
         guard let speed = self[.walk]?.speed, speed > 0, self[.run]?.speed.map({ $0 > 0 }) ?? true else {
-            throw PetManifestError("«walk» y «run» necesitan una velocidad mayor que 0.")
+            throw PetManifestError(String(localized: "“walk” and “run” need a speed above 0."))
         }
     }
 }

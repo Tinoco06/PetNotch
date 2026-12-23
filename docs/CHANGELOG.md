@@ -2,6 +2,25 @@
 
 Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arriba. El detalle de la última sesión está en [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md).
 
+## Icono, dos idiomas y dos arreglos · 2026-12-23
+
+### Cambia
+
+- **Icono propio:** Milo sentado bajo el notch. Sale de su sprite con `scripts/make-icon.swift`.
+- **La app habla inglés y español,** según el idioma del Mac. Con cualquier otro, inglés. Antes solo español.
+- **La isla se oculta con la sesión bloqueada,** a los dos segundos, como la mascota.
+- **El aviso de volumen sale con su barra** aunque la barra de menús esté siempre oculta.
+
+### Pruebas y resultados
+
+- 200 pruebas automáticas en 33 grupos. Pasan todas, en debug y en release. Una falla si queda algún texto sin traducir.
+- El compilador encuentra 61 textos en el código, y las traducciones son las mismas 61.
+- Consumo en `release`, 45 s con la mascota: 0,041 % de CPU, 0,3 despertares/s y 14,4 MB.
+
+### Sin comprobar
+
+- Los dos arreglos, en la pantalla real: V1.10 y V1.11. El del volumen supone que macOS retira la ventana de la barra de menús al ocultarla.
+
 ## Milo ligero, tres mascotas y Ajustes · 2026-12-23
 
 ### Cambia
@@ -35,9 +54,7 @@ Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arrib
 
 ### Sin resolver
 
-- La isla no se oculta con la sesión bloqueada. Un aviso se dibujaría detrás de la pantalla de bloqueo.
-- Con la barra de menús siempre oculta, el aviso de volumen saldría sin su barra de nivel: sin iconos a la vista, el hueco se da por 0.
-- La app no tiene icono propio: en el Dock sale el genérico.
+Lo que quedaba aquí se resolvió en la entrada siguiente, arriba.
 
 ## F2 a F5 · 2026-12-23
 

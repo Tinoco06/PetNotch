@@ -15,7 +15,7 @@ final class LoginItem {
         let status = SMAppService.mainApp.status
         isEnabled = status == .enabled || status == .requiresApproval
         note = status == .requiresApproval
-            ? "Falta permitirlo en Ajustes del Sistema → General → Ítems de inicio." : nil
+            ? String(localized: "Allow it in System Settings → General → Login Items.") : nil
     }
 
     func set(_ enabled: Bool) {
@@ -23,7 +23,7 @@ final class LoginItem {
         do {
             if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            failure = "macOS no lo ha permitido: \(error.localizedDescription)"
+            failure = String(localized: "macOS didn’t allow it: \(error.localizedDescription)")
             log.error("arranque automático: \(error.localizedDescription, privacy: .public)")
         }
         refresh()

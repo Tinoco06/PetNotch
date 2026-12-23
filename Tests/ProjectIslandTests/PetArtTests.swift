@@ -105,12 +105,12 @@ struct BrokenArtTests {
 
     @Test("Explica qué falta o qué no cuadra")
     func messages() throws {
-        #expect(try broken { try FileManager.default.removeItem(at: $0.appending(path: "manifest.json")) } == "Falta manifest.json.")
-        #expect(try broken { try edit($0, "\"id\"", "id") } == "manifest.json no tiene el formato esperado.")
-        #expect(try broken { try edit($0, "\"sleep\": {", "\"nap\": {") } == "Falta el clip «sleep».")
-        #expect(try broken { try FileManager.default.removeItem(at: $0.appending(path: "walk.png")) } == "Falta walk.png o no es una imagen.")
-        #expect(try broken { try Data("no".utf8).write(to: $0.appending(path: "walk.png")) } == "Falta walk.png o no es una imagen.")
-        #expect(try broken { try edit($0, "\"react.png\", \"frames\": 5", "\"react.png\", \"frames\": 4") } == "react.png mide 160×22 y debería medir 128×22.")
-        #expect(try broken { try edit($0, "\"walk.png\"", "\"../Milo/walk.png\"") }.contains("nombre de archivo no válido"))
+        #expect(try broken { try FileManager.default.removeItem(at: $0.appending(path: "manifest.json")) } == "manifest.json is missing.")
+        #expect(try broken { try edit($0, "\"id\"", "id") } == "manifest.json doesn’t have the expected format.")
+        #expect(try broken { try edit($0, "\"sleep\": {", "\"nap\": {") } == "The “sleep” clip is missing.")
+        #expect(try broken { try FileManager.default.removeItem(at: $0.appending(path: "walk.png")) } == "walk.png is missing or isn’t an image.")
+        #expect(try broken { try Data("no".utf8).write(to: $0.appending(path: "walk.png")) } == "walk.png is missing or isn’t an image.")
+        #expect(try broken { try edit($0, "\"react.png\", \"frames\": 5", "\"react.png\", \"frames\": 4") } == "react.png is 160×22 and should be 128×22.")
+        #expect(try broken { try edit($0, "\"walk.png\"", "\"../Milo/walk.png\"") }.contains("invalid file name"))
     }
 }

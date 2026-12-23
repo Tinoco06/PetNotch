@@ -43,7 +43,7 @@ final class VolumeMonitor {
         var address = AudioObjectPropertyAddress.defaultOutput
         let status = AudioObjectAddPropertyListenerBlock(.system, &address, .main, deviceListener)
         guard status == noErr else {
-            throw ModuleError("macOS no permite seguir la salida de audio (código \(status)).")
+            throw ModuleError(String(localized: "macOS doesn’t allow following the audio output (code \(status))."))
         }
         isListening = true
         attach()

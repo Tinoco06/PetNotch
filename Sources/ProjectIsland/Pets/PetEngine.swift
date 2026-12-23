@@ -11,38 +11,13 @@ final class PetEngine: NSObject {
     private static let zoneCheck: (earliest: Duration, latest: Duration) = (.seconds(20), .seconds(30))
     /// Lo que tardan los iconos en colocarse tras un cambio de escritorio.
     private static let menuBarSettling: Duration = .seconds(1)
-    /// Cuánto sigue a la vista cuando macOS dice que ya no se la ve pero no ha cambiado de escritorio.
-    private static let leavingGrace: Duration = .seconds(2)
-
-    /// Si se la puede ver, según macOS.
-    ///
-    /// Al deslizar entre escritorios los dos avisos no llegan juntos: la ventana deja de contar como
-    /// visible al empezar el gesto, y el escritorio cambia unos 0,4 s después, al terminar. Al volver
-    /// es al revés. Pararse con el primero la hacía desaparecer a mitad del gesto.
-    enum Sight {
-        case clear
-        /// Ya se ve, pero el gesto no ha terminado: la barra de menús puede no tener iconos todavía.
-        case arriving
-        /// Empieza un cambio de escritorio, que se puede cancelar, o se ha bloqueado la sesión.
-        case leaving
-        case gone
-
-        init(_ window: NSWindow) {
-            self = switch (window.occlusionState.contains(.visible), window.isOnActiveSpace) {
-            case (true, true): .clear
-            case (true, false): .arriving
-            case (false, true): .leaving
-            case (false, false): .gone
-            }
-        }
-    }
 
     let stage: PetStage
     let view = PetView()
 
     private let log = Logger(category: "pet")
     private let panel = OverlayPanel(level: .pet)
-    private let sight: (NSWindow) -> Sight
+    private let sight: (NSWindow) -> WindowSight
     private let measureGap: () -> CGFloat
     private let renderer: PetRenderer
     private let animator: PetAnimator
@@ -86,7 +61,7 @@ final class PetEngine: NSObject {
         isDisplayAwake: Bool,
         isAnimated: Bool = true,
         seed: UInt64 = .random(in: 0...(.max)),
-        sight: @escaping (NSWindow) -> Sight = { Sight($0) },
+        sight: @escaping (NSWindow) -> WindowSight = { WindowSight($0) },
         measureGap: (() -> CGFloat)? = nil
     ) {
         self.stage = stage
@@ -165,7 +140,7 @@ final class PetEngine: NSObject {
         case .gone: setVisible(false)
         case .leaving:
             guard isVisible, pauseAt == nil else { return }
-            pauseAt = .now + Self.leavingGrace
+            pauseAt = .now + WindowSight.leavingGrace
             schedule()
         }
     }

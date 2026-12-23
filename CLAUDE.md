@@ -4,7 +4,7 @@ App nativa de macOS que convierte el notch en una isla dinámica, con una mascot
 
 Identificador: `com.yojoalabs.projectisland`. **PetNotch es el nombre público; en el código, el ejecutable y el identificador sigue siendo ProjectIsland.** No lo cambies: se perderían los ajustes guardados.
 
-**Estado: F0 a F5 implementadas, y de F6, la ventana de Ajustes y el arranque automático. Toda la validación manual está pendiente** (`docs/VALIDATION.md`, de V0.1 a V6.3). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
+**Estado: F0 a F5 implementadas, y de F6, Ajustes, arranque automático, icono e idiomas. Toda la validación manual está pendiente** (`docs/VALIDATION.md`, de V0.1 a V6.5). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
 
 Será de código abierto (MIT). No escribas datos personales en ningún archivo del repositorio.
 
@@ -38,6 +38,7 @@ Lee solo el que necesites:
 ./scripts/diagnose.swift --consumo 60 milo      # frente a su presupuesto: isla, milo o dormido
 ./scripts/make-sprites.swift Coco               # Art/Coco/*.txt → Resources/Pets/Coco/*.png
 ./scripts/make-previews.swift                   # animaciones del README, tras cambiar un sprite
+./scripts/make-icon.swift                       # icono de la app, sale del sprite de Milo
 
 # Ver o medir un estado sin provocarlo a mano (App/DebugOptions.swift)
 ./scripts/run.sh debug -NotchGuides YES         # guías de alineación con el notch
@@ -45,6 +46,7 @@ Lee solo el que necesites:
 ./scripts/run.sh debug -PetState walk           # también idle, play, react y sleep
 ./scripts/run.sh debug -pet.enabled NO          # sin Milo, sin cambiar el ajuste guardado
 ./scripts/run.sh debug -pet.id pipo             # otra mascota; también -fullscreen.visible YES
+./scripts/run.sh debug -AppleLanguages '(es)'   # en español, aunque el Mac esté en inglés
 
 # Registro de la app en directo
 /usr/bin/log stream --predicate 'subsystem == "com.yojoalabs.projectisland"'
@@ -104,7 +106,8 @@ Cada una evita un fallo comprobado en este equipo:
 
 ## Estilo
 
-- Código y nombres en inglés; documentación y textos de interfaz en español. El README, en inglés.
+- Código y nombres en inglés; documentación en español. El README, en inglés.
+- Los textos de interfaz se escriben en inglés en el código, con `String(localized:)` o `Text("…")`, y se traducen en `Resources/es.lproj/Localizable.strings`. Una prueba falla si falta alguno.
 - Modo de lenguaje Swift 6. Justifica con un comentario cualquier `@unchecked Sendable` o `nonisolated(unsafe)`.
 - Sin `try!` ni desempaquetado forzado fuera de pruebas.
 - Registro con `os.Logger`, sin datos personales.

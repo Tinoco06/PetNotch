@@ -30,8 +30,8 @@ struct PetManifestTests {
     }
 
     @Test("Explica qué está mal", arguments: [
-        ("canvas", "El lienzo"), ("missing", "Falta el clip «sleep»"), ("frames", "«idle» necesita"), ("fps", "«idle» necesita"),
-        ("sequence", "«idle» nombra"), ("empty", "«idle» nombra"), ("path", "«idle» tiene"), ("speed", "«walk» y «run»"), ("laps", "«idle» necesita al menos"),
+        ("canvas", "The canvas"), ("missing", "The “sleep” clip"), ("frames", "“idle” needs"), ("fps", "“idle” needs"),
+        ("sequence", "“idle” names"), ("empty", "“idle” names"), ("path", "“idle” has"), ("speed", "“walk” and “run”"), ("laps", "“idle” needs at least one lap"),
     ])
     func invalid(change: String, message: String) throws {
         var manifest = milo

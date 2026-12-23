@@ -53,8 +53,8 @@ private struct IslandBody: View {
             .contentShape(Rectangle())
             .onTapGesture(perform: model.onClick)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("PetNotch")
-            .accessibilityAction(named: model.phase == .expanded ? "Cerrar" : "Abrir") {
+            .accessibilityLabel(Text(verbatim: "PetNotch"))
+            .accessibilityAction(named: model.phase == .expanded ? Text("Close") : Text("Open")) {
                 model.phase == .expanded ? model.onDismiss() : model.onOpen()
             }
             .offset(x: layout.frame.minX - layout.topRadius, y: layout.frame.minY)

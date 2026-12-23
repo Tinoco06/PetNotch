@@ -38,10 +38,10 @@ PetNotch/
 ├── CLAUDE.md
 ├── Package.swift
 ├── docs/
-├── scripts/            build-app.sh, run.sh, test.sh, diagnose.swift, make-sprites.swift, make-previews.swift
+├── scripts/            build-app.sh, run.sh, test.sh, diagnose.swift, make-sprites.swift, make-previews.swift, make-icon.swift
 ├── build/              PetNotch.app (generado, fuera de git)
 ├── Art/                una carpeta por mascota: dibujos editables, en texto
-├── Resources/          Info.plist, icono de menú, Pets/Milo/ (PNG y manifest.json)
+├── Resources/          Info.plist, iconos, es.lproj/ (textos en español), Pets/Milo/ (PNG y manifest.json)
 ├── Sources/
 │   ├── IslandCore/     NotchGeometry, IslandState, IslandLayout, Activity, ActivityArbiter
 │   ├── PetCore/        PetStateMachine, PetState, PetPersonality, PetZone, PetManifest
@@ -103,7 +103,7 @@ hidden ◄──► idle ──actividad──► compact
 
 | Estado | Tamaño | Entra | Sale |
 |---|---|---|---|
-| `hidden` | — | Apagada, sin notch, a pantalla completa o pantalla apagada. Con la sesión bloqueada **no**: pendiente | Se vuelve a ver |
+| `hidden` | — | Apagada, sin notch, a pantalla completa, con la pantalla apagada o la sesión bloqueada | Se vuelve a ver |
 | `idle` | 2 pt por dentro del notch, oculta | Sin actividad | Actividad o hover |
 | `compact` | Notch + alas | Hay actividad | Caduca o termina |
 | `peek` | Algo mayor | Hover ≥ 250 ms | Cursor fuera 300 ms |
@@ -198,3 +198,6 @@ Los dos módulos del MVP lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los 
 | D-19 | Al empezar un cambio de escritorio, Milo espera hasta 2 s antes de pararse | Los avisos de macOS llegan separados: pararse con el primero lo hacía parpadear | Exigir los dos avisos |
 | D-20 | Las mascotas se descubren leyendo `Resources/Pets/` | Añadir una es añadir una carpeta, sin código | Una lista en el código |
 | D-21 | Con "Mostrar a pantalla completa", que no haya iconos significa que la barra está libre | macOS los retira todos ahí: con la regla normal no habría sitio | Hueco 0 siempre, y el volumen sin su barra |
+| D-22 | La isla y la mascota deciden si se ven con la misma pieza, `WindowSight` | La isla solo miraba el escritorio activo y no se enteraba del bloqueo de sesión | Avisos de bloqueo sin documentar |
+| D-23 | Si la ventana de la barra de menús no está en pantalla, la isla usa su sitio. La mascota, no | La isla lo ocupa un momento. La mascota se quedaría encima de los iconos cuando la barra volviera | Leer el ajuste de macOS, que no está documentado |
+| D-24 | El inglés va en el código y el español en `Resources/es.lproj` | Quien no tenga ninguno de los dos idiomas la ve en inglés. No hace falta Xcode | `.xcstrings`, que sin Xcode no se compila |

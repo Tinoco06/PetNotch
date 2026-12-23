@@ -26,7 +26,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
     private func make() -> NSWindow {
         let window = NSWindow(contentViewController: NSHostingController(rootView: makeView()))
-        window.title = "Ajustes de PetNotch"
+        window.title = String(localized: "PetNotch Settings")
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.isReleasedWhenClosed = false
         window.delegate = self
@@ -39,8 +39,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 enum MainMenu {
     static func make() -> NSMenu {
         let app = NSMenu()
-        app.addItem(withTitle: "Cerrar", action: #selector(NSWindow.performClose), keyEquivalent: "w")
-        app.addItem(withTitle: "Salir de PetNotch", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        app.addItem(withTitle: String(localized: "Close"), action: #selector(NSWindow.performClose), keyEquivalent: "w")
+        app.addItem(withTitle: String(localized: "Quit PetNotch"), action: #selector(NSApplication.terminate), keyEquivalent: "q")
         let item = NSMenuItem()
         item.submenu = app
         let menu = NSMenu()

@@ -1,0 +1,72 @@
+/* El texto en inglés está en el código y hace de clave. Una prueba comprueba que no falte ninguno. */
+
+/* Isla */
+"Open" = "Abrir";
+"Close" = "Cerrar";
+"%lld%%" = "%lld %%";
+"%lld percent" = "%lld por ciento";
+
+/* Batería */
+"Battery" = "Batería";
+"Charger connected" = "Cargador conectado";
+"Charged" = "Cargada";
+"Plugged in, not charging" = "Conectada, sin cargar";
+"Charging" = "Cargando";
+"Charging · full in %@" = "Cargando · completa en %@";
+"On battery" = "Con batería";
+"On battery · %@ left" = "Con batería · quedan %@";
+"This Mac has no battery." = "Este Mac no tiene batería.";
+"macOS doesn’t allow following the battery." = "macOS no permite seguir la batería.";
+
+/* Volumen */
+"Volume" = "Volumen";
+"Muted" = "Silencio";
+"Mute" = "Silenciar";
+"Unmute" = "Activar el sonido";
+"No audio output" = "No hay salida de audio";
+"%@ has no volume control" = "%@ no permite ajustar el volumen";
+"macOS doesn’t allow following the audio output (code %d)." = "macOS no permite seguir la salida de audio (código %d).";
+
+/* Menú y Ajustes */
+"PetNotch Settings" = "Ajustes de PetNotch";
+"Settings…" = "Ajustes…";
+"Quit PetNotch" = "Salir de PetNotch";
+"Island" = "Isla";
+"Dynamic island" = "Isla dinámica";
+"Alerts and a panel next to the notch" = "Avisos y panel junto al notch";
+"Pet" = "Mascota";
+"the pet" = "la mascota";
+"Show %@" = "Mostrar a %@";
+"Choose pet" = "Elegir mascota";
+"Activity" = "Actividad";
+"Quiet" = "Tranquilo";
+"Normal" = "Normal";
+"Active" = "Activo";
+"Animations" = "Animaciones";
+"Without them it only holds still poses, and uses even less power" = "Sin ellas se queda en poses fijas y gasta aún menos";
+"Take a break from %@" = "Descansar de %@";
+"Back within an hour" = "Vuelve en una hora como mucho";
+"Hide for 1 hour" = "Ocultar 1 hora";
+"Show now" = "Mostrar ahora";
+"Show over full-screen apps" = "Mostrar a pantalla completa";
+"The island and the pet, also over videos, games and presentations" = "La isla y la mascota, también sobre vídeos, juegos y presentaciones";
+"Open at login" = "Abrir al iniciar sesión";
+"Allow it in System Settings → General → Login Items." = "Falta permitirlo en Ajustes del Sistema → General → Ítems de inicio.";
+"macOS didn’t allow it: %@" = "macOS no lo ha permitido: %@";
+"General" = "General";
+
+/* Arte de las mascotas */
+"The app comes without any pets." = "La app no trae ninguna mascota.";
+"manifest.json is missing." = "Falta manifest.json.";
+"manifest.json doesn’t have the expected format." = "manifest.json no tiene el formato esperado.";
+"%@ is missing or isn’t an image." = "Falta %@ o no es una imagen.";
+"%@ is %lld×%lld and should be %lld×%lld." = "%@ mide %lld×%lld y debería medir %lld×%lld.";
+"%@ is empty." = "%@ está vacío.";
+"%@ can’t be cropped." = "No se puede recortar %@.";
+"The canvas must be [width, height], from 1 to 256." = "El lienzo debe ser [ancho, alto], de 1 a 256.";
+"The “%@” clip is missing." = "Falta el clip «%@».";
+"“%@” needs at least one frame, and from 0 to 60 fps." = "«%@» necesita algún fotograma y entre 0 y 60 fps.";
+"“%@” names a frame in `sequence` that doesn’t exist." = "«%@» nombra en `sequence` un fotograma que no existe.";
+"“%@” needs at least one lap in `laps`." = "«%@» necesita al menos una vuelta en `laps`.";
+"“%@” has an invalid file name." = "«%@» tiene un nombre de archivo no válido.";
+"“walk” and “run” need a speed above 0." = "«walk» y «run» necesitan una velocidad mayor que 0.";

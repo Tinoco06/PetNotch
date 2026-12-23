@@ -57,7 +57,7 @@ final class BatteryMonitor {
             MainActor.assumeIsolated { monitor.onChange() }
         }, context)
         guard let source = created?.takeRetainedValue() else {
-            throw ModuleError("macOS no permite seguir la batería.")
+            throw ModuleError(String(localized: "macOS doesn’t allow following the battery."))
         }
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         self.source = source

@@ -89,6 +89,7 @@ La barra de volumen es propia porque los controles del sistema se ven apagados e
 - Fuente del sistema. Compacto, 12 pt semibold. Expandido: 15 pt semibold para títulos, 13 pt para cuerpo y 11 pt para detalles.
 - Cifras con `.monospacedDigit()` para que no bailen.
 - SF Symbols de peso medio.
+- Icono de la app: `Resources/AppIcon.icns`, con Milo bajo el notch. Lo dibuja `scripts/make-icon.swift` desde su sprite. A 16 y 32 píxeles, solo la cara.
 - Icono de la barra de menús: `Resources/MenuBarIconTemplate.pdf`, vectorial, 18 × 18 pt y monocromo. El sufijo `Template` hace que macOS lo adapte a claro y oscuro.
 - Truncar al final. Sin marquesinas en el MVP.
 
