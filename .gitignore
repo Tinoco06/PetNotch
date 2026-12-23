@@ -1,0 +1,11 @@
+# Compilación
+.build/
+build/
+.swiftpm/
+
+# Configuración local
+.vscode/
+.claude/settings.local.json
+
+# macOS
+.DS_Store
