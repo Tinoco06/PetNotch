@@ -1,46 +1,58 @@
 # PetNotch
 
-Convierte el notch del MacBook en una isla dinámica, con una mascota pixel art que vive a su lado. App nativa en Swift, sin dependencias, sin permisos y sin conexión a la red.
+Turns the MacBook notch into a dynamic island, with a pixel art pet living next to it. A native Swift app with no dependencies, no permission prompts and no network access.
 
-**En desarrollo.** Funciona, pero falta validarla en pantalla. Solo se ha probado en un MacBook Air de 15" con macOS 26.6.
+| <img src="docs/images/milo.png" width="160" alt="Milo, an orange cat, sitting, walking, playing and sleeping"> | <img src="docs/images/coco.png" width="160" alt="Coco, a dalmatian, sitting, walking, playing and sleeping"> | <img src="docs/images/pipo.png" width="160" alt="Pipo, a penguin, standing, walking, playing and sleeping"> |
+|:---:|:---:|:---:|
+| **Milo** | **Coco** | **Pipo** |
 
-## Qué hace
+**Work in progress.** It runs, but on-screen testing isn't finished. So far it has only been tried on a 15" MacBook Air with macOS 26.6. The app's interface is in Spanish for now.
 
-- **Isla:** oculta en reposo. Avisa de cambios de volumen, del cargador y de batería baja. Con el cursor encima enseña un resumen y con un clic abre el panel.
-- **Mascota:** Milo (gato), Coco (dálmata) o Pipo (pingüino). Sale de detrás del notch, anda un poco, se sienta y se duerme. Responde a clics y caricias.
-- **Ajustes:** enciende o apaga cada cosa por separado.
+## What it does
 
-## Requisitos
+- **Island:** hidden until something happens. It shows volume changes, the charger being plugged in or out, and low battery. Hover for a quick look, click to open the panel.
+- **Pet:** pick Milo, Coco or Pipo. It comes out from behind the notch, walks a little, sits down and falls asleep. It reacts to clicks and petting.
+- **Settings:** turn each part on or off, choose how active the pet is, and decide whether everything also shows over full-screen apps.
 
-- Mac con Apple Silicon y macOS 26 o posterior. Sin notch, la app funciona pero no enseña nada.
-- Para compilar, las Command Line Tools de Xcode: `xcode-select --install`
+## Requirements
 
-## Instalar
+- An Apple silicon Mac with macOS 26 or later. Without a notch the app runs but shows nothing.
+- Xcode Command Line Tools, to build it: `xcode-select --install`
+
+## Install
+
+There is no download yet, so you build it yourself:
 
 ```bash
+git clone https://github.com/Tinoco06/PetNotch.git
+cd PetNotch
 ./scripts/build-app.sh release
 ```
 
-La app queda en `build/PetNotch.app`. Muévela a Aplicaciones y ábrela. Para ver los ajustes, usa el icono de la barra de menús o abre la app otra vez.
+The app ends up in `build/PetNotch.app`. Move it to Applications and open it. To reach the settings, use the menu bar icon or open the app again.
 
-## Consumo
+## Resource use
 
-Medido en un MacBook Air M5, solo la app: menos de un 0,01 % de CPU y unos 15 MB, con Milo en marcha. Detrás del notch y dormido no se dibuja nada.
+On a MacBook Air M5, with the pet out and about, the app itself uses under 0.01% CPU and about 15 MB of memory. macOS does the actual drawing, and that cost isn't included. Nothing is drawn while the pet is behind the notch, and a sleeping pet stops moving after about 24 seconds.
 
-## Desarrollo
+## Development
 
 ```bash
-./scripts/run.sh     # compila y abre
-./scripts/test.sh    # pruebas
+./scripts/run.sh     # build and open
+./scripts/test.sh    # run the tests
 ```
 
-- [Arquitectura](docs/ARCHITECTURE.md)
-- [Plan](docs/IMPLEMENTATION_PLAN.md)
-- [Investigación técnica](docs/TECHNICAL_RESEARCH.md)
-- [Mascotas](docs/LIVING_PETS.md), y cómo cambiar su dibujo o añadir otra
+The code is in English and the documentation is in Spanish:
 
-Una mascota nueva es una carpeta en `Resources/Pets/`, sin tocar código. Una función nueva es una carpeta en `Sources/ProjectIsland/Modules/` y una línea en `ModuleRegistry`.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap](docs/IMPLEMENTATION_PLAN.md)
+- [Technical research](docs/TECHNICAL_RESEARCH.md)
+- [Pets](docs/LIVING_PETS.md), including how to change their art
 
-## Licencia
+**Adding a pet** takes no code: add a folder to `Resources/Pets/` with its sprites and a `manifest.json`. **Adding a feature** to the island takes a folder in `Sources/ProjectIsland/Modules/` and one line in `ModuleRegistry`.
 
-[MIT](LICENSE). Los dibujos de las mascotas son originales y van incluidos.
+The project was first called Project Island, and the code still uses that name.
+
+## License
+
+[MIT](LICENSE). The pet art is original and covered by the same license.

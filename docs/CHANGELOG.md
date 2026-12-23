@@ -16,6 +16,7 @@ Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arrib
 - **Mostrar a pantalla completa**, para la isla y la mascota. Viene apagado. Sustituye a la opción de prueba `-ShowInFullScreen`.
 - **Interruptor de la isla entera.** Apagada no tiene ventana ni módulos.
 - README y licencia MIT, para publicarlo como código abierto.
+- README en inglés, con las tres mascotas animadas.
 - La app pasa a llamarse **PetNotch**; antes, Project Island. Por dentro conserva el nombre anterior.
 
 ### Pruebas y resultados

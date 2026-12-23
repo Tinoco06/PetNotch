@@ -37,6 +37,7 @@ Lee solo el que necesites:
 ./scripts/diagnose.swift                        # posición, clics y foco de la app abierta
 ./scripts/diagnose.swift --consumo 60 milo      # frente a su presupuesto: isla, milo o dormido
 ./scripts/make-sprites.swift Coco               # Art/Coco/*.txt → Resources/Pets/Coco/*.png
+./scripts/make-previews.swift                   # animaciones del README, tras cambiar un sprite
 
 # Ver o medir un estado sin provocarlo a mano (App/DebugOptions.swift)
 ./scripts/run.sh debug -NotchGuides YES         # guías de alineación con el notch
@@ -103,7 +104,7 @@ Cada una evita un fallo comprobado en este equipo:
 
 ## Estilo
 
-- Código y nombres en inglés; documentación y textos de interfaz en español.
+- Código y nombres en inglés; documentación y textos de interfaz en español. El README, en inglés.
 - Modo de lenguaje Swift 6. Justifica con un comentario cualquier `@unchecked Sendable` o `nonisolated(unsafe)`.
 - Sin `try!` ni desempaquetado forzado fuera de pruebas.
 - Registro con `os.Logger`, sin datos personales.

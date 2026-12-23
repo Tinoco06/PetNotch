@@ -38,7 +38,7 @@ PetNotch/
 ├── CLAUDE.md
 ├── Package.swift
 ├── docs/
-├── scripts/            build-app.sh, run.sh, test.sh, diagnose.swift, make-sprites.swift
+├── scripts/            build-app.sh, run.sh, test.sh, diagnose.swift, make-sprites.swift, make-previews.swift
 ├── build/              PetNotch.app (generado, fuera de git)
 ├── Art/                una carpeta por mascota: dibujos editables, en texto
 ├── Resources/          Info.plist, icono de menú, Pets/Milo/ (PNG y manifest.json)

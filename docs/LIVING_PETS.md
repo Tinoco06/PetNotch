@@ -16,7 +16,7 @@ Gato pixel art. Curioso, juguetón, tranquilo y algo perezoso.
 
 Solo una a la vez, y solo su arte está en memoria. Se eligen en Ajustes, en el menú o con clic derecho.
 
-**Añadir otra** no exige tocar código: una carpeta en `Resources/Pets/` con su `manifest.json` y sus cinco PNG. La app la encuentra sola. Con dibujos en texto, van en `Art/<nombre>/` y se convierten con `scripts/make-sprites.swift <nombre>`. Añade su nombre a `PetArtTests` para que se compruebe.
+**Añadir otra** no exige tocar código: una carpeta en `Resources/Pets/` con su `manifest.json` y sus cinco PNG. La app la encuentra sola. Con dibujos en texto, van en `Art/<nombre>/` y se convierten con `scripts/make-sprites.swift <nombre>`. Añade su nombre a `PetArtTests` para que se compruebe, y ejecuta `scripts/make-previews.swift` para tener su animación del README.
 
 ## Dónde vive
 
