@@ -1,0 +1,9 @@
+# letra, color RRGGBB y para que se usa. El punto es transparente.
+b 4B4756 motas y orejas
+h FFFFFF brillo
+k 2B2733 contorno, ojos y nariz
+p EE8A98 lengua
+r D94F5C collar y corazon
+s C3BFC8 patas lejanas
+t 3FB6B2 pelota y letras
+w F7F5F2 pelo

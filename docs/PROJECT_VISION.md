@@ -2,15 +2,15 @@
 
 ## Qué es
 
-Project Island convierte el notch del MacBook en un lugar útil y vivo. En reposo no se nota. Cuando ocurre algo relevante, el notch crece, informa y vuelve a su sitio. Alrededor vive Milo, un gato pixel art con comportamiento propio.
+PetNotch convierte el notch del MacBook en un lugar útil y vivo. En reposo no se nota. Cuando ocurre algo relevante, el notch crece, informa y vuelve a su sitio. Alrededor vive Milo, un gato pixel art con comportamiento propio.
 
 ## Para quién
 
-Uso personal en un MacBook Air 15" M5 como primer objetivo. La arquitectura no impide distribuirlo después, pero ninguna decisión del MVP se toma pensando en ello.
+Uso personal en un MacBook Air 15" M5 como primer objetivo. Será de código abierto, con licencia MIT: quien quiera puede compilarlo. Distribuirlo ya compilado exigiría certificado y notarización, y no está previsto.
 
 ## Principios
 
-1. **Invisible hasta que aporta.** En reposo, la isla mide lo mismo que el notch.
+1. **Invisible hasta que aporta.** En reposo, la isla queda oculta tras el notch.
 2. **Nunca estorba.** No roba el foco, no bloquea clics ajenos y no tapa iconos de la barra de menús.
 3. **Nativo de verdad.** Swift, SwiftUI y AppKit. Sin Electron ni tecnologías web.
 4. **Ligero.** Si una función no cabe en el presupuesto de consumo, no entra.
@@ -22,20 +22,20 @@ Uso personal en un MacBook Air 15" M5 como primer objetivo. La arquitectura no i
 | | Isla | Living Pets |
 |---|---|---|
 | Propósito | Informar y dar acceso rápido | Acompañar |
-| Lenguaje visual | Negro continuo y Liquid Glass | Pixel art de 16 bits |
+| Lenguaje visual | Negro continuo, como el notch. Cristal dentro, si luce sobre negro | Pixel art de 16 bits |
 | Relación | Independientes. Cada una funciona con la otra apagada | |
 
 ## Alcance del MVP
 
 - Isla integrada en el notch con estados compacto, vistazo y expandido.
 - Módulos de volumen y batería.
-- Milo con cinco estados: IDLE, WALK, PLAY, REACT y SLEEP.
+- Milo con cinco estados: IDLE, WALK, PLAY, REACT y SLEEP. Al abrir la isla, corre a esconderse.
 - Ajustes: módulos, mascota, actividad y arranque automático.
 - **Cero permisos de privacidad.**
 
 ## Después del MVP
 
-Multimedia (Music y Spotify) con DANCE, estantería de archivos con DRAGGED, RUN y HIDDEN, y funciones avanzadas opcionales.
+Multimedia (Music y Spotify) con DANCE, estantería de archivos con DRAGGED, y funciones avanzadas opcionales.
 
 ## Fuera de alcance
 

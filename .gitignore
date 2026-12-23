@@ -9,3 +9,7 @@ build/
 
 # macOS
 .DS_Store
+
+# Fotos de validación: las del iPhone llevan la ubicación GPS
+*.HEIC
+*.heic

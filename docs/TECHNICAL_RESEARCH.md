@@ -1,6 +1,6 @@
 # Investigación técnica
 
-Fecha: 2026-12-22. Equipo de referencia: MacBook Air 15" M5 (`Mac17,4`), macOS 26.6 (25G72), Swift 6.3.3, SDK 26.5, solo Command Line Tools (CLT).
+Última actualización: 2026-12-23. Equipo de referencia: MacBook Air 15" M5 (`Mac17,4`), macOS 26.6 (25G72), Swift 6.3.3, SDK 26.5, solo Command Line Tools (CLT).
 
 ## Cómo leer este documento
 
@@ -48,31 +48,77 @@ Y cada API, su clase:
 
 **Oficial.** `NSScreen.safeAreaInsets`, `auxiliaryTopLeftArea` y `auxiliaryTopRightArea` (macOS 12+). Las áreas auxiliares son las zonas visibles a cada lado de la cámara. [D]
 
+**macOS no da el tamaño del notch, sino el espacio libre a cada lado.** El hueco que queda entre ambos no es el notch exacto: aquí es más ancho por la derecha.
+
 Medido en la resolución actual [V]:
 
-| Dato | Valor |
-|---|---|
-| Pantalla | 1710 × 1107 pt, 60 Hz |
-| Área auxiliar izquierda / derecha | 763 pt / 762 pt de ancho |
-| **Notch** | **185 × 33 pt**, de x=763 a x=948 |
-| Centro del notch / de la pantalla | 855,5 / 855,0 |
-| Alto de la barra de menús | 34 pt (1 más que el notch) |
+| Dato | Ancho | Desde – hasta (x) | Centro |
+|---|---|---|---|
+| Pantalla | 1710 pt | 0 – 1710 | 855 |
+| Hueco entre las áreas auxiliares (763 y 762 pt) | 185 pt | 763 – 948 | 855,5 |
+| Notch físico, medido en una foto (±0,3 pt) | 183,9 pt | 762,4 – 946,3 | 854,4 |
+| **Notch que usa la app** | **184 pt** | **763 – 947** | **855** |
+
+El alto del notch es de 33 pt, y el de la barra de menús, de 34.
 
 Cálculo obligatorio:
 
 ```
-notch.minX   = screen.frame.minX + auxiliaryTopLeftArea.width
-notch.maxX   = screen.frame.maxX - auxiliaryTopRightArea.width
+mitad        = screen.frame.width / 2 - max(auxiliaryTopLeftArea.width, auxiliaryTopRightArea.width)
+notch.minX   = screen.frame.midX - mitad
+notch.maxX   = screen.frame.midX + mitad
 notch.height = screen.safeAreaInsets.top
 ```
 
-- **No centrar con `frame.midX`.** El notch no está exactamente centrado y aparecería un desfase de medio punto.
+- **Medir desde el centro de la pantalla**, con el lado que menos hueco deja. Las dos áreas pueden no ser iguales, así que el centro del hueco no es el del notch.
 - Usar solo los *anchos* de las áreas auxiliares evita depender de su origen cuando la pantalla integrada no es la principal.
 - Los puntos cambian con la resolución elegida. Nunca se guardan ni se escriben como constantes.
-- **Sin notch** (monitor externo, o modos 16:10 como 1920×1200, que dejan fuera la franja de la cámara): las áreas son `nil` y se usa una cápsula simulada o nada. [D] Comportamiento en modos 16:10: [H] spike S5.
+- **Sin notch** (monitor externo, o modos 16:10, que dejan fuera la franja de la cámara): las áreas son `nil` y la isla se oculta. [D] Comportamiento real en modos 16:10: [H] spike S5.
+
+Modos HiDPI de esta pantalla, según su proporción [V]:
+
+| Con la proporción del panel (deberían tener notch) | 16:10 (no deberían) |
+|---|---|
+| 1024×663, 1280×828, 1440×932, **1710×1107**, 1920×1243 | 960×600, 1024×640, 1280×800, 1440×900, 1710×1068, 1920×1200 |
+
 - **Radio de las esquinas del notch:** ninguna API lo expone. Es un token visual que se calibra a ojo.
 
 Recalcular con `NSApplication.didChangeScreenParametersNotification` y `NSWorkspace.didWakeNotification`. Hay informes de apps de notch que desaparecen tras un reposo largo ([boring.notch #336](https://github.com/TheBoredTeam/boring.notch/issues/336)). [T]
+
+### Por qué sobresalía la isla
+
+La primera versión tomaba el hueco de macOS como si fuera el notch. El 2026-12-22, con las guías activas, el usuario vio una línea roja a la derecha y envió una foto. Había tres causas a la vez:
+
+| Causa | Qué se veía | Evidencia |
+|---|---|---|
+| **Geometría** (desfase real) | Rojo de unos 1,7 pt, 0,3 mm, en el lado derecho y su esquina. Nada a la izquierda ni abajo | [V] Foto comparada con lo que dibuja la app |
+| **Escalado de macOS** | Naranja y amarillo entre el rojo y el verde; turquesa entre el verde y el fondo azul | [V] La app dibuja columnas de un solo color. macOS reduce después la imagen de 3420 a los 2880 píxeles del panel |
+| **Cámara** | Halos, líneas más gruesas y un filo blanquecino | [H] El zoom digital del iPhone añade enfoque |
+
+De esos 1,7 pt, en torno a 1 viene de tomar el hueco de macOS tal cual. El resto puede ser el ángulo de la foto o la tolerancia del panel: con una sola foto no se distinguen.
+
+Por eso hay dos correcciones, y cada una cubre una parte:
+
+1. **Centrar en la pantalla.** Quita el punto sobrante de la derecha. También corrige el centro: el hueco de macOS lo situaba medio punto a la derecha, y la foto lo muestra algo a la izquierda.
+2. **Margen de 2 pt en reposo**, a los lados y por abajo (`DesignTokens.idleInset`). Absorbe lo que no se puede conocer: el redondeo en otras resoluciones, el ángulo de visión y el montaje. Según la foto, la isla queda oculta con 1,3 pt de sobra a la derecha y 2,6 a la izquierda. No se pierde nada, porque bajo la cámara no hay píxeles.
+
+Descartado:
+
+- **Solo el margen:** ocultaría la isla en reposo, pero al abrirse seguiría desviada medio punto.
+- **Medidas fijas por modelo:** habría que mantenerlas para cada Mac y cada resolución.
+
+El escalado no se puede evitar. Deja de importar porque el rojo y el verde ya no se tocan.
+
+### Coordenadas fraccionarias
+
+| Valor | ¿Decimales? | Qué se hace |
+|---|---|---|
+| Centro de la pantalla y notch | Posibles: si el ancho es impar, el centro cae en medio punto | Se conservan. Redondearlos movería la isla |
+| Posición de la ventana | No admite: se pidió x = 613,5 y AppKit la dejó en 613 [V] | Se redondea al punto más cercano |
+| Notch dentro de la ventana | Posibles: recoge los hasta 0,5 pt del redondeo anterior | La vista dibuja con ese desfase |
+| Bordes de lo dibujado | Medio punto es un píxel exacto a escala 2. Otros decimales salen suavizados | En reposo quedan bajo el margen de 2 pt |
+
+En la resolución actual no hace falta compensar nada: el centro cae en 855 y la ventana, en x = 615.
 
 ## 2. Ventana integrada con el notch
 
@@ -92,14 +138,38 @@ Los píxeles bajo la cámara no existen físicamente: lo que se dibuja allí no 
 | `level` | `.statusBar + 1` (26) | Sobre la barra de menús (24) y sus iconos (25). Evitar `.screenSaver` (1000): taparía alertas |
 | `isOpaque` / `backgroundColor` | `false` / `.clear` | Transparencia |
 | `hasShadow` | `false` | La sombra delataría el rectángulo |
-| `collectionBehavior` | `[.canJoinAllSpaces, .stationary, .ignoresCycle]`, más `.fullScreenAuxiliary` si S1 decide mostrarla en pantalla completa | Presente en todos los Spaces |
-| `hidesOnDeactivate` | `false` | La app nunca está activa |
-| `isReleasedWhenClosed` | `false` | Evita accesos a memoria liberada |
-| `canBecomeKey` / `canBecomeMain` | `false` | Solo `true` temporalmente si un módulo necesita teclado |
+| `collectionBehavior` | `[.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]` | En todos los Spaces, salvo a pantalla completa |
+| `constrainFrameRect` | Devuelve el marco sin cambios | AppKit la consulta en cada cambio de marco. [V] La posición la decide nuestra geometría |
+| `NSHostingView.safeAreaRegions` | `[]` | Que SwiftUI no añada márgenes junto a la cámara |
 | `NSHostingView.sizingOptions` | `[]` | El tamaño lo decide la geometría, no SwiftUI |
 | Política de activación | `.accessory` (`LSUIElement`) | Sin icono en el Dock |
 
-Visibilidad sobre apps en pantalla completa de terceros: práctica habitual, sin comprobar aquí. [H] spike S1.
+En un `NSPanel` sin bordes, `hidesOnDeactivate`, `isReleasedWhenClosed`, `canBecomeKey` y `canBecomeMain` ya valen `false`. [V] No hace falta asignarlos.
+
+**Pantalla completa (spike S1, resuelto).** Probado con una ventana propia a pantalla completa y después con Chrome en uso real. [V]
+
+| `collectionBehavior` | Sobre una app a pantalla completa |
+|---|---|
+| Sin indicar nada | **Se sigue viendo** |
+| `.fullScreenAuxiliary` | Se ve |
+| `.fullScreenNone` | Se oculta, y vuelve sola al salir |
+
+La app se entera porque `isOnActiveSpace` pasa a `false` en `activeSpaceDidChangeNotification`. `currentSystemPresentationOptions` no sirve: a una app accesoria siempre le devuelve 0. En ese modo la franja del notch queda en negro, así que la isla no tapa ni descubre nada.
+
+**Los dos avisos no llegan juntos.** Según el registro de la app en uso real [V]:
+
+| Momento | `occlusionState` | `isOnActiveSpace` |
+|---|---|---|
+| Empieza el gesto hacia una app a pantalla completa | Deja de ser visible | Sigue en `true` |
+| Termina, unos 0,4 s después (mediana de 22 casos) | — | Pasa a `false` |
+| Empieza el gesto de vuelta | Vuelve a ser visible | Sigue en `false` |
+| Termina, unos 0,45 s después | — | Pasa a `true` |
+
+Milo se paraba con el primero al irse y esperaba al segundo al volver: desaparecía a mitad del gesto y reaparecía de golpe. Un gesto cancelado lo hacía parpadear. Corregido (D-19).
+
+Entre el tercer y el cuarto momento la barra de menús puede no tener iconos, y el hueco medido sale 0. Que a pantalla completa no hay ninguno está comprobado con la lista de ventanas [V]; que siga así hasta el final del gesto, no [H]. Explica que Milo se escondiera al volver, a las 12:14:51 del 2026-12-23. Por eso `PetEngine` no la mide hasta un segundo después de terminar el gesto.
+
+La forma de la isla en reposo no asoma al deslizar hacia pantalla completa y volver: lo comprobó el usuario con las guías en rojo (V1.7).
 
 La pantalla de bloqueo exige APIs privadas (SkyLight). **Descartada.**
 
@@ -123,18 +193,35 @@ Tres reglas:
 2. **Nunca asignar `ignoresMouseEvents`** en ventanas que dependan de esto. Asignarlo una sola vez, aunque sea a `false`, hace que toda la ventana capture clics.
 3. Durante una animación de Core Animation, la zona sensible sigue a lo que se ve, no al valor del modelo.
 
+La zona sensible de una forma SwiftUI con esquinas curvas se desvía hasta 1 pt de lo dibujado; la de un rectángulo simple coincide. [V] De ahí la tolerancia de `diagnose.swift`.
+
+**La primera fila de la pantalla.** Una forma con curvas no captura clics en su primera fila de píxeles, y ahí es donde suele acabar el cursor. Un rectángulo simple sí. [V] La isla lleva detrás una tira de 1 pt que lo resuelve, y `diagnose.swift` lo comprueba.
+
 Apple documenta `ignoresMouseEvents`, pero no este comportamiento. Es estable en 26.6 y podría cambiar: necesita una prueba de regresión en cada versión de macOS.
 
 ### 4.2 Solapamiento con la barra de menús
 
 Es el principal riesgo de experiencia. En macOS 27 hay un botón nativo junto al notch que muestra los iconos ocultos, y `boring.notch` [lo tapaba al reproducir música](https://github.com/TheBoredTeam/boring.notch/issues/1796). [T]
 
-- **Lado derecho:** `CGWindowListCopyWindowInfo` devolvió los marcos de los iconos sin permiso de grabación de pantalla. Había **301 pt libres** a la derecha del notch. [V] Clase experimental: Apple puede restringirlo, así que hace falta un valor conservador de reserva.
+- **Lado derecho:** `CGWindowListCopyWindowInfo` devolvió los marcos de los iconos sin permiso de grabación de pantalla. Había **301 pt libres** a la derecha del notch, que bajaron a 263 al aparecer nuestro icono, en una animación de casi un segundo. [V] Clase experimental: Apple puede restringirlo, así que hace falta un valor conservador de reserva.
 - **Lado izquierdo:** la extensión de los menús de la app activa solo se conoce con Accesibilidad. No se pedirá. El ala izquierda debe ser mínima.
 
 ### 4.3 Foco
 
 `.nonactivatingPanel`, `orderFrontRegardless()` y nunca `NSApp.activate()`, salvo para abrir Ajustes.
+
+### 4.4 Hover y clics en un panel que nunca está activo (spike S4)
+
+| Vía | Resultado [V] |
+|---|---|
+| `.onHover` de SwiftUI | **No fiable.** En una ventana en parte transparente sigue activo cuando el cursor ya está fuera de lo dibujado |
+| `NSTrackingArea` propia con `.activeAlways` | Exacta al punto, también en la primera fila. Funciona aunque no haya nada dibujado, y no captura clics |
+| Toques y botones de SwiftUI | Funcionan si la vista responde `true` a `acceptsFirstMouse`. Probado con eventos sintéticos dentro del proceso; falta el clic físico |
+| Escape | No llega: el panel no recibe el teclado |
+
+AppKit avisa de la entrada si el área aparece con el cursor ya dentro, pero no de la salida si se encoge o se quita. Por eso, tras cada cambio de tamaño, `IslandController` vuelve a mirar dónde está el cursor.
+
+Falta por comprobar el arrastre de archivos, que es de F8.
 
 ## 5. Animaciones
 
@@ -150,8 +237,10 @@ Coste medido en procesos aislados, muestras de 5 s [V]:
 | `TimelineView(.animation)` continuo | 2,4 % | 96 | 9,9 MB |
 | `TimelineView` limitado a 10 fps | 1,9 % | **96** | 10,0 MB |
 
+La isla real confirma la tabla: abrirla y cerrarla sin parar, una vez por segundo, cuesta un 3,5 % de CPU y 57 despertares/s. Abierta y quieta, un 0,02 %. [V]
+
 - Muelles de SwiftUI para transiciones: correcto, solo cuestan mientras duran.
-- **`TimelineView(.animation)` prohibido para animación continua.** Limitar los fps no reduce los despertares. Para bucles (ecualizador, carga) usar Core Animation.
+- **`TimelineView(.animation)` prohibido para animación continua.** Limitar los fps no reduce los despertares. Para bucles (ecualizador, carga) usar Core Animation, con pocos cambios por segundo ([por qué](#lo-que-cuesta-dibujar)).
 - La pantalla es de 60 Hz. No hay ProMotion que aprovechar.
 
 `glassEffect`, `GlassEffectContainer` y `glassEffectID` están en el SDK 26.5 y compilan sin Xcode. [V] Apple pide usar el material con moderación, no superponer capas y agruparlas en un contenedor por rendimiento ([Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)). [D] Su aspecto en un panel que nunca es ventana principal está sin evaluar: [H] spike S3.
@@ -160,7 +249,7 @@ Coste medido en procesos aislados, muestras de 5 s [V]:
 
 ### Volumen — Oficial
 
-CoreAudio, `AudioObjectAddPropertyListenerBlock`. Sin sondeo ni permisos. Lectura, escritura y registro del observador funcionaron. [V] (El registro devolvió éxito; no se cambió el volumen para ver llegar el evento.)
+CoreAudio, `AudioObjectAddPropertyListenerBlock`. Sin sondeo ni permisos. Lectura, escritura y registro del observador funcionaron. [V] No se ha cambiado el volumen para ver llegar el evento: es la prueba V3.1.
 
 - Propiedades: `kAudioHardwareServiceDeviceProperty_VirtualMainVolume` y `kAudioDevicePropertyMute`.
 - Observar también `kAudioHardwarePropertyDefaultOutputDevice` y **volver a registrar** al cambiar de salida.
@@ -168,7 +257,10 @@ CoreAudio, `AudioObjectAddPropertyListenerBlock`. Sin sondeo ni permisos. Lectur
 
 ### Batería — Oficial
 
-`IOPSNotificationCreateRunLoopSource` + `IOPSCopyPowerSourcesInfo`. Sin sondeo ni permisos. Lectura y creación del observador comprobadas; falta ver llegar un evento real. [V] El tiempo restante puede no estar disponible: mostrar solo el porcentaje.
+`IOPSNotificationCreateRunLoopSource` + `IOPSCopyPowerSourcesInfo`. Sin sondeo ni permisos. Los eventos llegan. [V]
+
+- Con batería, macOS avisa **una vez por minuto aunque el porcentaje no cambie**, porque cambia el tiempo restante. Hay que comparar con lo anterior antes de dar un aviso.
+- El tiempo restante vale -1 mientras macOS lo calcula, por ejemplo al despertar. En ese caso no se muestra.
 
 ### Brillo — solo Privada
 
@@ -236,13 +328,50 @@ Prueba de control, con las mismas clases en el mismo minuto [V]:
 ## 10. Consumo reducido
 
 1. Eventos, no sondeo. Volumen, batería, pantallas y Spaces tienen notificaciones.
-2. Delegar los bucles al servidor de render con Core Animation.
-3. No dibujar lo que no se ve: con pantalla dormida o sesión bloqueada, todo se detiene.
+2. Delegar los bucles a Core Animation, y que cambien pocas veces por segundo: dibujar tampoco es gratis (más abajo).
+3. No dibujar lo que no se ve: con pantalla dormida o sesión bloqueada, todo se detiene. Ninguna señal basta por sí sola (tabla de abajo).
 4. Tolerancia en todos los temporizadores.
 5. Módulos desactivados = no instanciados.
 6. Ajustes se crea al abrirse y se libera al cerrarse.
 
 Presupuestos en [REQUIREMENTS.md](REQUIREMENTS.md#rendimiento).
+
+Qué señal llega en cada caso [V]:
+
+| Situación | `occlusionState` de la ventana | Otra señal |
+|---|---|---|
+| Sesión bloqueada | Deja de ser visible a los 0,3 s | — |
+| App a pantalla completa | Deja de ser visible | `isOnActiveSpace` pasa a `false` |
+| Pantalla apagada sin bloqueo | **No cambia** | `NSWorkspace.screensDidSleepNotification` |
+
+Tras 7 h 49 min de reposo real, la ventana estaba en su sitio 0,1 s después de despertar. [V]
+
+### Lo que cuesta dibujar
+
+Las animaciones de Core Animation las ejecuta WindowServer, el proceso de macOS que compone la pantalla. **Su gasto no aparece en el de la app, y es mayor.** Se lee sin permisos con `ps -o time= -p $(pgrep -x WindowServer)`.
+
+Panel de prueba con el dibujo de Milo, la pantalla quieta y tandas de 7 segundos. La última fila es la app real [V]:
+
+| Cambios de dibujo por segundo | CPU de WindowServer, en % de un núcleo |
+|---|---|
+| Ninguno | 0,7 |
+| 1 | 1,3 |
+| 2 | 1,7 |
+| 4 | 2,5 |
+| 8 | 4,5 |
+| 16 | 7,5 |
+| 60, deslizándose sin saltos | 17,6 |
+
+- **Cada cambio por segundo suma cerca de medio punto**, y algo menos a 60. Es lo único que se ha visto influir.
+- Un paso repetido en una animación discreta también cuenta, aunque el dibujo sea el mismo. Al quitarlos, Milo sentado bajó del 2,3 al 1,9 %.
+- No influyen el máximo de fps que se pide en `preferredFrameRateRange` ni el tamaño de la ventana.
+- Si los cambios los hace la app, WindowServer gasta lo mismo y además la app despierta.
+- La isla oculta no suma nada.
+- Si ya hay otra cosa moviéndose en pantalla, Milo suma algo menos.
+
+Apple lo avisa: cada vez que una app dibuja, la CPU, la GPU y la pantalla tienen que estar activas ([Energy Efficiency Guide](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/power_efficiency_guidelines_osx/UsingEfficientGraphics.html)). [D]
+
+Para repetir la medida, la pantalla tiene que estar quieta de verdad: un terminal escribiendo ya la falsea.
 
 ---
 
@@ -260,7 +389,7 @@ El brief pide SpriteKit y evaluar su integración. Mismo sprite de 32×32, 8 fot
 | SpriteKit a 60 fps | 4,41 % | 92 | 60,8 MB |
 | SpriteKit en pausa | 0,02 % | 2 | 17,1 MB |
 
-El coste adicional en el servidor de ventanas quedó dentro del ruido en todos los casos.
+Es el coste de la app. El de WindowServer no se distinguió entonces del ruido; medido después con la pantalla quieta, sí cuenta, y depende de los cambios por segundo ([lo que cuesta dibujar](#lo-que-cuesta-dibujar)).
 
 - Ambos se ejecutaron de forma nativa en Apple Silicon, sin problemas de compatibilidad.
 - Bajar los fps de SpriteKit reduce CPU, pero no despertares ni memoria.
@@ -284,15 +413,18 @@ El modo actual renderiza a 3420×2214 y el panel es de 2880×1864. [V] De ahí s
 - Alinear el reposo a la rejilla de píxeles de render.
 - El desenfoque residual afecta al borde, menos de un píxel físico. Cuanto mayor el píxel artístico, menos se nota. Valorar a ojo: [H] spike S2.
 
+Lo que la app entrega a macOS sí es exacto: con el compositor real, dibujando en memoria, cada píxel de arte sale como un cuadrado de 3 × 3 píxeles de un solo color, también a mitad de un paseo y reflejado. [V] Milo avanza en píxeles enteros de arte para no salirse nunca de esa rejilla. `-PetSmooth YES` lo desliza, para comparar en S2.
+
 ## 13. Cursor cerca de Milo
 
 | Opción | Decisión |
 |---|---|
-| Leer `NSEvent.mouseLocation` a 5 Hz solo con Milo despierto y visible | **Elegida.** 0,4 µs por lectura, sin permisos [V] |
-| `NSTrackingArea` sobre el sprite | Para hover y caricias directas |
-| Monitor global de `mouseMoved` | Descartada: despierta la app con cada movimiento |
+| `NSTrackingArea` alrededor de Milo y, con el cursor dentro, leer `NSEvent.mouseLocation` a 5 Hz | **Elegida.** macOS avisa al entrar y al salir, también sobre lo transparente [V]. Cada lectura cuesta 0,4 µs [V]. Con el cursor parado baja a 1 Hz, y fuera no hay ninguna |
+| La misma área, con avisos de movimiento (`.mouseMoved`) | Descartada. [H] No se ha podido comprobar que lleguen sobre lo transparente, y despertarían la app con cada movimiento |
+| Leer a 5 Hz siempre que Milo esté despierto | Descartada: despierta la app aunque el cursor esté lejos |
+| Monitor global de `mouseMoved` | Descartada: despierta la app con cada movimiento en cualquier sitio |
 
-Durmiendo, oculto o en pausa, la lectura se detiene por completo.
+El área existe solo con Milo quieto y despierto. Dormido, solo cubre su dibujo, para las caricias. Andando, oculto o en pausa no hay área ni lecturas.
 
 ---
 
@@ -303,7 +435,7 @@ Durmiendo, oculto o en pausa, la lectura se detiene por completo.
 | Compilar SwiftUI, AppKit, `@Observable`, Liquid Glass | Sí, con SwiftPM |
 | Pruebas | Swift Testing sí, con rutas explícitas (abajo). No hay XCTest |
 | Autocompletado en VS Code | `sourcekit-lsp` incluido, con la extensión `swiftlang.swift-vscode` |
-| Depuración en VS Code | `lldb-dap` incluido, **sin probar**. El modo desarrollador está desactivado: macOS pedirá la contraseña, o se activa con `sudo DevToolsSecurity -enable`. El `.vscode/launch.json` que genera la extensión lanza el ejecutable suelto, sin `Info.plist` ni recursos: hay que apuntarlo a `build/ProjectIsland.app` antes de usarlo |
+| Depuración en VS Code | `lldb-dap` incluido, **sin probar**. El modo desarrollador está desactivado: macOS pedirá la contraseña, o se activa con `sudo DevToolsSecurity -enable`. El `.vscode/launch.json` que genera la extensión lanza el ejecutable suelto, sin `Info.plist` ni recursos: hay que apuntarlo a `build/PetNotch.app` antes de usarlo |
 | Montar y firmar el `.app` | Sí, con script y `codesign` |
 | Notarizar | `notarytool` y `stapler` incluidos. Requiere cuenta de pago |
 | `#Preview`, Instruments, catálogos `.xcassets`, shaders Metal | **No** |
@@ -318,7 +450,22 @@ swift test -Xswiftc -F -Xswiftc $F/Frameworks \
   -Xlinker -rpath -Xlinker $F/usr/lib
 ```
 
+Para probar también la app, y no solo la lógica, basta con `@testable import ProjectIsland`: SwiftPM permite importar un ejecutable. En release hace falta además `-Xswiftc -enable-testing`. `scripts/test.sh` pone todas las opciones. [V]
+
+**Ver sin pantalla.** Dos vías públicas permiten comprobar lo dibujado, sin permisos ni capturas [V]:
+
+- `ImageRenderer` convierte una vista SwiftUI en imagen.
+- `CARenderer` ejecuta el compositor real de Core Animation sobre una textura, en el instante que se le pida. `CALayer.render(in:)` no vale: ignora el filtro de ampliación y las animaciones.
+
+No sustituyen a mirar: el notch, el escalado de la pantalla y la sensación del movimiento siguen siendo cosa de una persona.
+
 **No usar `Bundle.module`.** Dentro de un `.app` busca en una ruta incorrecta y recurre a la ruta absoluta de compilación. Funciona en tu Mac y se cierra con un error fatal en cualquier otro. [V] Copiar los recursos a `Contents/Resources` y usar `Bundle.main`.
+
+**Fallo del compilador con clases y funciones asíncronas.** Con `.defaultIsolation(MainActor.self)`, destruir un objeto fuera del hilo principal se pospone hasta volver a él. En release, Swift 6.3.3 puede guardar ese objeto en la pila de la tarea, y cuando por fin se destruye esa memoria ya no es suya: la app se cierra con `SIGBUS`. [V] Le pasó a una prueba, no a la app: su binario no tiene ningún objeto así. Para evitarlo:
+
+- No crear y soltar un objeto propio dentro de una función `async`.
+- Lo que no guarde nada propio, que sea `struct`, como `SettingsStore`.
+- Ejecutar las pruebas también en release: en debug no se nota.
 
 **Firma según configuración.** SwiftPM añade a los binarios de debug el permiso `get-task-allow`, necesario para depurar. `build-app.sh` lo conserva al firmar. En release no existe, como exige la notarización. [V]
 
@@ -343,16 +490,16 @@ macOS 27 se publicó en septiembre de 2026 [T]; este Mac sigue en 26.6. Nada se 
 | [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) | BSD-3 | Integrable con atribución |
 | [boring.notch](https://github.com/TheBoredTeam/boring.notch) | **GPL-3.0** | **No copiar código**: obligaría a publicar el proyecto bajo GPL |
 
-## 17. Spikes pendientes
+## 17. Spikes
 
-Lo que no se pudo comprobar sin interacción humana o sin alterar tu sistema.
+Lo que no se podía dar por hecho al escribir la investigación. Los pasos que necesitan a una persona están en [VALIDATION.md](VALIDATION.md).
 
-| ID | Pregunta | Si falla | Bloquea |
+| ID | Pregunta | Estado | Si falla |
 |---|---|---|---|
-| S1 | ¿El panel se ve en todos los Spaces y sobre apps en pantalla completa? ¿Basta quitar `.fullScreenAuxiliary` para ocultarlo, y cómo se detecta para detener a Milo? | Mostrarlo también en pantalla completa | F1 |
-| S2 | ¿Se ve bien Milo a 1,5 pt por píxel? | 2 pt, o arte más simple | F4 |
-| S3 | ¿El cristal se ve correcto en un panel no principal? | Negro sólido | F2 |
-| S4 | ¿El panel no activable recibe hover, clics y arrastres? | `NSTrackingArea` y vista AppKit propia | F2, F8 |
-| S5 | ¿Qué ocurre en modos 16:10 y con monitor externo? | Desactivar sin notch | F1 |
-| S6 | ¿Llegan las notificaciones de Music y Spotify? | Consulta puntual por Apple Events | F7 |
-| S7 | ¿Funciona la notificación privada de brillo? | No ofrecer brillo | F9 |
+| S1 | ¿Se ve sobre apps a pantalla completa, y cómo se detecta? | **Resuelto** (sección 3): se oculta con `.fullScreenNone` | — |
+| S2 | ¿Se ve bien Milo a 1,5 pt por píxel? | Pendiente de una persona: V4.2 | 2 pt, o arte más simple |
+| S3 | ¿El cristal se ve correcto en un panel no principal? | Pendiente de una persona: V2.6. Mientras, tarjetas de color sólido | Se quedan así |
+| S4 | ¿El panel no activable recibe hover, clics y arrastres? | **Resuelto** para hover y clics (sección 4.4). El arrastre, en F8 | — |
+| S5 | ¿Qué ocurre en modos 16:10 y con monitor externo? | Pendiente de una persona: V1.4, V1.5 y V1.9 | Desactivar sin notch |
+| S6 | ¿Llegan las notificaciones de Music y Spotify? | Para F7 | Consulta puntual por Apple Events |
+| S7 | ¿Funciona la notificación privada de brillo? | Para F9 | No ofrecer brillo |

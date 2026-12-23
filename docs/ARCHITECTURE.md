@@ -3,20 +3,23 @@
 ## Vista general
 
 ```
-                    ProjectIslandApp (arranque y composición)
-                                   │
-              ┌────────────────────┼────────────────────┐
-              ▼                    ▼                    ▼
-        ScreenMonitor         ModuleRegistry       SettingsStore
-     (geometría del notch)     (ciclo de vida)     (UserDefaults)
-              │                    │
-      ┌───────┴───────┐            │ actividades
-      ▼               ▼            ▼
-  PetPanel        IslandPanel ◄─ ActivityArbiter
-  PetEngine       IslandView     (decide qué se muestra)
+                AppDelegate (crea las piezas y las conecta)
+        ┌───────────────┬───────────┴───┬──────────────────┐
+        ▼               ▼               ▼                  ▼
+  ScreenMonitor   ModuleRegistry   SettingsStore      StatusMenu
+  (notch, reposo) (volumen, batería) (UserDefaults)   (encender y apagar)
+        │               │ actividades
+        ├───────────────┼──────────────┐
+        ▼               ▼              ▼
+     PetHost      IslandController ◄─ IslandState + ActivityArbiter
+        │               │              (deciden qué se ve)
+     PetEngine      IslandView
+   su ventana       su ventana
 ```
 
-La isla y la mascota usan **ventanas independientes** y no se conocen. Comparten solo la geometría y un flujo de eventos.
+La isla y la mascota usan **ventanas independientes** y no se conocen. Comparten la geometría y un aviso: si la isla está abierta. `AppDelegate` hace de intermediario.
+
+Las dos siguen el mismo patrón. Una máquina de estados pura decide y dice cuándo quiere que la vuelvan a llamar (`deadline`); la parte de AppKit dibuja y pone un único aviso (`Alarm`). No hay bucles ni sondeo.
 
 ## Paquete SwiftPM
 
@@ -24,32 +27,37 @@ Tres targets. Separar más ahora sería sobreingeniería: se extrae un target cu
 
 | Target | Contenido | Depende de |
 |---|---|---|
-| `IslandCore` | Geometría, estados y arbitraje. Lógica pura | Foundation |
+| `IslandCore` | Geometría, estados y arbitraje. Lógica pura | CoreGraphics, solo por `CGRect` |
 | `PetCore` | FSM, personalidad, zona y manifiesto. Lógica pura | Foundation |
 | `ProjectIsland` | Ejecutable: ventanas, vistas, módulos, render y ajustes | Los dos anteriores |
 
 Los targets `*Core` no importan AppKit ni SwiftUI. Así se prueban sin pantalla y en milisegundos.
 
 ```
-project_island/
+PetNotch/
 ├── CLAUDE.md
 ├── Package.swift
 ├── docs/
-├── scripts/            build-app.sh, test.sh, run.sh
-├── build/              ProjectIsland.app (generado, fuera de git)
-├── Resources/          Info.plist, entitlements, icono, Pets/Milo/
+├── scripts/            build-app.sh, run.sh, test.sh, diagnose.swift, make-sprites.swift
+├── build/              PetNotch.app (generado, fuera de git)
+├── Art/                una carpeta por mascota: dibujos editables, en texto
+├── Resources/          Info.plist, icono de menú, Pets/Milo/ (PNG y manifest.json)
 ├── Sources/
-│   ├── IslandCore/     NotchGeometry, IslandState, Activity, ActivityArbiter
-│   ├── PetCore/        PetStateMachine, PetPersonality, PetZone, PetManifest
+│   ├── IslandCore/     NotchGeometry, IslandState, IslandLayout, Activity, ActivityArbiter
+│   ├── PetCore/        PetStateMachine, PetState, PetPersonality, PetZone, PetManifest
 │   └── ProjectIsland/
-│       ├── App/        arranque, AppDelegate, icono de menú
-│       ├── Shell/      IslandPanel, ScreenMonitor, MenuBarGap, ModuleAPI, ModuleRegistry
-│       ├── UI/         IslandView, tokens de diseño
-│       ├── Modules/    Volume/, Battery/, (Media/, Shelf/)
-│       ├── Pets/       PetPanel, PetEngine, CALayerPetRenderer, PetInteractionManager, PetAssetManager
-│       └── Settings/
-└── Tests/              IslandCoreTests, PetCoreTests
+│       ├── App/        AppDelegate, StatusMenu, DebugOptions, Demo
+│       ├── Shell/      ScreenMonitor, OverlayPanel, IslandHost, IslandController, PointerTracker, Alarm,
+│       │               MenuBarGap, ModuleAPI, ModuleRegistry
+│       ├── UI/         IslandView, IslandShape, IslandModel, DesignTokens
+│       ├── Modules/    Volume/, Battery/ (después, Media/ y Shelf/)
+│       ├── Pets/       PetHost, PetEngine, PetStage, PetAnimator, PetRenderer,
+│       │               CALayerPetRenderer, PetInteractionManager, PetAssetManager, PetMenu
+│       └── Settings/   SettingsStore, SettingsView, SettingsWindow, PetPicker, FullScreenOption, LoginItem
+└── Tests/              IslandCoreTests, PetCoreTests, ProjectIslandTests
 ```
+
+`ProjectIslandTests` prueba la app entera como si fuera una biblioteca: módulos, ventanas, vistas y mascota.
 
 ## Geometría
 
@@ -57,22 +65,31 @@ project_island/
 
 ```swift
 public struct ScreenMetrics: Sendable, Equatable {
-    public var frame: CGRect
-    public var backingScale: CGFloat
+    public var frame: CGRect          // coordenadas globales
     public var topInset: CGFloat
     public var leftAuxWidth: CGFloat?
     public var rightAuxWidth: CGFloat?
-    public var menuBarHeight: CGFloat
+    public var scale: CGFloat         // píxeles de render por punto
 }
 
 public struct NotchGeometry: Sendable, Equatable {
-    public let notch: CGRect          // coordenadas globales
-    public let backingScale: CGFloat
-    public init?(_ metrics: ScreenMetrics)   // nil = sin notch
+    public let screen: CGRect
+    public let notch: CGRect
+    public let scale: CGFloat
+    public init?(_ metrics: ScreenMetrics)                 // nil = sin notch
+    public func panelFrame(size: CGSize) -> CGRect         // siempre en puntos enteros
+    public func notchFrame(in panel: CGRect) -> CGRect     // el desfase exacto, para dibujar
+    public func trailingGap(before: [CGRect]) -> CGFloat   // hueco hasta el primer icono
 }
 ```
 
-Caso de prueba obligatorio: el equipo real, 1710×1107 con áreas de 763 y 762 pt → notch de x=763, ancho=185 y alto=33.
+Caso de prueba obligatorio: el equipo real, 1710×1107 con áreas de 763 y 762 pt → notch de x=763, ancho=184 y alto=33, centrado en 855.
+
+**El notch se mide desde el centro de la pantalla.** macOS solo da el espacio libre a cada lado, y no siempre es igual. Se toma el lado que menos hueco deja y se repite en el otro. Tomar el hueco tal cual hacía que la isla sobresaliera por la derecha: está en el [diagnóstico](TECHNICAL_RESEARCH.md#por-qué-sobresalía-la-isla).
+
+**La ventana va en puntos enteros y el contenido corrige el resto.** AppKit recorta los decimales de la posición. Si el centro de la pantalla cae en medio punto, la ventana se redondea y `notchFrame(in:)` devuelve la diferencia para dibujar en el sitio exacto. El tratamiento completo está en [coordenadas fraccionarias](TECHNICAL_RESEARCH.md#coordenadas-fraccionarias).
+
+`PetStage` parte de esta geometría para saber dónde pisa la mascota y cuánto mide un píxel de su arte.
 
 ## Estados de la isla
 
@@ -86,13 +103,15 @@ hidden ◄──► idle ──actividad──► compact
 
 | Estado | Tamaño | Entra | Sale |
 |---|---|---|---|
-| `hidden` | — | Sin notch, pantalla completa | Vuelve el notch |
-| `idle` | Igual al notch | Sin actividad | Actividad o hover |
+| `hidden` | — | Apagada, sin notch, a pantalla completa o pantalla apagada. Con la sesión bloqueada **no**: pendiente | Se vuelve a ver |
+| `idle` | 2 pt por dentro del notch, oculta | Sin actividad | Actividad o hover |
 | `compact` | Notch + alas | Hay actividad | Caduca o termina |
 | `peek` | Algo mayor | Hover ≥ 250 ms | Cursor fuera 300 ms |
-| `expanded` | Panel completo | Clic o arrastre | Clic fuera, Escape o cursor fuera |
+| `expanded` | Panel completo | Clic, o VoiceOver. En F8, arrastre | Cursor fuera 300 ms, o VoiceOver |
 
-"Clic fuera" y Escape dependen de si el panel puede recibirlos (spike S4). Cursor fuera funciona siempre.
+Escape no cierra la isla: el panel nunca recibe el teclado (spike S4). "Clic fuera" no hace falta: para hacerlo hay que sacar el cursor, y eso ya la cierra.
+
+`IslandState` decide la fase y `IslandLayout` calcula su forma, la zona sensible al cursor y si cabe el ala derecha. El controlador solo traduce eventos y dibuja.
 
 ## Actividades y arbitraje
 
@@ -114,28 +133,34 @@ Los módulos no dibujan cuando quieren. Publican una `Activity` y el árbitro de
 ## Contrato de módulo
 
 ```swift
-@MainActor
 protocol IslandModule: AnyObject {
-    static var descriptor: ModuleDescriptor { get }   // id, nombre, icono, permisos, activo por defecto
-    init(context: ModuleContext)                      // publicar actividad, leer ajustes, log
+    static var descriptor: ModuleDescriptor { get }        // id, nombre, activo por defecto
+    init(context: ModuleContext)                           // publicar y retirar actividades
     func start() throws
     func stop()
-    func compactView(for activity: Activity) -> AnyView
-    func expandedView() -> AnyView?
-    func settingsView() -> AnyView?
+    func compactView(for activity: Activity) -> CompactView  // icono a la izquierda, dato a la derecha
+    var glance: AnyView? { get }                           // dato breve para el vistazo
+    var panel: AnyView? { get }                            // su tarjeta en el panel abierto
 }
 ```
 
 **Añadir una función = crear una carpeta en `Modules/` y una línea en la lista de `ModuleRegistry`.** Ni el núcleo ni la ventana cambian.
 
-- Si `start()` lanza un error, el registro desactiva el módulo y lo muestra en Ajustes.
+Los dos módulos del MVP lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra esa lista.
+
+- Un módulo puede publicar desde el primer momento, dentro de `start()`.
+- Si `start()` lanza un error, el registro desactiva el módulo, retira lo que hubiera publicado y el menú de la app explica por qué.
 - `stop()` libera observadores, procesos y temporizadores. Un módulo desactivado no existe en memoria.
-- Los módulos no se importan entre sí. Se comunican con `SystemEvent`, por ejemplo `playbackChanged(isPlaying:)`, que hará bailar a Milo.
+- Los módulos no se importan entre sí. El primero que necesite avisar a Milo será la música, en F7: `PetStateMachine` ya acepta ese evento.
 - Todos se compilan con la app. No hay carga dinámica: añadiría riesgos de seguridad y firma sin beneficio.
+
+## Ajustes
+
+`IslandHost`, `ModuleRegistry` y `PetHost` son observables: el menú y la ventana leen de ellos y nunca se contradicen. Apagar la isla retira su ventana y para los módulos. La ventana se crea al abrirla y se suelta al cerrarla; mientras tanto la app sale en el Dock. Es el único momento en que la app toma el foco.
 
 ## Mascota
 
-`PetEngine` coordina las piezas de `PetCore` con el render y la interacción. Detalle en [LIVING_PETS.md](LIVING_PETS.md).
+`PetHost` la enciende, la apaga y la esconde. `PetEngine` existe solo mientras está encendida: une las piezas de `PetCore` con el render, el ratón y el sistema. Detalle en [LIVING_PETS.md](LIVING_PETS.md).
 
 ## Concurrencia
 
@@ -163,3 +188,13 @@ protocol IslandModule: AnyObject {
 | D-09 | Multimedia por Apple Events primero | Vía oficial | MediaRemote como base |
 | D-10 | Fuera de la App Store, sin sandbox, con hardened runtime | Lo exigen las opcionales | Dos variantes de la app |
 | D-11 | Identificador `com.yojoalabs.projectisland` | macOS asocia a él los ajustes y los permisos: no debe cambiar | — |
+| D-12 | Notch centrado en la pantalla y margen oculto de 2 pt en reposo | El hueco que da macOS no es el notch exacto: la isla sobresalía 1,7 pt | Usar el hueco tal cual, solo el margen, o medidas fijas por modelo |
+| D-13 | Oculta a pantalla completa, con `.fullScreenNone` | Allí la franja del notch es negra y la app manda. S1 lo confirmó | Mostrarla siempre. Es una opción de Ajustes, para la isla y la mascota a la vez |
+| D-14 | Hover con `NSTrackingArea` propia | El de SwiftUI no detecta bien la salida en ventanas transparentes | `.onHover` |
+| D-15 | Los plazos salen de la máquina de estados, no de avisos de fin de animación | Una animación anterior no puede avisar tarde y cambiar el estado equivocado | Números de generación, que era lo previsto |
+| D-16 | `PetAnimator` separado de `PetRenderer` | Decidir qué dibujo toca, a qué ritmo, o si solo hay poses, no depende de Core Animation: serviría igual con SpriteKit | Un solo protocolo |
+| D-17 | Mirar dónde está el cursor solo cuando anda cerca: un área de seguimiento avisa, y dentro se lee a 5 Hz | Lejos no cuesta nada, y solo se apoya en avisos comprobados sobre ventanas transparentes | Avisos de movimiento, o lecturas permanentes |
+| D-18 | Milo descansa tras el notch sin dibujarse, y dormido se queda quieto | Es lo que menos gasta: sin cambios de dibujo no trabaja nadie | Cruzar el notch andando, o respirar siempre |
+| D-19 | Al empezar un cambio de escritorio, Milo espera hasta 2 s antes de pararse | Los avisos de macOS llegan separados: pararse con el primero lo hacía parpadear | Exigir los dos avisos |
+| D-20 | Las mascotas se descubren leyendo `Resources/Pets/` | Añadir una es añadir una carpeta, sin código | Una lista en el código |
+| D-21 | Con "Mostrar a pantalla completa", que no haya iconos significa que la barra está libre | macOS los retira todos ahí: con la regla normal no habría sitio | Hueco 0 siempre, y el volumen sin su barra |

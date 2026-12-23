@@ -2,6 +2,15 @@
 
 Las fases van en orden. Cada una termina con la app funcionando y sus criterios superados. No se empieza una con la anterior a medias.
 
+| Fase | Código y pruebas automáticas | Validación en tu pantalla |
+|---|---|---|
+| F0 y F1 | Hechas | Pendiente |
+| F2 a F5 | Hechas el 2026-12-23 | Pendiente |
+| F6 | Ajustes y arranque automático, hechos el 2026-12-23 | Pendiente |
+| F7 en adelante | Sin empezar | — |
+
+F2 a F5 se adelantaron por encargo, sin esperar a la validación de F1. Ninguna fase está cerrada hasta que confirmes lo tuyo en [VALIDATION.md](VALIDATION.md).
+
 ```
 F0 Base ─► F1 Ventana ─┬─► F2 Estados ─► F3 Volumen y batería ─┐
                        └─► F4 Milo visible ─► F5 Milo vivo ────┴─► F6 Ajustes y cierre = MVP
@@ -38,59 +47,80 @@ Consumo base, en release y sin ventanas: 0,01 % de CPU, 0,3 despertares/s y 9,8 
 
 ## F1 · Ventana y geometría
 
+**Implementada el 2026-12-22. Validación manual pendiente:** V1.1 a V1.10, en [VALIDATION.md](VALIDATION.md#f1--ventana-y-geometría). S1 está resuelto: a pantalla completa se oculta sola. S5, otras resoluciones y monitores, sigue abierto.
+
+En la primera revisión visual la isla sobresalía por la derecha. Está corregido (D-12) y V1.1 se repite: el [diagnóstico](TECHNICAL_RESEARCH.md#por-qué-sobresalía-la-isla) explica la causa.
+
 - `NotchGeometry` y sus pruebas: equipo real, sin notch, pantalla con origen distinto de cero.
 - `ScreenMonitor`: cambios de pantalla, reposo y Spaces.
-- `IslandPanel` con un rectángulo negro alineado al notch.
+- `OverlayPanel` con un rectángulo negro oculto tras el notch.
 - `MenuBarGap`: hueco libre a la derecha, con valor de reserva.
-- Herramienta de diagnóstico para la prueba de clics.
+- `scripts/diagnose.swift`: posición, clics, foco y consumo, medidos desde fuera de la app.
 - **Spikes S1 y S5.**
 
 **Hecho cuando:** no se ve borde en dos resoluciones, los clics pasan alrededor, el foco no cambia y sobrevive a un ciclo de reposo.
 
 ## F2 · Estados y animación
 
-- `ActivityArbiter` e `IslandState` con pruebas de prioridad y caducidad.
-- Forma animable, tokens y transiciones interrumpibles.
-- Hover, clic y salida.
-- Reducir movimiento, transparencia y contraste.
-- **Spikes S3 y S4.**
+**Implementada el 2026-12-23. Validación manual pendiente:** V2.1 a V2.6, en [VALIDATION.md](VALIDATION.md#f2--estados-y-animación).
 
-**Hecho cuando:** 50 aperturas y cierres rápidos sin saltos, y PERF-01 y PERF-05 superados.
+- `ActivityArbiter`, `IslandState` e `IslandLayout`, con pruebas de prioridad, caducidad y medidas.
+- Forma animable, tokens y transiciones interrumpibles.
+- El hueco derecho se mide al mostrar el ala, no antes: cambia mientras los iconos se deslizan.
+- Cursor y clic, también en la primera fila de la pantalla ([investigación, 4.1](TECHNICAL_RESEARCH.md#41-clics-el-hallazgo-más-importante)).
+- Reducir movimiento y Aumentar contraste. Nada es transparente, así que Reducir transparencia no cambia nada.
+- **S4**, resuelto para cursor y clics: hace falta un área de seguimiento propia. Arrastrar archivos queda para F8.
+- **S3**, el cristal, sigue abierto: solo se juzga mirando. Mientras, tarjetas de color sólido.
+
+**Hecho cuando:** 50 aperturas y cierres rápidos sin saltos, y PERF-01 y PERF-05 superados. *La prueba automática y PERF-01 pasan. Faltan los tirones a la vista: V2.1 y V2.3.*
 
 ## F3 · Volumen y batería
 
-- `IslandModule`, `ModuleRegistry` y `ModuleContext`.
-- Módulos de volumen y batería.
+**Implementada el 2026-12-23. Validación manual pendiente:** V3.1 a V3.6, en [VALIDATION.md](VALIDATION.md#f3--volumen-y-batería).
 
-**Hecho cuando:** VOL-01 a 03 y BAT-01 a 02 superados. Comprobar además que el segundo módulo se añadió sin tocar `Shell/` salvo la línea de registro.
+- `IslandModule`, `ModuleRegistry` y `ModuleContext`. Un módulo que falla se desactiva y el menú dice por qué.
+- Volumen: avisos de CoreAudio, sin sondeo. En el panel, silencio y barra.
+- Batería: avisos de IOKit, sin sondeo. Una vez al conectar, al quitar, y al cruzar el 20 % y el 10 %.
+- El menú de la app enciende y apaga cada uno.
+
+**Hecho cuando:** VOL-01 a 03 y BAT-01 a 02 superados. *La lógica tiene pruebas. Falta ver los avisos con las teclas y el cargador de verdad.*
 
 ## F4 · Milo visible
 
-- `PetManifest`, `PetAssetManager` y validación.
-- Spritesheets provisionales en PNG, con el formato definitivo.
-- `PetPanel` y `CALayerPetRenderer`.
-- `PetZone` con pruebas.
-- **Spike S2.** Es el momento de decidir escala y zona.
+**Implementada el 2026-12-23. Validación manual pendiente:** V4.1 a V4.3, en [VALIDATION.md](VALIDATION.md#f4--milo-visible).
 
-**Hecho cuando:** Milo camina de un lado a otro pasando tras el notch, sin bloquear clics fuera de su rectángulo, PERF-02 está superado y **validas en tu pantalla la nitidez, la escala y las animaciones**.
+- `PetManifest`, `PetAssetManager` y validación.
+- Arte provisional y original en `Art/Milo/`, dibujado como texto. `scripts/make-sprites.swift` lo convierte en PNG con el formato definitivo.
+- `CALayerPetRenderer`, en una segunda ventana.
+- `PetZone` y `PetStage`, con pruebas.
+- **S2**, abierto: a 1,5 pt por píxel sale nítido en el compositor de macOS, pero el tamaño y el movimiento los decides tú.
+
+**Hecho cuando:** Milo camina de un lado a otro pasando tras el notch, sin bloquear clics fuera de su rectángulo, PERF-02 está superado y **validas en tu pantalla la nitidez, la escala y las animaciones**. *Falta solo lo último.*
 
 ## F5 · Milo vivo
 
-- `PetStateMachine` y `PetPersonality` con pruebas de todas las transiciones y semilla fija.
-- `PetEngine`: programa el siguiente cambio sin bucle por fotograma.
+**Implementada el 2026-12-23. Validación manual pendiente:** V5.1 a V5.5, en [VALIDATION.md](VALIDATION.md#f5--milo-vivo).
+
+- `PetStateMachine` y `PetPersonality`, con pruebas de todas las transiciones y semilla fija.
+- `PetEngine`: un único aviso pendiente, sin bucle por fotograma.
 - `PetInteractionManager`: mirada, clic, doble clic, caricia y menú.
-- Pausa en reposo, pantalla completa e isla abierta.
+- Pausa en reposo, sesión bloqueada, pantalla completa e isla abierta.
+- El menú de la app lo apaga, lo esconde una hora y regula su actividad.
 
 **Hecho cuando:** se cumple la [aceptación de Milo](LIVING_PETS.md#aceptación-del-mvp), salvo el arte definitivo y los ajustes, y **validas el comportamiento en tu pantalla**. Con eso se cierra la especificación del arte definitivo.
 
 ## F6 · Ajustes y cierre del MVP
 
-- Ventana de Ajustes: General, Módulos y Mascota.
-- Arranque automático.
+**Empezada por encargo el 2026-12-23. Validación manual pendiente:** V6.1 y V6.2.
+
+- ~~Ventana de Ajustes: Isla, Mascota y General.~~ Hecha.
+- ~~Arranque automático.~~ Hecho, sin probar con un inicio de sesión real.
 - Arte definitivo de Milo, según lo validado en F4 y F5.
 - Icono de la app (`iconutil`).
 - Prueba de 24 h y revisión de fugas con `leaks` y `footprint`.
 - Recomendado: instalar Xcode para usar Instruments.
+
+- Código abierto: README y licencia preparados. Falta publicar.
 
 **Hecho cuando:** todos los requisitos **M** están superados.
 
@@ -101,6 +131,7 @@ Consumo base, en release y sin ventanas: 0,01 % de CPU, 0,3 despertares/s y 9,8 
 - Certificado de firma local estable, antes de pedir permisos.
 - **Spike S6.**
 - Módulo de Music y Spotify. Evento `playbackChanged` y estado DANCE.
+- El ecualizador y DANCE, con pocos cambios por segundo: [dibujar gasta](TECHNICAL_RESEARCH.md#lo-que-cuesta-dibujar), y la música suena horas.
 
 **Hecho cuando:** MED-01 a 03 superados y el permiso sobrevive a una recompilación.
 
@@ -112,7 +143,7 @@ Consumo base, en release y sin ventanas: 0,01 % de CPU, 0,3 despertares/s y 9,8 
 
 ## F9 · Opcionales
 
-Cada una es independiente y se decide por separado: RUN y HIDDEN, brillo (**spike S7**), Now Playing universal, y cápsula en pantallas sin notch.
+Cada una es independiente y se decide por separado: dibujo propio para RUN, brillo (**spike S7**), Now Playing universal, y cápsula en pantallas sin notch.
 
 Las privadas exigen aviso en Ajustes, desactivadas por defecto y prueba de fallo simulado.
 
@@ -136,6 +167,6 @@ Las privadas exigen aviso en Ajustes, desactivadas por defecto y prueba de fallo
 
 | Nivel | Qué | Cómo |
 |---|---|---|
-| Automático | Geometría, arbitraje, FSM, zona, manifiesto | Swift Testing, en cada cambio |
-| Diagnóstico | Clics y consumo | Herramienta de F1, en cada fase |
-| Manual | Aspecto, hover, Spaces, pantalla completa, reposo | Guion por fase. Lo haces tú: Claude Code no ve la pantalla |
+| Automático | Lógica, módulos, ventanas, clics en los controles y dibujo en memoria, píxel a píxel | Swift Testing, en cada cambio, en debug y en release |
+| Diagnóstico | Posición, clics que pasan, foco y consumo, con la app abierta | `scripts/diagnose.swift`, en cada fase |
+| Manual | Aspecto, cursor, Spaces, resoluciones, monitores, teclas y cargador | Guion por fase. Lo haces tú: Claude Code no ve la pantalla |

@@ -18,5 +18,11 @@ let package = Package(
 
         .testTarget(name: "IslandCoreTests", dependencies: ["IslandCore"]),
         .testTarget(name: "PetCoreTests", dependencies: ["PetCore"]),
+        // Módulos, ventanas y vistas. Usa la app como biblioteca.
+        .testTarget(
+            name: "ProjectIslandTests",
+            dependencies: ["ProjectIsland"],
+            swiftSettings: [.defaultIsolation(MainActor.self)]
+        ),
     ]
 )

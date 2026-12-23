@@ -1,0 +1,76 @@
+import IslandCore
+import SwiftUI
+
+/// Medidas, colores y movimiento. Se calibran en pantalla: ver docs/UI_DESIGN_GUIDELINES.md.
+enum DesignTokens {
+    /// Ventana fija: caben la isla expandida, su rebote y su sombra.
+    static let panelSize = CGSize(width: 480, height: 260)
+
+    /// En reposo la isla queda estos puntos por dentro del notch, a los lados y por abajo.
+    /// Absorbe el redondeo de macOS y el ángulo desde el que se mira. No se pierde nada: ahí
+    /// no hay píxeles. Con 0, asoma.
+    static let idleInset: CGFloat = 2
+
+    static let island = IslandMetrics(
+        idleInset: idleInset,
+        peekSide: 30,
+        peekDrop: 28,
+        expandedSize: CGSize(width: 380, height: 160),
+        pointerSlack: 8,
+        // Si esta curva fuera menor que la del notch, asomarían las esquinas.
+        idleRadius: 10,
+        compactRadius: 10,
+        peekRadius: 16,
+        expandedRadius: 24,
+        topRadius: 6,
+        iconMargin: 4
+    )
+
+    /// Ala izquierda: solo un icono. Puede tapar menús de la app activa, así que va corta.
+    static let leadingWing: CGFloat = 36
+    /// Ala derecha: el dato.
+    static let trailingWing: CGFloat = 60
+
+    /// Separación entre el borde del panel abierto y sus tarjetas.
+    static let panelPadding: CGFloat = 12
+    static let cardSpacing: CGFloat = 8
+    /// Concéntrico con el panel: su radio menos la separación.
+    static let cardRadius: CGFloat = 12
+    static let cardFill = Color.white.opacity(0.1)
+
+    enum Motion {
+        static let showCompact = Animation.spring(duration: 0.35, bounce: 0.15)
+        static let peek = Animation.spring(duration: 0.30, bounce: 0.20)
+        static let expand = Animation.spring(duration: 0.45, bounce: 0.20)
+        /// Sin rebote: descubriría el notch.
+        static let collapse = Animation.spring(duration: 0.35, bounce: 0)
+        /// Con Reducir movimiento, todo son fundidos.
+        static let reduced = Animation.easeInOut(duration: 0.2)
+
+        /// El contenido entra después que la forma y sale antes.
+        static let contentIn = Animation.easeOut(duration: 0.2).delay(0.08)
+        static let contentOut = Animation.easeOut(duration: 0.1)
+    }
+
+    enum Text {
+        static let compact = Font.system(size: 12, weight: .semibold)
+        static let body = Font.system(size: 13)
+        static let detail = Font.system(size: 11)
+        static let title = Font.system(size: 15, weight: .semibold)
+
+        nonisolated static func secondaryOpacity(_ contrast: ColorSchemeContrast) -> Double {
+            contrast == .increased ? 0.8 : 0.6
+        }
+    }
+}
+
+/// Texto secundario sobre la isla. El del sistema no se aclara con Aumentar contraste.
+struct IslandSecondaryStyle: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> some ShapeStyle {
+        Color.white.opacity(DesignTokens.Text.secondaryOpacity(environment.colorSchemeContrast))
+    }
+}
+
+extension ShapeStyle where Self == IslandSecondaryStyle {
+    static var islandSecondary: IslandSecondaryStyle { IslandSecondaryStyle() }
+}

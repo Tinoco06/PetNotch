@@ -1,0 +1,9 @@
+# letra, color RRGGBB y para que se usa. El punto es transparente.
+a F2A33A pico y patas
+g E5604D bufanda
+h FFFFFF brillo
+k 1E2238 contorno y ojos
+n 41598F plumas
+r D94F5C boca y corazon
+t 3FB6B2 pelota y letras
+w F7F4EE cara y barriga

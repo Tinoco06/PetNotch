@@ -2,20 +2,22 @@
 
 Prioridad: **M** = MVP, **D** = después del MVP, **O** = opcional y desactivado por defecto. Los requisitos de Milo se detallan en [LIVING_PETS.md](LIVING_PETS.md).
 
+Los de prioridad M están programados. Ninguno se da por cumplido hasta superar su prueba en [VALIDATION.md](VALIDATION.md).
+
 ## Isla
 
 | ID | Requisito | Prio. | Criterio de aceptación |
 |---|---|---|---|
 | ISL-01 | Alinearse con el notch real | M | Sin borde visible entre notch e isla en cualquier resolución con notch |
 | ISL-02 | Reaccionar a cambios de pantalla, reposo y resolución | M | Se recoloca en menos de 1 s, sin reiniciar |
-| ISL-03 | En reposo, medir lo mismo que el notch | M | Nada visible fuera del notch |
-| ISL-04 | Estados compacto, vistazo y expandido | M | Hover → vistazo; clic → expandido; salir → reposo |
+| ISL-03 | En reposo, quedar oculta tras el notch | M | Nada visible fuera del notch |
+| ISL-04 | Estados compacto, vistazo y expandido | M | Cursor encima → vistazo; clic → expandido; salir → reposo |
 | ISL-05 | Transiciones interrumpibles | M | Invertir a mitad no produce saltos |
 | ISL-06 | No robar el foco | M | Escribir en otra app no se interrumpe al expandir |
 | ISL-07 | No bloquear clics fuera de lo visible | M | Prueba de regresión de clics superada |
 | ISL-08 | No tapar iconos de la barra de menús | M | El ala derecha nunca supera el hueco libre |
 | ISL-09 | Presente en todos los Spaces | M | Sin parpadeo al cambiar |
-| ISL-10 | Comportamiento definido en pantalla completa | M | Según resultado de S1; por defecto, oculta |
+| ISL-10 | Comportamiento definido en pantalla completa | M | Se oculta, y vuelve sola al salir. Se puede mostrar también ahí, en Ajustes |
 | ISL-11 | Pantallas sin notch | M | La isla se oculta sin errores |
 | ISL-12 | Cápsula simulada en pantallas sin notch | D | — |
 
@@ -41,8 +43,11 @@ Prioridad: **M** = MVP, **D** = después del MVP, **O** = opcional y desactivado
 |---|---|---|
 | SET-01 | Activar y desactivar cada módulo | M |
 | SET-02 | Abrir al iniciar sesión, desactivado por defecto | M |
-| SET-03 | Icono en la barra de menús con Ajustes, ocultar mascota y salir | M |
+| SET-03 | Icono en la barra de menús con Ajustes, ocultar mascota y salir. Ajustes se abre también al abrir la app otra vez | M |
 | SET-04 | Controles de mascota (ver LIVING_PETS) | M |
+| SET-05 | Encender y apagar la isla entera | M |
+| SET-06 | Mostrar a pantalla completa, desactivado por defecto | S |
+| SET-07 | Elegir entre varias mascotas | S |
 
 ## Rendimiento
 
@@ -57,6 +62,10 @@ Presupuestos derivados de las [mediciones](TECHNICAL_RESEARCH.md#5-animaciones),
 | PERF-05 | Transición de la isla | 60 fps sin tirones perceptibles | — | — |
 
 Superar un presupuesto bloquea la fase, no se anota como deuda.
+
+Última medición, el 2026-12-23: PERF-01 a PERF-04 se cumplen ([tabla](OVERNIGHT_REPORT.md#7-rendimiento-medido), en tandas de 15 a 30 s, más cortas de lo que pide este documento). Con el nuevo comportamiento de Milo solo se han repetido PERF-02, en 55 s, y PERF-03, en 15 s ([resultado](CHANGELOG.md)). PERF-05 está sin comprobar: hace falta alguien que mire.
+
+Estos límites cuentan solo la app. Milo también hace trabajar a macOS, que es quien lo dibuja, y ahí gasta más ([cuánto](TECHNICAL_RESEARCH.md#lo-que-cuesta-dibujar)). Eso no tiene límite todavía.
 
 ## Calidad
 

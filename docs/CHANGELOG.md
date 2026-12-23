@@ -1,0 +1,107 @@
+# Registro de cambios
+
+Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arriba. El detalle de la última sesión está en [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md).
+
+## Milo ligero, tres mascotas y Ajustes · 2026-12-23
+
+### Cambia
+
+- **Milo no trabaja donde no se le ve.** Tras el notch no se dibuja nada, y ya no lo cruza andando.
+- **Sale, anda un poco y se duerme.** Dormido respira unos 24 segundos y se queda quieto. En Normal se mueve o está sentado un 10 % del tiempo; antes, un 43 %.
+- **Cambio de escritorio con tres dedos.** Milo ya no desaparece al empezar el gesto, no parpadea si se cancela, y al volver sigue como estaba. Tras el gesto espera un segundo antes de mirar los iconos: a mitad del gesto aún no están, creía que no había sitio y se escondía.
+- **Ventana de Ajustes:** isla, módulos, Milo, su actividad, sus animaciones y abrir al iniciar sesión.
+- **Milo ya no se pierde.** Cada vuelta al escritorio reiniciaba su descanso tras el notch, y quien cambia mucho de escritorio no lo veía salir. Ahora sigue contando, y dura de 20 a 60 segundos en vez de hasta 120.
+- **Dos mascotas más:** Coco, un dálmata, y Pipo, un pingüino. Se eligen en Ajustes o en el menú. Arte propio y provisional.
+- **Siempre enteras.** Antes les bastaba con asomar la mitad para pararse, y Milo se dormía con la cabeza tras el notch.
+- **Mostrar a pantalla completa**, para la isla y la mascota. Viene apagado. Sustituye a la opción de prueba `-ShowInFullScreen`.
+- **Interruptor de la isla entera.** Apagada no tiene ventana ni módulos.
+- README y licencia MIT, para publicarlo como código abierto.
+- La app pasa a llamarse **PetNotch**; antes, Project Island. Por dentro conserva el nombre anterior.
+
+### Pruebas y resultados
+
+- 193 pruebas automáticas en 32 grupos. Pasan todas, en debug y en release.
+- Consumo de la app, en `measure` y con Milo a la vista:
+
+| Situación | CPU | Despertares/s | Memoria |
+|---|---|---|---|
+| Vida normal, 55 s: sale, anda, se sienta y se duerme | 0,009 % | 0,1 | 14,6 MB |
+| Dormido y ya quieto, 15 s | 0,000 % | 0,0 | 14,6 MB |
+
+- **WindowServer, sin resultado válido.** La pantalla estaba en uso: 6,4 % sin la app y 6,9 % con Milo dormido, una diferencia que cabe en el ruido. Por cálculo, con los costes medidos antes, Milo pasaría de sumar 1,1 puntos de media a unos 0,2.
+
+- Con el interruptor activado, la isla aparece a pantalla completa. A la mascota no se la ha visto ahí: la sesión estaba bloqueada, y entonces se para.
+
+### Sin resolver
+
+- La isla no se oculta con la sesión bloqueada. Un aviso se dibujaría detrás de la pantalla de bloqueo.
+- Con la barra de menús siempre oculta, el aviso de volumen saldría sin su barra de nivel: sin iconos a la vista, el hueco se da por 0.
+- La app no tiene icono propio: en el Dock sale el genérico.
+
+## F2 a F5 · 2026-12-23
+
+### Funciona
+
+- **Isla con estados.** Compacta, vistazo y panel abierto, con transiciones que se pueden interrumpir. Responde al cursor y al clic, también en la primera fila de la pantalla.
+- **Volumen.** Avisa de cada cambio y del silencio. En el panel, botón de silencio y barra que se arrastra. Sigue a la salida de audio en uso.
+- **Batería.** Avisa al conectar y quitar el cargador, y al cruzar el 20 % y el 10 %. En el panel, porcentaje y tiempo.
+- **Milo.** Se sienta, respira, parpadea, anda por la barra de menús pasando por detrás del notch, juega con una pelota y duerme. Mira al cursor, y responde a clics, dobles clics y caricias. Corre a esconderse al abrir la isla.
+- **Menú de la app.** Enciende y apaga cada módulo y a Milo, regula su actividad y lo esconde una hora.
+- **Pausa.** A pantalla completa o con la pantalla apagada, todo se oculta y se detiene. Con la sesión bloqueada, solo Milo.
+- **Accesibilidad.** Reducir movimiento, Aumentar contraste y etiquetas de VoiceOver.
+
+### Decisiones técnicas
+
+De D-13 a D-17, en [ARCHITECTURE.md](ARCHITECTURE.md#decisiones): ocultarse a pantalla completa, área de seguimiento propia en vez de `.onHover`, plazos que salen de las máquinas de estados, `PetAnimator` separado del render, y mirar dónde está el cursor solo cuando anda cerca.
+
+### Corregido
+
+Fallos propios que encontraron las pruebas o la revisión final:
+
+- Un aviso que caducaba justo mientras se dibujaba se quedaba en pantalla para siempre.
+- Un módulo no podía enseñar nada durante su arranque, y si fallaba no retiraba lo publicado.
+- El primer aviso del cargador se perdía si la primera lectura coincidía con el valor inicial.
+- La isla no respondía en la primera fila de la pantalla.
+- Milo saltaba a su destino si se le interrumpía antes del primer fotograma de un paseo.
+- Milo desaparecía de golpe si despertaba con la isla abierta. Ahora corre a esconderse.
+- El texto secundario no se aclaraba con Aumentar contraste.
+- La barra de volumen solo se podía pulsar en 16 pt de alto. Ahora, en 28.
+- Leer la barra de menús cada 5 s era lo más caro de Milo. Ahora se lee cada 30 s.
+- Al andar, el cuerpo avanzaba a mitad de cada fotograma: los pies resbalaban un píxel y macOS redibujaba el doble. Ahora avanza con el fotograma.
+- Los fotogramas repetidos también hacían redibujar a macOS. Ahora se juntan.
+- Las pruebas dejaban archivos vacíos en la carpeta de preferencias. Ahora usan ajustes en memoria.
+
+### Limitaciones
+
+- **Milo captura los clics que caen sobre él.** Si está encima de un menú, ese trozo no se puede pulsar.
+- No se puede saber dónde acaban los menús de la app activa sin permiso de Accesibilidad. Por la izquierda, la isla y Milo van cortos.
+- Un icono nuevo en la barra de menús tarda hasta 30 s en apartar a Milo.
+- El indicador de volumen de macOS también aparece: no hay forma oficial de quitarlo.
+- En la resolución actual macOS reduce la imagen un 16 %, así que ningún pixel art se ve perfectamente nítido.
+- Escape no cierra la isla: el panel nunca recibe el teclado.
+- El arte de Milo es provisional.
+- Los presupuestos solo cuentan la app. Milo hace trabajar además a macOS: algo más de un punto de un núcleo de media ([cuánto](OVERNIGHT_REPORT.md#lo-que-le-cuesta-a-macos)).
+
+### Pruebas y resultados
+
+- 172 pruebas automáticas en 31 grupos. Pasan todas, en debug y en release.
+- `diagnose.swift` sin fallos: isla oculta, clics que pasan en los 1865 puntos de alrededor y foco intacto.
+- Todos los presupuestos de consumo se cumplen. En vida normal, 0,03 % de CPU, 0,3 despertares/s y 14,2 MB.
+- Tabla completa, con lo que no se ha podido medir, en el [informe](OVERNIGHT_REPORT.md#7-rendimiento-medido).
+
+### Pendiente de una persona
+
+Todo V2, V3, V4 y V5 en [VALIDATION.md](VALIDATION.md), además de lo que quedaba de F0 y F1: aspecto, fluidez, cursor y clics físicos, teclas de volumen, cargador, otras resoluciones, monitor externo, nitidez y comportamiento de Milo.
+
+## F1 · 2026-12-22
+
+- Isla negra oculta tras el notch, colocada desde el centro de la pantalla y con 2 pt de margen.
+- Se recoloca al cambiar la pantalla y al despertar el Mac.
+- `scripts/diagnose.swift` comprueba posición, clics y foco desde fuera de la app.
+- Corregido: la isla sobresalía 1,7 pt por la derecha ([diagnóstico](TECHNICAL_RESEARCH.md#por-qué-sobresalía-la-isla)). **Falta que el usuario confirme la corrección** (V1.1).
+- Consumo en reposo: 0,009 % de CPU, 0,2 despertares/s y 12,1 MB.
+
+## F0 · 2026-12-22 · `5f9f7a2`
+
+- Paquete SwiftPM de tres targets, scripts de compilación, firma y pruebas, e icono en la barra de menús.
+- Consumo base: 0,01 % de CPU, 0,3 despertares/s y 9,8 MB.

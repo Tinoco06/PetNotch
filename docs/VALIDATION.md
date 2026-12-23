@@ -4,6 +4,10 @@ Lo que solo puede confirmar una persona delante de la pantalla. **Nada de esta l
 
 Estados: **Pendiente**, **Superada** o **Fallida**, con la fecha y lo observado.
 
+Los comandos se ejecutan desde la carpeta del proyecto. `./scripts/run.sh`, sin nada más, vuelve a dejar la app normal.
+
+**Si solo tienes diez minutos**, en este orden: V1.1, V2.1, V2.2, V3.1, V4.1, V4.2 y V5.2. Son las que pueden cambiar el diseño.
+
 ## F0 · Base
 
 Preparación: `./scripts/run.sh`
@@ -11,5 +15,330 @@ Preparación: `./scripts/run.sh`
 | ID | Qué hacer | Qué debe pasar | Estado |
 |---|---|---|---|
 | V0.1 | Mira la barra de menús, a la derecha | Se ve el icono, una pantalla con notch, nítido y del mismo color que los demás | Pendiente |
-| V0.2 | Pulsa el icono y elige "Salir de Project Island" | El icono desaparece y `pgrep -x ProjectIsland` no devuelve nada | Pendiente |
+| V0.2 | Pulsa el icono y elige "Salir de PetNotch" | El icono desaparece y `pgrep -x ProjectIsland` no devuelve nada | Pendiente |
 | V0.3 | Ejecuta `sleep 5; ./scripts/run.sh`, cambia a otra app y escribe sin parar hasta que aparezca el icono | No se pierde ninguna letra y tu app sigue activa | Pendiente |
+
+V0.3 vale también para las fases siguientes: ahora la app abre dos ventanas al arrancar.
+
+## F1 · Ventana y geometría
+
+Los nombres de los ajustes están en inglés, como en este Mac. Con Milo delante cuesta ver las guías: añade `-pet.enabled NO` a los comandos si te estorba.
+
+### Cómo leer las guías
+
+`./scripts/run.sh debug -NotchGuides YES` pinta la isla de rojo y contornea en verde el notch **calculado**. En reposo, la isla queda 2 pt por dentro de esa línea, así que el notch físico debe tapar todo el rojo.
+
+| Ves | Significa |
+|---|---|
+| Línea verde en los tres lados, sin rojo | Correcto |
+| Rojo, naranja o amarillo | La isla sobresale. Anota por qué lado |
+| Un hilo de fondo entre la línea y el notch, de 1 pt (0,2 mm) como mucho | Normal: macOS trabaja en puntos enteros |
+| Algo más de fondo en las esquinas inferiores | Normal: las esquinas del notch son curvas |
+| Turquesa junto a la línea | Normal: es el verde mezclado con el fondo |
+| Falta la línea en un lado | El notch físico es mayor que el calculado. Anota el lado |
+
+Para enseñarlo, **haz una foto con el móvil**, de frente y centrada en el notch. Guárdala fuera de la carpeta del proyecto: las del iPhone llevan tu ubicación. En una captura de pantalla el notch no existe y todo saldrá rojo.
+
+### V1.1 · Alineación · Pendiente
+
+1. `./scripts/run.sh debug -NotchGuides YES`
+2. Mira el notch de cerca y de frente, y compáralo con la tabla.
+3. Mueve la cabeza a los lados, arriba y abajo, como cuando usas el Mac.
+
+**Debe pasar:** línea verde en los tres lados y nada rojo ni naranja, tampoco al moverte.
+
+| Fecha | Versión | Resultado |
+|---|---|---|
+| 2026-12-22 | Primera | El usuario ve una línea roja a la derecha. En su foto mide unos 1,7 pt. [Diagnóstico y correcciones](TECHNICAL_RESEARCH.md#por-qué-sobresalía-la-isla) |
+| | Corregida: centrada en la pantalla y con margen de 2 pt | **Pendiente de validación visual** |
+
+### V1.2 · Invisible en reposo · Pendiente
+
+1. Pon un fondo de escritorio claro.
+2. `./scripts/run.sh`
+3. Cierra la app desde su icono mirando el notch. Ábrela otra vez.
+
+**Debe pasar:** el notch se ve igual con la app abierta y cerrada, sin bordes ni esquinas negras de más.
+
+### V1.3 · Clics alrededor · Pendiente
+
+1. Con la app abierta, amplía una ventana con pestañas, por ejemplo Safari, hasta que quede bajo el notch.
+2. Pulsa pestañas y botones situados justo debajo del notch. Arrastra la ventana desde esa zona.
+3. Abre los menús más cercanos al notch, a ambos lados.
+
+**Debe pasar:** todo responde como si la app no existiera.
+
+### V1.4 · Otras resoluciones con notch · Pendiente
+
+1. `./scripts/run.sh debug -NotchGuides YES`
+2. System Settings → Displays → Advanced… → activa "Show resolutions as list".
+3. Elige cada resolución, mira las guías y ejecuta `./scripts/diagnose.swift`.
+
+| Resolución | Guías | `diagnose` | Estado |
+|---|---|---|---|
+| 1440 × 932 | | | Pendiente |
+| 1920 × 1243 | | | Pendiente |
+| 1710 × 1107, de vuelta | | | Pendiente |
+
+**Debe pasar:** la línea se recoloca sola en menos de un segundo, no se ve rojo y `diagnose` termina en "Todo correcto". El margen de 2 pt solo se ha calculado para 1710 × 1107: aquí se comprueba si basta en las demás.
+
+### V1.5 · Resolución sin notch · Pendiente
+
+1. En la misma lista, activa "Show all resolutions" y elige 1440 × 900.
+2. Ejecuta `./scripts/diagnose.swift`.
+3. Vuelve a 1710 × 1107 y repítelo.
+
+**Debe pasar:** a 1440 × 900 no queda rastro verde ni rojo y aparece "Sin notch: la ventana está oculta". Al volver, la línea reaparece sola.
+
+### V1.6 · Pantalla completa · Pendiente
+
+El spike S1 está resuelto: la isla y Milo se ocultan solos. El registro lo confirma con Chrome a pantalla completa. Falta que lo veas tú.
+
+1. `./scripts/run.sh debug -NotchGuides YES`
+2. Abre una app y pásala a pantalla completa con Control + Comando + F.
+3. Sal de pantalla completa.
+
+**Debe pasar:** a pantalla completa no queda rastro de la isla ni de Milo, y al salir vuelven solos.
+
+**2026-12-23:** el usuario confirma que la isla no se ve a pantalla completa, tampoco al pasar de una app a otra, y pide poder mostrarla.
+
+4. Con la app normal, activa en Ajustes "Mostrar a pantalla completa" y vuelve a la app a pantalla completa. Cambia el volumen y espera a que salga la mascota.
+
+**Debe pasar:** el aviso de volumen sale con su barra y la mascota pasea por los dos lados. Al desactivarlo, desaparecen de ahí.
+
+### V1.7 · Spaces y Mission Control · Pendiente
+
+El usuario ha visto un problema visual al cambiar de escritorio con tres dedos. En Milo, la causa está en el registro y corregida, sin ver todavía en pantalla.
+
+1. `./scripts/run.sh debug -NotchGuides YES -pet.enabled NO`, y crea dos escritorios más en Mission Control.
+2. Cambia entre ellos **con tres dedos**, despacio y deprisa. Empieza un gesto y cancélalo.
+3. Desliza hacia una app a pantalla completa, y vuelve.
+4. Abre y cierra Mission Control.
+5. Repite todo con `./scripts/run.sh debug -PetState sleep`, mirando a Milo.
+
+**Debe pasar:** la línea y el rojo se quedan quietos tras el notch, sin asomar ni parpadear. Milo no desaparece a mitad del gesto ni aparece de golpe al terminar.
+
+**Isla, 2026-12-23:** el usuario no vio asomar nada rojo. El registro recoge dos idas y vueltas a pantalla completa en esa prueba.
+
+Entre escritorios normales la isla se ve y responde, según el usuario.
+
+**Falta:** Milo (paso 5), con la versión que espera a los iconos, y Mission Control (paso 4).
+
+### V1.8 · Reposo · Pendiente
+
+1. Con las guías activas, cierra la tapa un minuto. Ábrela, desbloquea y ejecuta `./scripts/diagnose.swift`.
+2. Repítelo tras una noche entera.
+
+**Debe pasar:** la línea sigue en su sitio y `diagnose` termina en "Todo correcto", las dos veces.
+
+Dato a favor: la noche del 22 al 23 de diciembre el Mac estuvo en reposo 7 h 49 min con la app abierta. Según el registro, la ventana estaba en su sitio 0,1 s después de despertar.
+
+### V1.9 · Monitor externo · Pendiente
+
+Solo si tienes uno. Si no, se queda pendiente: no se da por bueno. Con las guías activas, ejecuta `./scripts/diagnose.swift` después de cada paso.
+
+| Paso | Debe pasar | Estado |
+|---|---|---|
+| Conéctalo con la app abierta | Línea en el MacBook, nada en el monitor | Pendiente |
+| Displays → el monitor → "Use as" → "Main display" | Igual | Pendiente |
+| Displays → "Arrange…": colócalo encima y luego a la izquierda | Igual en ambos casos | Pendiente |
+| "Use as" → "Mirror for…" (duplicar) | Línea bien colocada, u oculta si se pierde el notch | Pendiente |
+| Cierra la tapa con el cargador puesto | No aparece nada en el monitor | Pendiente |
+| Abre la tapa y desconéctalo | La línea vuelve | Pendiente |
+
+### V1.10 · Barra de menús oculta · Pendiente
+
+1. System Settings → Menu Bar → "Automatically hide and show the menu bar" → "Always".
+2. Mira las guías con la barra oculta y visible. Después restaura tu ajuste.
+
+**Debe pasar:** la línea no se mueve.
+
+## F2 · Estados y animación
+
+### V2.1 · Recorrido por los estados · Pendiente
+
+`./scripts/run.sh debug -Demo recorrido`
+
+Pasa solo por todos los estados, sin tocar el volumen ni la batería reales: volumen, silencio, cargador, batería baja al 20 % y al 10 %, vistazo y panel abierto. Tarda unos 40 segundos y vuelve a empezar.
+
+**Debe pasar:** la isla crece desde el notch sin tirones ni saltos, su negro se confunde con el del notch, el notch no tapa ningún texto y la parte derecha no cubre iconos de la barra de menús.
+
+### V2.2 · Cursor · Pendiente
+
+1. `./scripts/run.sh`
+2. Pasa el cursor deprisa por el notch, sin parar.
+3. Déjalo quieto encima. Prueba también pegado al borde superior de la pantalla.
+4. Haz clic. Después aparta el cursor.
+
+**Debe pasar:** de paso no se abre. Quieto un cuarto de segundo, asoma el vistazo. Con un clic se abre el panel. Al salir se cierra en un tercio de segundo.
+
+### V2.3 · Abrir y cerrar deprisa · Pendiente
+
+Entra, haz clic y sal del notch lo más rápido que puedas durante 15 segundos.
+
+**Debe pasar:** cada cambio sale de donde estaba el anterior, sin saltos, y al parar no queda nada a la vista.
+
+### V2.4 · No estorbar · Pendiente
+
+1. Escribe en otra app mientras abres y cierras la isla con el cursor.
+2. Con el panel abierto, pulsa algo de la ventana que hay justo a su lado y justo debajo.
+
+**Debe pasar:** no se pierde ninguna letra, tu app sigue activa y todo lo de alrededor responde.
+
+### V2.5 · Accesibilidad · Pendiente
+
+1. System Settings → Accessibility → Motion → "Reduce motion". Repite V2.1.
+2. Accessibility → Display → "Increase contrast". Repite V2.1.
+3. Restaura tus ajustes.
+
+**Debe pasar:** con el primero, los cambios son fundidos y Milo solo posa. Con el segundo, la isla abierta tiene un borde claro y los textos pequeños del panel se ven más claros.
+
+### V2.6 · Cristal (spike S3) · Pendiente
+
+| Parte | Comando |
+|---|---|
+| A | `./scripts/run.sh debug -Demo abierta` |
+| B | `./scripts/run.sh debug -Demo abierta -GlassCards YES` |
+
+**Anota** cuál se ve mejor. La actual es A: tarjetas grises sobre negro.
+
+## F3 · Volumen y batería
+
+### V3.1 · Volumen · Pendiente
+
+1. `./scripts/run.sh`
+2. Sube y baja el volumen con el teclado. Silencia y vuelve a activar.
+3. Abre el panel y arrastra la barra de volumen.
+
+**Debe pasar:** el indicador aparece al instante, sigue al volumen y se va al segundo y medio. La barra cambia el volumen de verdad al primer intento.
+
+### V3.2 · Cambio de salida · Pendiente
+
+Conecta y desconecta unos auriculares, y cambia el volumen con cada salida.
+
+**Debe pasar:** siempre muestra el volumen de la salida actual, y el panel dice cuál es. Conectarlos, sin más, no enseña nada.
+
+### V3.3 · Salida sin volumen · Pendiente
+
+Solo si tienes un monitor o interfaz de audio que no deje ajustar el volumen desde el Mac. Elígelo como salida y pulsa las teclas de volumen.
+
+**Debe pasar:** no aparece nada, y el panel dice que esa salida no permite ajustarlo.
+
+### V3.4 · Cargador · Pendiente
+
+Conecta el cargador, espera cinco segundos y quítalo.
+
+**Debe pasar:** un aviso de tres segundos al conectar y otro al quitar. Ninguno más, aunque pase el rato.
+
+### V3.5 · Batería baja · Pendiente
+
+Cuando la batería baje del 20 % y del 10 % sin cargador.
+
+**Debe pasar:** un aviso en rojo al cruzar cada límite, sin repetirse. Para ver solo su aspecto, usa V2.1.
+
+### V3.6 · Apagar módulos · Pendiente
+
+En el icono de la barra de menús, quita la marca de Volumen. Cambia el volumen y abre el panel. Vuelve a ponerla. Haz lo mismo con Batería.
+
+**Debe pasar:** el módulo apagado no aparece en ningún sitio, y sigue apagado al cerrar y abrir la app.
+
+## F4 · Milo visible
+
+El arte es provisional. Aquí se decide si el tamaño, la nitidez y las animaciones funcionan, para encargar el definitivo.
+
+### V4.1 · Paseo · Pendiente
+
+1. `./scripts/run.sh debug -PetState walk`
+2. Míralo ir de un lado a otro un par de minutos, con un fondo claro y con uno oscuro.
+
+**Debe pasar:** sale de detrás del notch, anda con los pies a la misma altura y vuelve a esconderse. A veces sale por un lado y a veces por el otro, sin cruzar por detrás. **Al entrar y salir no se le ven los pies ni las orejas por debajo**, y nunca pisa un icono de la barra de menús.
+
+### V4.2 · Tamaño, nitidez y animaciones (spike S2) · Pendiente
+
+| Qué | Comando |
+|---|---|
+| Respira y parpadea | `./scripts/run.sh debug -PetState idle` |
+| Juega con la pelota | `./scripts/run.sh debug -PetState play` |
+| Duerme. A los 24 segundos se queda quieto, para no gastar | `./scripts/run.sh debug -PetState sleep` |
+| Más pequeño, y más grande | añade `-PetScale 2`, y `-PetScale 4` |
+| Se desliza en vez de ir a pasitos. A macOS le cuesta más del cuádruple | `./scripts/run.sh debug -PetState walk -PetSmooth YES` |
+
+**Anota:** qué tamaño prefieres, si los bordes se ven limpios, qué movimiento te gusta más y si alguna animación no se entiende. El tamaño 4 no cabe en el notch: se ve recortado por arriba.
+
+### V4.3 · Clics alrededor de Milo · Pendiente
+
+1. Con Milo a la vista, abre los menús de tu app más cercanos al notch y los primeros iconos de la derecha.
+2. Pulsa pestañas y botones justo debajo de Milo.
+3. Ejecuta `./scripts/diagnose.swift`.
+
+**Debe pasar:** solo se pierde el clic que cae justo encima de Milo. `diagnose` termina en "Todo correcto".
+
+**Anota** si en alguna app que uses mucho Milo tapa un menú por la izquierda. La zona se puede recortar o quitar.
+
+## F5 · Milo vivo
+
+### V5.1 · Cursor · Pendiente
+
+1. `./scripts/run.sh`, y espera a que Milo se siente.
+2. Acerca el cursor por un lado y por el otro, sin tocarlo.
+3. Muévelo cerca unos dos segundos.
+4. Pásalo por encima de Milo, de un lado a otro, como si lo acariciaras.
+
+5. Mide lo que cuesta: `./scripts/run.sh release`, después `./scripts/diagnose.swift --consumo 20 milo`, y mueve el cursor cerca de él esos 20 segundos.
+
+**Debe pasar:** gira la cabeza hacia el cursor, se pone a jugar (como mucho una vez por minuto) y con la caricia salta contento. **Anota las cifras** del paso 5: con un ratón de verdad no se ha podido medir.
+
+### V5.2 · Clics · Pendiente
+
+1. Haz clic en Milo sentado, andando y dormido.
+2. Haz doble clic.
+3. Haz muchos clics seguidos, muy rápido.
+4. Haz clic derecho y prueba las opciones.
+
+**Debe pasar:** un clic lo sobresalta y le saca un corazón, dos lo ponen a jugar y muchos no lo rompen: ni salta de sitio ni se queda colgado. El menú aparece y funciona.
+
+### V5.3 · Encender, apagar y esconder · Pendiente
+
+En el menú de la app: cambia la actividad, elige "Ocultar 1 hora", después "Mostrar a Milo", quita la marca de Milo y vuelve a ponerla. Cierra y abre la app.
+
+**Debe pasar:** cada cosa hace lo que dice al momento, y la actividad y la marca se conservan al reabrir.
+
+### V5.4 · Milo y la isla · Pendiente
+
+Con Milo a la vista, abre la isla y ciérrala. Repítelo con Milo dormido.
+
+**Debe pasar:** despierto, corre a esconderse tras el notch y vuelve a salir al cerrar. Dormido, ni se inmuta.
+
+### V5.5 · Un día normal · Pendiente
+
+Usa el Mac como siempre, con Milo puesto.
+
+**Anota:** si distrae, si duerme demasiado o demasiado poco (ahora, un 85 % del tiempo), y si alguna vez aparece donde no debe o tarda en volver a salir más de un minuto, o dos en Tranquilo. En el registro, "descansa tras el notch" dice cuántos segundos. Con esto se ajustan los tiempos.
+
+## F6 · Ajustes
+
+### V6.1 · Ventana de Ajustes · Pendiente
+
+1. `./scripts/run.sh release`. En el icono de la barra de menús, elige "Ajustes…". Ciérrala y ábrela otra vez haciendo doble clic en `build/PetNotch.app`.
+2. Apaga y enciende la isla, cada módulo, a Milo y sus animaciones.
+3. Cambia algo desde el menú con la ventana abierta.
+4. Cierra la ventana con Comando + W. Cierra la app y ábrela.
+
+**Debe pasar:** cada cambio se nota al momento y se recuerda. La ventana refleja lo que cambies en el menú. La app está en el Dock solo mientras la ventana está abierta.
+
+### V6.2 · Abrir al iniciar sesión · Pendiente
+
+Mueve la app a Aplicaciones, ábrela desde ahí y activa la opción. Cierra la sesión y entra. Después desactívala y repite.
+
+**Debe pasar:** la app se abre sola la primera vez y no la segunda. Si macOS pide permitirlo, Ajustes lo dice.
+
+### V6.3 · Elegir mascota · Pendiente
+
+1. En Ajustes, elige a Coco y luego a Pipo. Prueba también desde el menú.
+2. Con cada uno, mira cómo anda, haz un clic, haz doble clic y espera a que se duerma. Para no esperar: `./scripts/run.sh debug -pet.id coco -PetState walk`, también con `pipo` y con `play`, `react` y `sleep`.
+
+**Debe pasar:** la nueva sale de detrás del notch al elegirla y se recuerda al abrir la app. Los pies no resbalan. Sentada, jugando o dormida, se la ve **siempre entera**, sin nada tras el notch.
+
+**2026-12-23:** al usuario le gusta el dibujo de Coco como dálmata. Falta el resto de la prueba.
+
+**Anota** qué cambiarías de cada dibujo: son provisionales, como el de Milo.

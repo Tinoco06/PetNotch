@@ -1,0 +1,24 @@
+{
+  "id": "milo",
+  "name": "Milo",
+  "canvas": [32, 22],
+  "clips": {
+    "idle": {
+      "file": "idle.png", "frames": 6, "fps": 4, "loop": true,
+      "sequence": [
+        0, 0, 1, 1, 2, 2, 3, 3,
+        0, 5, 1, 1, 2, 2, 3, 3,
+        0, 0, 1, 1, 2, 2, 3, 3,
+        0, 0, 1, 1, 2, 2, 3, 3,
+        0, 4, 5, 4, 1, 1, 2, 2, 3, 3
+      ]
+    },
+    "walk": { "file": "walk.png", "frames": 6, "fps": 8, "loop": true, "speed": 16 },
+    "play": { "file": "play.png", "frames": 8, "fps": 8, "loop": true },
+    "react": { "file": "react.png", "frames": 5, "fps": 10, "loop": false },
+    "sleep": {
+      "file": "sleep.png", "frames": 4, "fps": 2, "loop": true, "mirrors": false, "laps": 6,
+      "sequence": [0, 0, 1, 1, 2, 2, 3, 3]
+    }
+  }
+}

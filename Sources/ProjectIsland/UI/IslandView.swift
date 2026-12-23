@@ -1,0 +1,179 @@
+import IslandCore
+import SwiftUI
+
+/// Contenido de la ventana de la isla. La forma cambia de tamaño dentro de una ventana fija.
+struct IslandView: View {
+    let model: IslandModel
+    var showsGuides = DebugOptions.notchGuides
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            IslandBody(model: model, fill: showsGuides ? .red : .black)
+                // Con Reducir movimiento, cada fase es una vista distinta: se funden en vez de crecer.
+                .id(reduceMotion ? model.phase : .hidden)
+                .transition(.opacity)
+            if showsGuides {
+                // Un punto justo por fuera del notch calculado.
+                Rectangle().strokeBorder(.green, lineWidth: 1).padding(-1)
+                    .frame(width: model.notch.width, height: model.notch.height)
+                    .offset(x: model.notch.minX, y: model.notch.minY)
+                    .allowsHitTesting(false)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+private struct IslandBody: View {
+    let model: IslandModel
+    let fill: Color
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        let layout = model.layout
+        let shape = IslandShape(topRadius: layout.topRadius, bottomRadius: layout.bottomRadius)
+
+        shape
+            .fill(fill)
+            // La primera fila de una forma con curvas no recibe clics, y el cursor suele acabar
+            // ahí. La de un rectángulo sí.
+            .background(alignment: .top) { fill.frame(height: 1).padding(.horizontal, layout.topRadius) }
+            .shadow(color: .black.opacity(shadowOpacity), radius: 10, y: 4)
+            .overlay { outline }
+            .overlay(alignment: .top) {
+                IslandContentView(model: model)
+                    .clipShape(shape)
+                    .environment(\.colorScheme, .dark)
+            }
+            .frame(width: layout.frame.width + layout.topRadius * 2, height: layout.frame.height)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: model.onClick)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("PetNotch")
+            .accessibilityAction(named: model.phase == .expanded ? "Cerrar" : "Abrir") {
+                model.phase == .expanded ? model.onDismiss() : model.onOpen()
+            }
+            .offset(x: layout.frame.minX - layout.topRadius, y: layout.frame.minY)
+    }
+
+    private var isVisible: Bool { model.phase == .compact || model.phase.isOpen }
+
+    /// Solo abierta: en las alas, una sombra delataría el notch.
+    private var shadowOpacity: Double {
+        guard model.phase.isOpen else { return 0 }
+        return colorScheme == .dark ? 0.3 : 0.45
+    }
+
+    /// Separa la isla de fondos negros.
+    @ViewBuilder private var outline: some View {
+        let shape = IslandShape(
+            topRadius: model.layout.topRadius, bottomRadius: model.layout.bottomRadius, isOutline: true
+        )
+        if contrast == .increased {
+            shape.stroke(.white.opacity(isVisible ? 0.4 : 0), lineWidth: 1)
+        } else if colorScheme == .dark {
+            shape.stroke(.white.opacity(isVisible ? 0.12 : 0), lineWidth: 0.5)
+        }
+    }
+}
+
+private struct IslandContentView: View {
+    let model: IslandModel
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            switch model.content {
+            case .empty:
+                EmptyView()
+            case .compact(let id, let view):
+                wings(view)
+                    .id(id)
+                    .transition(.islandContent)
+            case .peek(let items, let compact):
+                VStack(spacing: 0) {
+                    if let compact {
+                        wings(compact)
+                    } else {
+                        Color.clear.frame(height: model.notch.height)
+                    }
+                    HStack(spacing: 14) {
+                        ForEach(items) { $0.view }
+                    }
+                    .font(DesignTokens.Text.compact)
+                    .frame(height: DesignTokens.island.peekDrop)
+                    .offset(x: notchOffset)
+                }
+                .transition(.islandContent)
+            case .expanded(let items):
+                VStack(spacing: DesignTokens.cardSpacing) {
+                    ForEach(items) { item in
+                        item.view
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding(.horizontal, 12)
+                            .islandCard()
+                    }
+                }
+                .padding(.horizontal, DesignTokens.panelPadding + model.layout.topRadius)
+                .padding(.top, model.notch.height + 4)
+                .padding(.bottom, DesignTokens.panelPadding)
+                .frame(height: DesignTokens.island.expandedSize.height)
+                .transition(.islandContent)
+            }
+        }
+        .foregroundStyle(.white)
+        // Las curvas superiores quedan fuera del contenido.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    /// Icono a la izquierda del notch y dato a la derecha.
+    private func wings(_ view: CompactView) -> some View {
+        HStack(spacing: 0) {
+            view.leading.frame(width: DesignTokens.leadingWing)
+            Color.clear.frame(width: model.notch.width)
+            view.trailing
+                .frame(width: DesignTokens.trailingWing)
+                .opacity(model.layout.showsTrailing ? 1 : 0)
+        }
+        .font(DesignTokens.Text.compact)
+        .frame(height: model.notch.height)
+        .offset(x: notchOffset + (DesignTokens.trailingWing - DesignTokens.leadingWing) / 2)
+    }
+
+    /// Las alas no miden lo mismo, así que el notch no queda en el centro de la forma.
+    private var notchOffset: CGFloat {
+        model.notch.midX - model.layout.frame.midX
+    }
+}
+
+private extension AnyTransition {
+    /// Entra tras la forma, con un leve desenfoque, y sale antes que ella.
+    static var islandContent: AnyTransition {
+        .asymmetric(
+            insertion: .modifier(active: Blurred(radius: 6), identity: Blurred(radius: 0))
+                .combined(with: .opacity)
+                .animation(DesignTokens.Motion.contentIn),
+            removal: .opacity.animation(DesignTokens.Motion.contentOut)
+        )
+    }
+}
+
+private struct Blurred: ViewModifier {
+    let radius: CGFloat
+    func body(content: Content) -> some View { content.blur(radius: radius) }
+}
+
+private extension View {
+    /// Fondo de una tarjeta. El cristal está por evaluar en pantalla (spike S3).
+    @ViewBuilder func islandCard() -> some View {
+        let shape = RoundedRectangle(cornerRadius: DesignTokens.cardRadius, style: .continuous)
+        if DebugOptions.glassCards {
+            glassEffect(.regular, in: shape)
+        } else {
+            background(DesignTokens.cardFill, in: shape)
+        }
+    }
+}
