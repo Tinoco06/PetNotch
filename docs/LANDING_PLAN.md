@@ -1,10 +1,10 @@
 # Plan de la landing de PetNotch
 
-Encargada y aprobada el 2026-12-24. **L1 a L4 están hechas y esperan tu visto bueno.** Se construye en local, en `../petnotch-web`; aún no está en GitHub.
+Encargada y aprobada el 2026-12-24. **L1 a L4 están hechas.** Vive en su propio repositorio, [petnotch-web](https://github.com/Tinoco06/petnotch-web), público desde ese mismo día; en este Mac, en `../petnotch-web`. Mientras se revisa, se enseña en Vercel.
 
 **Su trabajo:** que alguien entienda en cinco segundos qué es PetNotch, porque lo está usando, y lo instale.
 
-**Son dos páginas, una por sistema,** con el mismo diseño y solo en inglés. En la de Mac manda el notch; en la de Windows, su isla flotante, con lo que esa versión hace de verdad. Quien entra desde Windows va a la suya, y un botón lleva de una a otra. La guía para terminar la de Windows está en `../petnotch-web/docs/WINDOWS.md`.
+**Son dos páginas, una por sistema,** con el mismo diseño y solo en inglés. En la de Mac manda el notch; en la de Windows, su isla flotante, con lo que esa versión hace de verdad. Quien entra desde Windows va a la suya, y un botón lleva de una a otra. La guía para terminar la de Windows está en [docs/WINDOWS.md](https://github.com/Tinoco06/petnotch-web/blob/main/docs/WINDOWS.md) de ese repositorio.
 
 ## La idea
 
@@ -73,7 +73,7 @@ El texto oscuro se lee bien sobre todos ellos: 5,8 o más, y hace falta 4,5. **U
 - **Repositorio nuevo,** `petnotch-web`. Quien instala la app descarga todo este repositorio: con la web dentro, bajaría cosas que no usa.
 - **Astro,** que entrega páginas ya hechas, y **GSAP** para el scroll y la pelota. GSAP es gratis entero, también para uso comercial.
 - **Las mascotas son las de la app:** los mismos PNG y los mismos `manifest.json`, copiados con un script. Las cinco ocupan 136 KB.
-- **GitHub Pages,** gratis. Con dominio propio cuando lo haya.
+- **Vercel** mientras se revisa, y **GitHub Pages** o el propio Vercel al lanzarla. La web vale para los dos sin tocar nada. Con dominio propio cuando lo haya.
 - **Sin analítica ni cookies.** Un producto que presume de no espiar no puede hacerlo en su web.
 
 ### Skills
@@ -106,10 +106,9 @@ Son texto, sin programas, y con licencia MIT. Van solo en el repositorio de la w
 | Qué | Si no dices nada |
 |---|---|
 | **A quién quieres llegar.** Hoy PetNotch se instala pegando una orden en la Terminal: vale para quien programa, y pierde a casi todos los demás. Un botón de descarga normal exige la cuenta de desarrollador de Apple, 99 USD al año | Terminal, y el botón preparado para cambiarlo después |
-| **Crear el repositorio** en GitHub, vacío | Trabajo en local mientras tanto |
 | **Un vídeo tuyo** de 10 o 15 segundos con el notch de verdad, hecho con el botón de grabar y sin nada privado en pantalla | La web sale sin él |
 | **Dominio** | La dirección de GitHub |
-| **Avisar a Angelfmoncada:** salen Nori y Tango, que son suyos, y su versión tiene una página entera, con capturas de su documentación. Le toca mejorarlas: su guía lo explica | Se le menciona en el pie. La página sirve como está |
+| **Dar permiso a Angelfmoncada** para escribir en `petnotch-web`, y avisarle: salen Nori y Tango, que son suyos, y su versión tiene una página entera, con capturas de su documentación. Le toca mejorarlas: su guía lo explica | Se le menciona en el pie. La página sirve como está |
 
 ## Cuidado con
 
