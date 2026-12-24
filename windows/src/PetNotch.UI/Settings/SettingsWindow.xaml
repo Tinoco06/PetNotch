@@ -1,0 +1,45 @@
+<Window x:Class="PetNotch.UI.Settings.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:PetNotch.UI.Controls"
+        xmlns:l="clr-namespace:PetNotch.UI.Localization"
+        Title="{l:Text Settings.Window}" Icon="pack://application:,,,/PetNotch.UI;component/Assets/petnotch.ico"
+        Width="900" Height="660" MinWidth="760" MinHeight="440" WindowStartupLocation="CenterScreen"
+        Style="{DynamicResource Window.Base}" Background="{DynamicResource Brush.Surface}">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" MinWidth="216" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+
+    <ListBox x:Name="Navigation" Margin="12,10,8,12" Style="{DynamicResource List.Base}" ItemContainerStyle="{DynamicResource List.Page}"
+             ItemsSource="{Binding Pages}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{l:Text Settings.Pages}">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Orientation="Horizontal">
+            <c:Icon MinWidth="20" Margin="0,0,12,0" Kind="{Binding Icon}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding Title}" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <ScrollViewer x:Name="Scroller" Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel MaxWidth="720" Margin="16,8,24,28">
+        <TextBlock Margin="4,4,0,14" Style="{DynamicResource Text.Heading}" Text="{Binding Selected.Title}" />
+        <c:Repeater ItemsSource="{Binding Selected.Groups}">
+          <c:Repeater.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,0,0,18">
+                <TextBlock Margin="4,0,0,8" Style="{DynamicResource Text.Group}" Text="{Binding Title, TargetNullValue=''}" />
+                <Border Padding="0" Style="{DynamicResource Card}">
+                  <c:Repeater ItemsSource="{Binding Rows}" ItemTemplate="{DynamicResource Row.Separated}" />
+                </Border>
+              </StackPanel>
+            </DataTemplate>
+          </c:Repeater.ItemTemplate>
+        </c:Repeater>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\branding\petnotch.png" Link="Assets\petnotch.png" />
+    <Resource Include="..\..\assets\icons\petnotch.ico" Link="Assets\petnotch.ico" />
+    <EmbeddedResource Include="..\..\THIRD_PARTY_NOTICES.md" LogicalName="THIRD_PARTY_NOTICES.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <ProjectReference Include="..\PetNotch.Core\PetNotch.Core.csproj" />
+    <ProjectReference Include="..\PetNotch.Modules\PetNotch.Modules.csproj" />
+    <ProjectReference Include="..\PetNotch.Pets\PetNotch.Pets.csproj" />
+  </ItemGroup>
+</Project>

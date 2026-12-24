@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PetNotch.App/PetNotch.App.csproj" />
+    <Project Path="src/PetNotch.Core/PetNotch.Core.csproj" />
+    <Project Path="src/PetNotch.Infrastructure/PetNotch.Infrastructure.csproj" />
+    <Project Path="src/PetNotch.Modules/PetNotch.Modules.csproj" />
+    <Project Path="src/PetNotch.Pets/PetNotch.Pets.csproj" />
+    <Project Path="src/PetNotch.Platform.Windows/PetNotch.Platform.Windows.csproj" />
+    <Project Path="src/PetNotch.UI/PetNotch.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PetNotch.Core.Tests/PetNotch.Core.Tests.csproj" />
+    <Project Path="tests/PetNotch.IntegrationTests/PetNotch.IntegrationTests.csproj" />
+    <Project Path="tests/PetNotch.Modules.Tests/PetNotch.Modules.Tests.csproj" />
+    <Project Path="tests/PetNotch.Pets.Tests/PetNotch.Pets.Tests.csproj" />
+  </Folder>
+</Solution>

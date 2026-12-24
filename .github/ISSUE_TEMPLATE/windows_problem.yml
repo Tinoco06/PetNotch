@@ -1,0 +1,52 @@
+name: "Windows: something does not work"
+description: Tell us what happened, so we can make it happen too.
+labels: [bug, windows]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [troubleshooting guide](../blob/HEAD/windows/docs/TROUBLESHOOTING.md) solves the most common problems.
+        If it is about security, [report it in private](../blob/HEAD/windows/SECURITY.md) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect? A picture or a short video helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+      placeholder: |
+        1. Open the island
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of PetNotch
+      description: It is in Settings, About.
+      placeholder: 0.1.0, installed or portable
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Version of Windows
+      description: Press Windows + R and write winver.
+      placeholder: Windows 11 25H2 (build 26200)
+    validations:
+      required: true
+  - type: textarea
+    id: computer
+    attributes:
+      label: Your screens
+      description: How many, their resolution and scale. For sound or Bluetooth problems, the device too.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: It is in Settings, Performance, Activity log. Read it before you paste it here, since everybody can see it.
+      render: text

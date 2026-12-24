@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /windows
+    schedule:
+      interval: weekly
+    groups:
+      microsoft:
+        patterns: ['Microsoft.*']
+  - package-ecosystem: dotnet-sdk
+    directory: /windows
+    schedule:
+      interval: weekly
+    ignore:
+      # .NET 10 has long-term support. Moving to another one is a decision, not an update.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

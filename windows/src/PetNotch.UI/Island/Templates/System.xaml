@@ -1,0 +1,62 @@
+<!-- Cards about the computer: how busy it is, and shortcuts to its tools. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:PetNotch.UI.Controls"
+                    xmlns:l="clr-namespace:PetNotch.UI.Localization">
+
+  <DataTemplate x:Key="Meter.Panel">
+    <Grid Margin="0,0,20,10">
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Style="{DynamicResource Text.Detail}" Text="{Binding Value}" />
+        <c:Icon Margin="0,0,7,0" Kind="{Binding Icon}" FontSize="13" />
+        <TextBlock Style="{DynamicResource Text.Strong}" Text="{Binding Name}" />
+      </DockPanel>
+      <c:TideBar Grid.Row="1" Margin="0,5,0,0" Value="{Binding Load}" Tone="{Binding Tone}" />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="PerformancePanel.Panel">
+    <StackPanel>
+      <c:Sparkline Height="44" Margin="0,0,0,12" Values="{Binding History}" Stroke="{DynamicResource Brush.Accent}" />
+      <c:Repeater ItemsSource="{Binding Meters}" ItemTemplate="{StaticResource Meter.Panel}" Margin="0,0,-20,0">
+        <c:Repeater.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="2" />
+          </ItemsPanelTemplate>
+        </c:Repeater.ItemsPanel>
+      </c:Repeater>
+      <StackPanel Orientation="Horizontal" TextElement.Foreground="{DynamicResource Brush.TextSecondary}">
+        <c:Icon Kind="Download" FontSize="12" />
+        <TextBlock Margin="6,0,18,0" Style="{DynamicResource Text.Detail}" Text="{Binding Download}" ToolTip="{l:Text Performance.Download}" />
+        <c:Icon Kind="Upload" FontSize="12" />
+        <TextBlock Margin="6,0,18,0" Style="{DynamicResource Text.Detail}" Text="{Binding Upload}" ToolTip="{l:Text Performance.Upload}" />
+        <c:Icon Kind="{Binding Battery.Icon}" FontSize="12" />
+        <TextBlock Margin="6,0,0,0" Style="{DynamicResource Text.Detail}" Text="{Binding Battery.Text}" ToolTip="{l:Text Module.Battery}" />
+      </StackPanel>
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="QuickActionItem.Panel">
+    <Button Height="64" Margin="2" Padding="4,8" Style="{DynamicResource Button.Quiet}" Foreground="{DynamicResource Brush.Text}"
+            Command="{Binding Command}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+      <StackPanel>
+        <c:Icon Kind="{Binding Icon}" FontSize="18" />
+        <TextBlock Margin="0,7,0,0" HorizontalAlignment="Center" Style="{DynamicResource Text.Caption}" Text="{Binding Label}" />
+      </StackPanel>
+    </Button>
+  </DataTemplate>
+
+  <DataTemplate x:Key="QuickActionsPanel.Panel">
+    <c:Repeater ItemsSource="{Binding Items}" ItemTemplate="{StaticResource QuickActionItem.Panel}" Margin="-6">
+      <c:Repeater.ItemsPanel>
+        <ItemsPanelTemplate>
+          <UniformGrid Columns="4" />
+        </ItemsPanelTemplate>
+      </c:Repeater.ItemsPanel>
+    </c:Repeater>
+  </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,24 @@
+name: "Windows: an idea"
+description: Something that PetNotch for Windows could do, or do better.
+labels: [enhancement, windows]
+body:
+  - type: markdown
+    attributes:
+      value: The [roadmap](../blob/HEAD/windows/ROADMAP.md) says what is planned, and what PetNotch will not do.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The problem, more than the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would it work?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: Yes, with some guidance

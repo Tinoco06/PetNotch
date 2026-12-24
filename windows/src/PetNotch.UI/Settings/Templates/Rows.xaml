@@ -1,0 +1,81 @@
+<!-- What most rows look like: words on the left, and the control on the right. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:PetNotch.UI.Controls"
+                    xmlns:l="clr-namespace:PetNotch.UI.Localization"
+                    xmlns:s="clr-namespace:PetNotch.UI.Settings">
+
+  <DataTemplate x:Key="Row.Words">
+    <StackPanel Margin="0,10,20,11" VerticalAlignment="Center">
+      <TextBlock TextWrapping="Wrap" Text="{Binding Title}" />
+      <TextBlock Style="{DynamicResource Text.Hint}" Text="{Binding Description, TargetNullValue=''}" />
+      <TextBlock Style="{DynamicResource Text.Hint}" Foreground="{DynamicResource Brush.Critical}" Text="{Binding Problem, TargetNullValue=''}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="SettingsRow.Row">
+    <Grid MinHeight="54" Margin="18,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource Row.Words}" />
+      <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Content="{Binding}" ContentTemplateSelector="{DynamicResource View.Editor}" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- Rows one after the other, with a line between them. -->
+  <DataTemplate x:Key="Row.Separated">
+    <Border x:Name="Line" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Line}">
+      <ContentPresenter Content="{Binding}" ContentTemplateSelector="{DynamicResource View.Row}" />
+    </Border>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+        <Setter TargetName="Line" Property="BorderThickness" Value="0" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <DataTemplate x:Key="SwitchRow.Editor">
+    <ToggleButton Style="{DynamicResource Switch}" IsChecked="{Binding IsOn}"
+                  AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Description, TargetNullValue=''}" />
+  </DataTemplate>
+
+  <DataTemplate x:Key="ChoiceRow.Editor">
+    <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}"
+              AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Description, TargetNullValue=''}" />
+  </DataTemplate>
+
+  <DataTemplate x:Key="SliderRow.Editor">
+    <StackPanel Orientation="Horizontal">
+      <TextBlock MinWidth="64" Margin="0,0,10,0" VerticalAlignment="Center" TextAlignment="Right" Style="{DynamicResource Text.Detail}" Text="{Binding Text}" />
+      <Slider Width="180" Minimum="{Binding Limits.Minimum, Mode=OneWay}" Maximum="{Binding Limits.Maximum, Mode=OneWay}"
+              SmallChange="{Binding Limits.Step, Mode=OneWay}" LargeChange="{Binding Limits.Step, Mode=OneWay}"
+              TickFrequency="{Binding Limits.Step, Mode=OneWay}" IsSnapToTickEnabled="True" Value="{Binding Value}"
+              AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Text}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ActionRow.Editor">
+    <Button Content="{Binding Label}" Command="{Binding RunCommand}" AutomationProperties.HelpText="{Binding Title}" />
+  </DataTemplate>
+
+  <DataTemplate x:Key="ShortcutRow.Editor">
+    <StackPanel Orientation="Horizontal">
+      <Button x:Name="Alternative" Style="{DynamicResource Button.Quiet}" Foreground="{DynamicResource Brush.Accent}"
+              Content="{Binding Alternative}" Command="{Binding UseAlternativeCommand}" />
+      <s:ShortcutButton MinWidth="150" Content="{Binding Label}" Command="{Binding RecordCommand}" AutomationProperties.HelpText="{Binding Title}" />
+      <Button x:Name="Clear" Margin="4,0,-6,0" Style="{DynamicResource Button.Icon}" Command="{Binding ClearCommand}" ToolTip="{l:Text Shortcuts.Clear}">
+        <c:Icon Kind="Delete" FontSize="13" />
+      </Button>
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Alternative}" Value="{x:Null}">
+        <Setter TargetName="Alternative" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding HasKeys}" Value="False">
+        <Setter TargetName="Clear" Property="Visibility" Value="Hidden" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+</ResourceDictionary>
