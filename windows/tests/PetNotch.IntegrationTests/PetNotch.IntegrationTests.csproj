@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(WindowsSdkTarget)</TargetFramework>
+    <SupportedOSPlatformVersion>$(WindowsMinimumVersion)</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WPF projects lose these two, which the shared files need. -->
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Compile Include="..\Shared\**\*.cs" LinkBase="Shared" />
+    <ProjectReference Include="..\..\src\PetNotch.App\PetNotch.App.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About.Contributors" xml:space="preserve"><value>Contributors</value></data>
+  <data name="About.Contributors.Description" xml:space="preserve"><value>The people who make PetNotch.</value></data>
+  <data name="About.Description" xml:space="preserve"><value>A small island for your desktop.</value></data>
+  <data name="About.Notices" xml:space="preserve"><value>Third-party notices</value></data>
+  <data name="About.Notices.Description" xml:space="preserve"><value>The work of others that PetNotch is built on.</value></data>
+  <data name="About.Notices.Show" xml:space="preserve"><value>Show the notices</value></data>
+  <data name="About.Open" xml:space="preserve"><value>Open on GitHub</value></data>
+  <data name="About.Project" xml:space="preserve"><value>Project</value></data>
+  <data name="About.Source" xml:space="preserve"><value>Source code</value></data>
+  <data name="About.Source.Description" xml:space="preserve"><value>Read it, change it, and share it.</value></data>
+  <data name="About.Version" xml:space="preserve"><value>Version {0} · MIT License</value></data>
+  <data name="Accent.Amber" xml:space="preserve"><value>Amber</value></data>
+  <data name="Accent.Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Accent.Coral" xml:space="preserve"><value>Coral</value></data>
+  <data name="Accent.Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Accent.Hex" xml:space="preserve"><value>Color code</value></data>
+  <data name="Accent.Rose" xml:space="preserve"><value>Rose</value></data>
+  <data name="Accent.Teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="Accent.Violet" xml:space="preserve"><value>Violet</value></data>
+  <data name="Accent.Windows" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="App.Broken" xml:space="preserve"><value>PetNotch has to close</value></data>
+  <data name="App.Broken.Description" xml:space="preserve"><value>Too many errors happened in a row. They are written in the activity log.</value></data>
+  <data name="App.SettingsRescued" xml:space="preserve"><value>Settings were damaged</value></data>
+  <data name="App.SettingsRescued.Description" xml:space="preserve"><value>There is a copy</value></data>
+  <data name="App.Welcome" xml:space="preserve"><value>Hello!</value></data>
+  <data name="App.Welcome.Description" xml:space="preserve"><value>Click me to begin</value></data>
+  <data name="Appearance.Accent" xml:space="preserve"><value>Accent color</value></data>
+  <data name="Appearance.Accent.Description" xml:space="preserve"><value>Adjusted so that it stays readable.</value></data>
+  <data name="Appearance.AnimationSpeed" xml:space="preserve"><value>Animation speed</value></data>
+  <data name="Appearance.Height" xml:space="preserve"><value>Height</value></data>
+  <data name="Appearance.Monitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="Appearance.Monitor.Missing" xml:space="preserve"><value>Not connected (using the main one)</value></data>
+  <data name="Appearance.Monitor.Primary" xml:space="preserve"><value>Main monitor</value></data>
+  <data name="Appearance.Movement" xml:space="preserve"><value>Movement</value></data>
+  <data name="Appearance.OffsetX" xml:space="preserve"><value>Distance from the center</value></data>
+  <data name="Appearance.OffsetY" xml:space="preserve"><value>Distance from the top</value></data>
+  <data name="Appearance.Opacity" xml:space="preserve"><value>Opacity of the island</value></data>
+  <data name="Appearance.Place" xml:space="preserve"><value>Size and position</value></data>
+  <data name="Appearance.ReducedMotion" xml:space="preserve"><value>Reduce motion</value></data>
+  <data name="Appearance.ReducedMotion.Description" xml:space="preserve"><value>Changes are immediate, and the pet stays still.</value></data>
+  <data name="Appearance.RestMode" xml:space="preserve"><value>When there is nothing to show</value></data>
+  <data name="Appearance.Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Appearance.Width" xml:space="preserve"><value>Width</value></data>
+  <data name="AppTheme.Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="AppTheme.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="AppTheme.System" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="Battery.Charging" xml:space="preserve"><value>Charging</value></data>
+  <data name="Battery.Critical" xml:space="preserve"><value>Battery almost empty</value></data>
+  <data name="Battery.CriticalPercent" xml:space="preserve"><value>Urgent warning</value></data>
+  <data name="Battery.Low" xml:space="preserve"><value>Battery low</value></data>
+  <data name="Battery.LowPercent" xml:space="preserve"><value>Low battery warning</value></data>
+  <data name="Battery.OnBattery" xml:space="preserve"><value>On battery</value></data>
+  <data name="Battery.PluggedIn" xml:space="preserve"><value>Plugged in</value></data>
+  <data name="Battery.Remaining" xml:space="preserve"><value>{0} h {1} min left</value></data>
+  <data name="Battery.Saver" xml:space="preserve"><value>Energy saver</value></data>
+  <data name="Battery.Unplugged" xml:space="preserve"><value>On battery</value></data>
+  <data name="BatterySaverBehavior.AlwaysSave" xml:space="preserve"><value>Always</value></data>
+  <data name="BatterySaverBehavior.FollowWindows" xml:space="preserve"><value>When Windows does</value></data>
+  <data name="BatterySaverBehavior.NeverSave" xml:space="preserve"><value>Never</value></data>
+  <data name="Bluetooth.Battery" xml:space="preserve"><value>Battery {0}</value></data>
+  <data name="Bluetooth.Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Bluetooth.Devices" xml:space="preserve"><value>{0} devices</value></data>
+  <data name="Bluetooth.Disconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="Calendar.Next" xml:space="preserve"><value>Next month</value></data>
+  <data name="Calendar.NoClocks" xml:space="preserve"><value>Choose cities in Settings to see their time here.</value></data>
+  <data name="Calendar.Previous" xml:space="preserve"><value>Previous month</value></data>
+  <data name="Calendar.Today" xml:space="preserve"><value>Go to this month</value></data>
+  <data name="City.Africa/Cairo" xml:space="preserve"><value>Cairo</value></data>
+  <data name="City.Africa/Johannesburg" xml:space="preserve"><value>Johannesburg</value></data>
+  <data name="City.America/Bogota" xml:space="preserve"><value>Bogotá</value></data>
+  <data name="City.America/Los_Angeles" xml:space="preserve"><value>Los Angeles</value></data>
+  <data name="City.America/Mexico_City" xml:space="preserve"><value>Mexico City</value></data>
+  <data name="City.America/New_York" xml:space="preserve"><value>New York</value></data>
+  <data name="City.America/Sao_Paulo" xml:space="preserve"><value>São Paulo</value></data>
+  <data name="City.Asia/Dhaka" xml:space="preserve"><value>Dhaka</value></data>
+  <data name="City.Asia/Dubai" xml:space="preserve"><value>Dubai</value></data>
+  <data name="City.Asia/Jakarta" xml:space="preserve"><value>Jakarta</value></data>
+  <data name="City.Asia/Kolkata" xml:space="preserve"><value>Kolkata</value></data>
+  <data name="City.Asia/Seoul" xml:space="preserve"><value>Seoul</value></data>
+  <data name="City.Asia/Shanghai" xml:space="preserve"><value>Shanghai</value></data>
+  <data name="City.Asia/Singapore" xml:space="preserve"><value>Singapore</value></data>
+  <data name="City.Asia/Taipei" xml:space="preserve"><value>Taipei</value></data>
+  <data name="City.Asia/Tokyo" xml:space="preserve"><value>Tokyo</value></data>
+  <data name="City.Australia/Sydney" xml:space="preserve"><value>Sydney</value></data>
+  <data name="City.Europe/Athens" xml:space="preserve"><value>Athens</value></data>
+  <data name="City.Europe/Berlin" xml:space="preserve"><value>Berlin</value></data>
+  <data name="City.Europe/Istanbul" xml:space="preserve"><value>Istanbul</value></data>
+  <data name="City.Europe/Lisbon" xml:space="preserve"><value>Lisbon</value></data>
+  <data name="City.Europe/London" xml:space="preserve"><value>London</value></data>
+  <data name="City.Europe/Moscow" xml:space="preserve"><value>Moscow</value></data>
+  <data name="City.Europe/Paris" xml:space="preserve"><value>Paris</value></data>
+  <data name="City.Europe/Rome" xml:space="preserve"><value>Rome</value></data>
+  <data name="Clock.AddCity" xml:space="preserve"><value>Add a city</value></data>
+  <data name="Clock.HourFormat" xml:space="preserve"><value>Time format</value></data>
+  <data name="Clock.ShowsDate" xml:space="preserve"><value>Date next to the time</value></data>
+  <data name="Clock.WorldClocks" xml:space="preserve"><value>Other cities</value></data>
+  <data name="Clock.WorldClocks.Description" xml:space="preserve"><value>Up to four, on the calendar page.</value></data>
+  <data name="Diagnostics" xml:space="preserve"><value>Right now</value></data>
+  <data name="Diagnostics.Description" xml:space="preserve"><value>What PetNotch uses with this window open.</value></data>
+  <data name="Diagnostics.Logs" xml:space="preserve"><value>Activity log</value></data>
+  <data name="Diagnostics.Logs.Description" xml:space="preserve"><value>Errors are written here, and never sent anywhere.</value></data>
+  <data name="Diagnostics.Logs.Open" xml:space="preserve"><value>Open folder</value></data>
+  <data name="Diagnostics.Uptime" xml:space="preserve"><value>Running for</value></data>
+  <data name="FocusMode" xml:space="preserve"><value>Focus mode</value></data>
+  <data name="FocusMode.Description" xml:space="preserve"><value>Only what matters appears on the island</value></data>
+  <data name="FullscreenBehavior.Hide" xml:space="preserve"><value>Hide the island</value></data>
+  <data name="FullscreenBehavior.Minimize" xml:space="preserve"><value>Minimize it</value></data>
+  <data name="FullscreenBehavior.Show" xml:space="preserve"><value>Leave it as it is</value></data>
+  <data name="General.Fullscreen" xml:space="preserve"><value>When an application is in full screen</value></data>
+  <data name="General.Fullscreen.Description" xml:space="preserve"><value>Games, videos, and presentations on the monitor of the island.</value></data>
+  <data name="General.Island" xml:space="preserve"><value>Show the island</value></data>
+  <data name="General.Island.Description" xml:space="preserve"><value>Without it, PetNotch waits in the notification area.</value></data>
+  <data name="General.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="General.Language.System" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="General.Reset" xml:space="preserve"><value>Restore the default settings</value></data>
+  <data name="General.Reset.Confirm" xml:space="preserve"><value>Yes, restore everything</value></data>
+  <data name="General.Reset.Description" xml:space="preserve"><value>Your reminders and your pets are kept.</value></data>
+  <data name="General.Reset.Do" xml:space="preserve"><value>Restore</value></data>
+  <data name="General.Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="General.Startup" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="General.TrayIcon" xml:space="preserve"><value>Icon in the notification area</value></data>
+  <data name="General.TrayIcon.Description" xml:space="preserve"><value>Without it, open PetNotch again whenever you need this window.</value></data>
+  <data name="HourFormat.Hour12" xml:space="preserve"><value>12 hours</value></data>
+  <data name="HourFormat.Hour24" xml:space="preserve"><value>24 hours</value></data>
+  <data name="HourFormat.System" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="IslandPriority.Critical" xml:space="preserve"><value>Critical</value></data>
+  <data name="IslandPriority.High" xml:space="preserve"><value>High</value></data>
+  <data name="IslandPriority.Low" xml:space="preserve"><value>Low</value></data>
+  <data name="IslandPriority.Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="List.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Media.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Media.Position" xml:space="preserve"><value>Position</value></data>
+  <data name="Media.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Media.Switch" xml:space="preserve"><value>Switch player</value></data>
+  <data name="Media.Toggle" xml:space="preserve"><value>Play or pause</value></data>
+  <data name="Module.Battery" xml:space="preserve"><value>Battery</value></data>
+  <data name="Module.Battery.Description" xml:space="preserve"><value>Charger, level, and low battery warnings</value></data>
+  <data name="Module.Bluetooth" xml:space="preserve"><value>Bluetooth</value></data>
+  <data name="Module.Bluetooth.Description" xml:space="preserve"><value>Devices that connect and disconnect</value></data>
+  <data name="Module.Clock" xml:space="preserve"><value>Clock and calendar</value></data>
+  <data name="Module.Clock.Description" xml:space="preserve"><value>Time, date, and other cities</value></data>
+  <data name="Module.Media" xml:space="preserve"><value>Media</value></data>
+  <data name="Module.Media.Description" xml:space="preserve"><value>What is playing, with its controls</value></data>
+  <data name="Module.Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Module.Network.Description" xml:space="preserve"><value>Connections and lost internet access</value></data>
+  <data name="Module.Performance" xml:space="preserve"><value>Performance</value></data>
+  <data name="Module.Performance.Description" xml:space="preserve"><value>Processor, memory, graphics, and disk</value></data>
+  <data name="Module.QuickActions" xml:space="preserve"><value>Quick actions</value></data>
+  <data name="Module.QuickActions.Description" xml:space="preserve"><value>Windows tools and your own programs</value></data>
+  <data name="Module.Reminders" xml:space="preserve"><value>Reminders</value></data>
+  <data name="Module.Reminders.Description" xml:space="preserve"><value>Notes that appear at the right time</value></data>
+  <data name="Module.Timers" xml:space="preserve"><value>Timers</value></data>
+  <data name="Module.Timers.Description" xml:space="preserve"><value>Countdown, stopwatch, and pomodoro</value></data>
+  <data name="Module.Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Module.Volume.Description" xml:space="preserve"><value>Volume and output device changes</value></data>
+  <data name="Modules.Duration" xml:space="preserve"><value>Time on screen</value></data>
+  <data name="Modules.Failed" xml:space="preserve"><value>It stopped because of an error. Turn it off and on to try again.</value></data>
+  <data name="Modules.Options" xml:space="preserve"><value>More options</value></data>
+  <data name="Modules.Priority" xml:space="preserve"><value>Priority of its events</value></data>
+  <data name="Modules.Priority.Description" xml:space="preserve"><value>When several happen at once, the highest is shown.</value></data>
+  <data name="Network.Cellular" xml:space="preserve"><value>Mobile network</value></data>
+  <data name="Network.Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Network.Disconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="Network.Ethernet" xml:space="preserve"><value>Ethernet</value></data>
+  <data name="Network.NoInternet" xml:space="preserve"><value>No internet</value></data>
+  <data name="Network.Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Network.Other" xml:space="preserve"><value>Network</value></data>
+  <data name="Network.WiFi" xml:space="preserve"><value>Wi-Fi</value></data>
+  <data name="Off" xml:space="preserve"><value>Off</value></data>
+  <data name="On" xml:space="preserve"><value>On</value></data>
+  <data name="Panel.Calendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="Panel.Empty" xml:space="preserve"><value>Nothing to show here right now</value></data>
+  <data name="Panel.Focus" xml:space="preserve"><value>Focus</value></data>
+  <data name="Panel.Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Panel.Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Panel.Settings" xml:space="preserve"><value>PetNotch settings</value></data>
+  <data name="Panel.System" xml:space="preserve"><value>Computer</value></data>
+  <data name="Performance.BatterySaver" xml:space="preserve"><value>Save energy</value></data>
+  <data name="Performance.BatterySaver.Description" xml:space="preserve"><value>Slower animations, and a pet that rests more.</value></data>
+  <data name="Performance.Cpu" xml:space="preserve"><value>Processor</value></data>
+  <data name="Performance.Disk" xml:space="preserve"><value>Disk</value></data>
+  <data name="Performance.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Performance.FrameRate" xml:space="preserve"><value>Limit of frames per second</value></data>
+  <data name="Performance.FrameRate.Description" xml:space="preserve"><value>Nothing is drawn while nothing moves.</value></data>
+  <data name="Performance.Gpu" xml:space="preserve"><value>Graphics</value></data>
+  <data name="Performance.Memory" xml:space="preserve"><value>Memory</value></data>
+  <data name="Performance.Upload" xml:space="preserve"><value>Upload</value></data>
+  <data name="Pet.coco" xml:space="preserve"><value>A dalmatian that never gets tired of its ball.</value></data>
+  <data name="Pet.milo" xml:space="preserve"><value>A cat that naps between one game and the next.</value></data>
+  <data name="Pet.nori" xml:space="preserve"><value>A seal pup that slides on its belly when nobody is looking.</value></data>
+  <data name="Pet.pipo" xml:space="preserve"><value>A penguin with a scarf and a ball.</value></data>
+  <data name="Pet.tango" xml:space="preserve"><value>A crab that dances with its claws up.</value></data>
+  <data name="PetActivityLevel.Calm" xml:space="preserve"><value>Calm</value></data>
+  <data name="PetActivityLevel.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="PetActivityLevel.Playful" xml:space="preserve"><value>Playful</value></data>
+  <data name="PetPack.CanvasInvalid" xml:space="preserve"><value>The size of the drawings is not valid:</value></data>
+  <data name="PetPack.ClipInvalid" xml:space="preserve"><value>An animation is missing or is not valid:</value></data>
+  <data name="PetPack.IdentifierInvalid" xml:space="preserve"><value>The identifier of the pet is not valid:</value></data>
+  <data name="PetPack.IdentifierReserved" xml:space="preserve"><value>That identifier belongs to a pet that comes with PetNotch:</value></data>
+  <data name="PetPack.ImageInvalid" xml:space="preserve"><value>An image is missing, cannot be read, or its size is not the expected one:</value></data>
+  <data name="PetPack.ManifestInvalid" xml:space="preserve"><value>The manifest.json cannot be understood:</value></data>
+  <data name="PetPack.ManifestMissing" xml:space="preserve"><value>The pack has no manifest.json.</value></data>
+  <data name="PetPack.MetadataInvalid" xml:space="preserve"><value>Something in the manifest.json is missing or is not valid:</value></data>
+  <data name="PetPack.NotAnArchive" xml:space="preserve"><value>The file is not a valid ZIP archive.</value></data>
+  <data name="PetPack.RequiresNewerApp" xml:space="preserve"><value>The pack needs a newer version of PetNotch:</value></data>
+  <data name="PetPack.TooLarge" xml:space="preserve"><value>The pack is larger than allowed.</value></data>
+  <data name="PetPack.UnsafeFile" xml:space="preserve"><value>The pack contains something other than images and its description:</value></data>
+  <data name="PetPack.UnsupportedSchema" xml:space="preserve"><value>The pack was made for another version of the format:</value></data>
+  <data name="Pets.Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Pets.Character" xml:space="preserve"><value>Character</value></data>
+  <data name="Pets.Choose" xml:space="preserve"><value>Your pet</value></data>
+  <data name="Pets.Choose.Description" xml:space="preserve"><value>Anyone can draw one. Packs contain only images and a description.</value></data>
+  <data name="Pets.Enabled" xml:space="preserve"><value>Show the pet</value></data>
+  <data name="Pets.Import" xml:space="preserve"><value>Import a pack</value></data>
+  <data name="Pets.NotRemoved" xml:space="preserve"><value>The pet could not be removed. Try again in a moment.</value></data>
+  <data name="Pets.NotSaved" xml:space="preserve"><value>The pack could not be read or saved.</value></data>
+  <data name="Pets.Packs" xml:space="preserve"><value>Pet packs</value></data>
+  <data name="Pets.Reacts" xml:space="preserve"><value>Reacts to the pointer</value></data>
+  <data name="Pets.Reacts.Description" xml:space="preserve"><value>Pet it by moving the pointer over it, or click it.</value></data>
+  <data name="Pets.Remove" xml:space="preserve"><value>Remove this one</value></data>
+  <data name="Pets.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Pets.Sleep" xml:space="preserve"><value>Length of its naps</value></data>
+  <data name="Pets.Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="PetSize.Large" xml:space="preserve"><value>Large</value></data>
+  <data name="PetSize.Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="PetSize.Small" xml:space="preserve"><value>Small</value></data>
+  <data name="Pomodoro.Focus" xml:space="preserve"><value>Focus</value></data>
+  <data name="Pomodoro.FocusDone" xml:space="preserve"><value>Focus time is over</value></data>
+  <data name="Pomodoro.LongBreak" xml:space="preserve"><value>Long break</value></data>
+  <data name="Pomodoro.LongBreakDone" xml:space="preserve"><value>The break is over</value></data>
+  <data name="Pomodoro.Next" xml:space="preserve"><value>Next: {0}</value></data>
+  <data name="Pomodoro.Round" xml:space="preserve"><value>Round {0} of {1}</value></data>
+  <data name="Pomodoro.ShortBreak" xml:space="preserve"><value>Short break</value></data>
+  <data name="Pomodoro.ShortBreakDone" xml:space="preserve"><value>The break is over</value></data>
+  <data name="Pomodoro.Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Productivity.Automatic" xml:space="preserve"><value>Start the next phase automatically</value></data>
+  <data name="Productivity.Focus" xml:space="preserve"><value>Focus</value></data>
+  <data name="Productivity.FocusMode" xml:space="preserve"><value>Turn focus mode on while working</value></data>
+  <data name="Productivity.LongBreak" xml:space="preserve"><value>Long break</value></data>
+  <data name="Productivity.Notify" xml:space="preserve"><value>Use Windows notifications when the island is hidden</value></data>
+  <data name="Productivity.Rounds" xml:space="preserve"><value>Rounds before a long break</value></data>
+  <data name="Productivity.ShortBreak" xml:space="preserve"><value>Short break</value></data>
+  <data name="Productivity.Sound" xml:space="preserve"><value>Play a sound</value></data>
+  <data name="Productivity.Sound.Description" xml:space="preserve"><value>The notification sound of Windows, for reminders and timers.</value></data>
+  <data name="QuickActions.Add" xml:space="preserve"><value>Add a program</value></data>
+  <data name="QuickActions.FileExplorer" xml:space="preserve"><value>File Explorer</value></data>
+  <data name="QuickActions.FileExplorer.Label" xml:space="preserve"><value>Explorer</value></data>
+  <data name="QuickActions.HideIsland" xml:space="preserve"><value>Hide island</value></data>
+  <data name="QuickActions.Missing" xml:space="preserve"><value>Not found</value></data>
+  <data name="QuickActions.NotAllowed" xml:space="preserve"><value>Only programs and shortcuts stored on this computer can be added.</value></data>
+  <data name="QuickActions.Programs" xml:space="preserve"><value>Programs and shortcuts</value></data>
+  <data name="QuickActions.TaskManager" xml:space="preserve"><value>Task Manager</value></data>
+  <data name="QuickActions.TaskManager.Label" xml:space="preserve"><value>Task Manager</value></data>
+  <data name="QuickActions.WindowsSettings" xml:space="preserve"><value>Windows settings</value></data>
+  <data name="QuickActions.WindowsSettings.Label" xml:space="preserve"><value>Settings</value></data>
+  <data name="QuickActions.Yours" xml:space="preserve"><value>Your programs</value></data>
+  <data name="QuickActions.Yours.Description" xml:space="preserve"><value>Up to eight. They open as if you double-clicked them.</value></data>
+  <data name="ReducedMotion.Off" xml:space="preserve"><value>Never</value></data>
+  <data name="ReducedMotion.On" xml:space="preserve"><value>Always</value></data>
+  <data name="ReducedMotion.System" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="Reminders.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Reminders.Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Reminders.Empty" xml:space="preserve"><value>Nothing pending. Add one and it will appear here at its time.</value></data>
+  <data name="Reminders.Full" xml:space="preserve"><value>There is room for {0} reminders. Remove one first.</value></data>
+  <data name="Reminders.List" xml:space="preserve"><value>Pending</value></data>
+  <data name="Reminders.List.Description" xml:space="preserve"><value>They are stored only on this computer.</value></data>
+  <data name="Reminders.Manage" xml:space="preserve"><value>Add or remove reminders</value></data>
+  <data name="Reminders.NextDay" xml:space="preserve"><value>Tomorrow</value></data>
+  <data name="Reminders.Past" xml:space="preserve"><value>That moment has already passed.</value></data>
+  <data name="Reminders.Repetition" xml:space="preserve"><value>Repeat</value></data>
+  <data name="Reminders.Text" xml:space="preserve"><value>What do you want to remember?</value></data>
+  <data name="Reminders.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Reminders.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Reminders.Tomorrow" xml:space="preserve"><value>Tomorrow, {0}</value></data>
+  <data name="Reminders.WrongTime" xml:space="preserve"><value>Write the time like this: {0}</value></data>
+  <data name="Repetition.Daily" xml:space="preserve"><value>Every day</value></data>
+  <data name="Repetition.Once" xml:space="preserve"><value>Once</value></data>
+  <data name="Repetition.Weekdays" xml:space="preserve"><value>Monday to Friday</value></data>
+  <data name="Repetition.Weekly" xml:space="preserve"><value>Every week</value></data>
+  <data name="RestMode.Clock" xml:space="preserve"><value>The time</value></data>
+  <data name="RestMode.Hidden" xml:space="preserve"><value>Hide the island</value></data>
+  <data name="RestMode.Minimized" xml:space="preserve"><value>A thin line</value></data>
+  <data name="RestMode.Pet" xml:space="preserve"><value>Only the pet</value></data>
+  <data name="Settings.About" xml:space="preserve"><value>About</value></data>
+  <data name="Settings.Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Settings.General" xml:space="preserve"><value>General</value></data>
+  <data name="Settings.Modules" xml:space="preserve"><value>Modules</value></data>
+  <data name="Settings.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Settings.Performance" xml:space="preserve"><value>Performance</value></data>
+  <data name="Settings.Pets" xml:space="preserve"><value>Pets</value></data>
+  <data name="Settings.Productivity" xml:space="preserve"><value>Productivity</value></data>
+  <data name="Settings.Window" xml:space="preserve"><value>PetNotch settings</value></data>
+  <data name="ShortcutAction.Dismiss" xml:space="preserve"><value>Dismiss what the island shows</value></data>
+  <data name="ShortcutAction.ExpandIsland" xml:space="preserve"><value>Open the panel to use it with the keyboard</value></data>
+  <data name="ShortcutAction.OpenSettings" xml:space="preserve"><value>Open settings</value></data>
+  <data name="ShortcutAction.ToggleFocusMode" xml:space="preserve"><value>Turn focus mode on or off</value></data>
+  <data name="ShortcutAction.ToggleIsland" xml:space="preserve"><value>Show or hide the island</value></data>
+  <data name="Shortcuts.Clear" xml:space="preserve"><value>Remove the shortcut</value></data>
+  <data name="Shortcuts.Invalid" xml:space="preserve"><value>Use Ctrl, Alt, or Win with a letter, a number, or a function key.</value></data>
+  <data name="Shortcuts.None" xml:space="preserve"><value>Choose</value></data>
+  <data name="Shortcuts.Press" xml:space="preserve"><value>Press the keys…</value></data>
+  <data name="Shortcuts.Repeated" xml:space="preserve"><value>You already use it for “{0}”.</value></data>
+  <data name="Shortcuts.Taken" xml:space="preserve"><value>Another application is using that combination.</value></data>
+  <data name="Shortcuts.Use" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="Timer.AddMinute" xml:space="preserve"><value>One minute more</value></data>
+  <data name="Timer.Countdown" xml:space="preserve"><value>Countdown</value></data>
+  <data name="Timer.CountdownDone" xml:space="preserve"><value>Time is up</value></data>
+  <data name="Timer.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Timer.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Timer.Pomodoro" xml:space="preserve"><value>Pomodoro</value></data>
+  <data name="Timer.RemoveMinute" xml:space="preserve"><value>One minute less</value></data>
+  <data name="Timer.Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Timer.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Timer.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Timer.Stopwatch" xml:space="preserve"><value>Stopwatch</value></data>
+  <data name="Tray.Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Tray.Pause" xml:space="preserve"><value>Pause all modules</value></data>
+  <data name="Tray.Restart" xml:space="preserve"><value>Restart PetNotch</value></data>
+  <data name="Updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="Updates.Automatic" xml:space="preserve"><value>Check once a day</value></data>
+  <data name="Updates.Automatic.Description" xml:space="preserve"><value>Sends an anonymous request to GitHub. Nothing is downloaded or installed.</value></data>
+  <data name="Updates.Available" xml:space="preserve"><value>New version</value></data>
+  <data name="Updates.Check" xml:space="preserve"><value>Check now</value></data>
+  <data name="Updates.Checking" xml:space="preserve"><value>Checking GitHub…</value></data>
+  <data name="Updates.Failed" xml:space="preserve"><value>GitHub could not be reached. Try again later.</value></data>
+  <data name="Updates.Found" xml:space="preserve"><value>Version {0} is available.</value></data>
+  <data name="Updates.Get" xml:space="preserve"><value>View on GitHub</value></data>
+  <data name="Updates.Never" xml:space="preserve"><value>PetNotch only looks for them when you ask.</value></data>
+  <data name="Updates.Notes" xml:space="preserve"><value>What is new</value></data>
+  <data name="Updates.Prereleases" xml:space="preserve"><value>Include test versions</value></data>
+  <data name="Updates.UpToDate" xml:space="preserve"><value>You have the latest version.</value></data>
+  <data name="Updates.Version" xml:space="preserve"><value>New versions</value></data>
+  <data name="Volume.Mute" xml:space="preserve"><value>Mute</value></data>
+  <data name="Volume.Muted" xml:space="preserve"><value>Muted</value></data>
+  <data name="Volume.Output" xml:space="preserve"><value>Sound output</value></data>
+</root>

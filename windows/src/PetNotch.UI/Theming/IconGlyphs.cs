@@ -1,0 +1,73 @@
+using PetNotch.Core.Modules;
+
+namespace PetNotch.UI.Theming;
+
+/// <summary>Code points shared by Segoe Fluent Icons (Windows 11) and Segoe MDL2 Assets (Windows 10).</summary>
+public static class IconGlyphs
+{
+    private static readonly Dictionary<IconKind, char> Glyphs = new()
+    {
+        [IconKind.VolumeMute] = '\uE74F',
+        [IconKind.VolumeLow] = '\uE993',
+        [IconKind.VolumeMedium] = '\uE994',
+        [IconKind.VolumeHigh] = '\uE995',
+        [IconKind.Speaker] = '\uE7F5',
+        [IconKind.Battery] = '\uE83F',
+        [IconKind.BatteryCharging] = '\uE862',
+        [IconKind.BatteryLow] = '\uE851',
+        [IconKind.BatterySaver] = '\uE867',
+        [IconKind.Plug] = '\uE945',
+        [IconKind.Music] = '\uE8D6',
+        [IconKind.Play] = '\uE768',
+        [IconKind.Pause] = '\uE769',
+        [IconKind.Previous] = '\uE892',
+        [IconKind.Next] = '\uE893',
+        [IconKind.Bluetooth] = '\uE702',
+        [IconKind.Headphones] = '\uE7F6',
+        [IconKind.WiFi] = '\uE701',
+        [IconKind.Ethernet] = '\uE839',
+        [IconKind.Cellular] = '\uE870',
+        [IconKind.Offline] = '\uF384',
+        [IconKind.Clock] = '\uE823',
+        [IconKind.Calendar] = '\uE787',
+        [IconKind.Globe] = '\uE774',
+        [IconKind.Performance] = '\uE9D9',
+        [IconKind.Processor] = '\uE950',
+        [IconKind.Memory] = '\uE81E',
+        [IconKind.Graphics] = '\uE7F4',
+        [IconKind.Disk] = '\uEDA2',
+        [IconKind.Download] = '\uE896',
+        [IconKind.Upload] = '\uE898',
+        [IconKind.Timer] = '\uE823',
+        [IconKind.Stopwatch] = '\uE916',
+        [IconKind.Focus] = '\uF272',
+        [IconKind.Break] = '\uEC32',
+        [IconKind.Bell] = '\uEA8F',
+        [IconKind.Reset] = '\uE72C',
+        [IconKind.Settings] = '\uE713',
+        [IconKind.Folder] = '\uEC50',
+        [IconKind.TaskManager] = '\uE9D2',
+        [IconKind.Application] = '\uECAA',
+        [IconKind.Add] = '\uE710',
+        [IconKind.Remove] = '\uE738',
+        [IconKind.Delete] = '\uE74D',
+        [IconKind.ChevronDown] = '\uE70D',
+        [IconKind.ChevronLeft] = '\uE76B',
+        [IconKind.ChevronRight] = '\uE76C',
+        [IconKind.Check] = '\uE73E',
+        [IconKind.Info] = '\uE946',
+        [IconKind.Warning] = '\uE7BA',
+        [IconKind.Pet] = '\uE76E',
+        [IconKind.Palette] = '\uE790',
+        [IconKind.Power] = '\uE7E8',
+        [IconKind.Import] = '\uE8B5',
+        [IconKind.Hide] = '\uED1A',
+        [IconKind.Home] = '\uE80F',
+        [IconKind.Swap] = '\uE8AB',
+        [IconKind.Link] = '\uE8A7',
+        [IconKind.Modules] = '\uEA86',
+        [IconKind.Minimize] = '\uE921',
+    };
+
+    public static string For(IconKind kind) => Glyphs.TryGetValue(kind, out var glyph) ? glyph.ToString() : "";
+}

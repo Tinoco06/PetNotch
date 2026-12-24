@@ -1,0 +1,11 @@
+artifacts/
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.pfx
+*.p12
+TestResults/

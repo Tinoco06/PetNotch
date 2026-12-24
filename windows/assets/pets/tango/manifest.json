@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../docs/pet-pack.schema.json",
+  "schemaVersion": 1,
+  "id": "tango",
+  "name": "Tango",
+  "author": "PetNotch contributors",
+  "license": "MIT",
+  "version": "1.0.0",
+  "minimumAppVersion": "0.1.0",
+  "canvas": [20, 14],
+  "clips": {
+    "idle": {
+      "file": "idle.png", "frames": 3, "fps": 3.8, "loop": true, "laps": 2,
+      "sequence": [0, 0, 0, 1, 1, 1, 0, 0, 2, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 2, 0, 2, 0]
+    },
+    "walk": { "file": "walk.png", "frames": 2, "fps": 9, "loop": true, "speed": 18 },
+    "play": { "file": "play.png", "frames": 2, "fps": 4.2, "loop": true },
+    "react": { "file": "react.png", "frames": 4, "fps": 7.7, "loop": false, "sequence": [0, 1, 0, 1, 2, 3] },
+    "sleep": { "file": "sleep.png", "frames": 4, "fps": 1.4, "loop": true, "laps": 6, "mirrors": false }
+  },
+  "behavior": { "play": 1.3 }
+}

@@ -1,0 +1,114 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Buttons.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <Style x:Key="List.Base" TargetType="ListBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <ItemsPresenter />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="List.Item" TargetType="ListBoxItem">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid>
+            <Border x:Name="Body" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="Transparent">
+              <ContentPresenter VerticalAlignment="Center" />
+            </Border>
+            <Border x:Name="Outline" CornerRadius="8" BorderThickness="2" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Body" Property="Background" Value="{DynamicResource Brush.Hover}" />
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource Brush.Outline}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Body" Property="Background" Value="{DynamicResource Brush.Hover}" />
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource Brush.Outline}" />
+              <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Pages in the settings window. The open one has a short tide line at its side. -->
+  <Style x:Key="List.Page" TargetType="ListBoxItem" BasedOn="{StaticResource List.Item}">
+    <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Body" CornerRadius="8" Background="Transparent">
+            <Grid>
+              <Rectangle x:Name="Mark" Width="3" Height="16" HorizontalAlignment="Left" RadiusX="1.5" RadiusY="1.5" />
+              <ContentPresenter Margin="14,10" VerticalAlignment="Center" />
+              <Border x:Name="Outline" CornerRadius="8" BorderThickness="2" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Body" Property="Background" Value="{DynamicResource Brush.Hover}" />
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource Brush.Outline}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Body" Property="Background" Value="{DynamicResource Brush.Raised}" />
+              <Setter TargetName="Mark" Property="Fill" Value="{DynamicResource Brush.Accent}" />
+              <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Pages as icons. -->
+  <Style x:Key="List.Tab" TargetType="ListBoxItem" BasedOn="{StaticResource List.Item}">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Style.Triggers>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- A few options side by side, with the chosen one marked. -->
+  <Style x:Key="List.Segments" TargetType="ListBox" BasedOn="{StaticResource List.Base}">
+    <Setter Property="ItemContainerStyle">
+      <Setter.Value>
+        <Style TargetType="ListBoxItem" BasedOn="{StaticResource List.Item}">
+          <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+          <Setter Property="Padding" Value="10,5" />
+          <Setter Property="Margin" Value="0" />
+          <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

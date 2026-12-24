@@ -1,0 +1,145 @@
+<!-- Rows that need a drawing of their own. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:PetNotch.UI.Controls"
+                    xmlns:l="clr-namespace:PetNotch.UI.Localization">
+
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Rows.xaml" />
+    <ResourceDictionary Source="../../Styles/Buttons.xaml" />
+    <ResourceDictionary Source="../../Styles/Lists.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <BooleanToVisibilityConverter x:Key="WhenTrue" />
+
+  <Style x:Key="Button.Expand" TargetType="ToggleButton" BasedOn="{StaticResource Button.Icon}">
+    <Setter Property="ContentTemplate">
+      <Setter.Value>
+        <DataTemplate>
+          <c:Icon x:Name="Arrow" Kind="ChevronDown" FontSize="11" RenderTransformOrigin="0.5,0.5" />
+          <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Value="True">
+              <Setter TargetName="Arrow" Property="RenderTransform">
+                <Setter.Value>
+                  <ScaleTransform ScaleY="-1" />
+                </Setter.Value>
+              </Setter>
+            </DataTrigger>
+          </DataTemplate.Triggers>
+        </DataTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <DataTemplate x:Key="AccentRow.Editor">
+    <StackPanel Orientation="Horizontal">
+      <ListBox VerticalAlignment="Center" Style="{DynamicResource List.Base}" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding Title}">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="ToolTip" Value="{Binding Name}" />
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                  <Grid Width="28" Height="28" Background="Transparent">
+                    <Ellipse x:Name="Ring" Width="26" Height="26" StrokeThickness="2" />
+                    <Ellipse Width="18" Height="18" Fill="{Binding Color}" />
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.Text}" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </ListBox.ItemContainerStyle>
+      </ListBox>
+      <TextBox MinWidth="86" Margin="10,0,0,0" MaxLength="7" Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:Text Accent.Hex}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ModuleRow.Row">
+    <StackPanel>
+      <Grid MinHeight="60" Margin="18,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="36" />
+          <ColumnDefinition />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <c:Icon HorizontalAlignment="Left" Kind="{Binding Icon}" FontSize="18" Foreground="{DynamicResource Brush.TextSecondary}" />
+        <ContentPresenter Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource Row.Words}" />
+        <ToggleButton Grid.Column="2" Margin="0,0,10,0" Style="{StaticResource Button.Expand}" IsChecked="{Binding IsExpanded}" ToolTip="{l:Text Modules.Options}"
+                      AutomationProperties.HelpText="{Binding Title}" Visibility="{Binding HasOptions, Converter={StaticResource WhenTrue}}" />
+        <ToggleButton Grid.Column="3" Style="{DynamicResource Switch}" IsChecked="{Binding IsOn}"
+                      AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Description, TargetNullValue=''}" />
+      </Grid>
+      <c:Repeater Margin="36,0,0,8" ItemsSource="{Binding Options}" ItemTemplate="{StaticResource Row.Separated}" AutomationProperties.Name="{Binding Title}"
+                  Visibility="{Binding IsExpanded, Converter={StaticResource WhenTrue}}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="DiagnosticsRow.Editor">
+    <StackPanel Orientation="Horizontal">
+      <StackPanel MinWidth="84">
+        <TextBlock Style="{DynamicResource Text.Title}" Text="{Binding Memory}" />
+        <TextBlock Style="{DynamicResource Text.Caption}" Text="{l:Text Performance.Memory}" />
+      </StackPanel>
+      <StackPanel MinWidth="84">
+        <TextBlock Style="{DynamicResource Text.Title}" Text="{Binding Processor}" />
+        <TextBlock Style="{DynamicResource Text.Caption}" Text="{l:Text Performance.Cpu}" />
+      </StackPanel>
+      <StackPanel MinWidth="84">
+        <TextBlock Style="{DynamicResource Text.Title}" Text="{Binding Uptime}" />
+        <TextBlock Style="{DynamicResource Text.Caption}" Text="{l:Text Diagnostics.Uptime}" />
+      </StackPanel>
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="AboutRow.Row">
+    <DockPanel Margin="18,16">
+      <Image Width="60" Height="60" Margin="0,0,18,0" Source="pack://application:,,,/PetNotch.UI;component/Assets/petnotch.png" RenderOptions.BitmapScalingMode="HighQuality" />
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="{DynamicResource Size.Heading}" FontWeight="SemiBold" Text="{Binding Title}" />
+        <TextBlock Style="{DynamicResource Text.Hint}" Text="{Binding Description}" />
+        <TextBlock Style="{DynamicResource Text.Hint}" Text="{Binding Version}" />
+      </StackPanel>
+    </DockPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="UpdateRow.Editor">
+    <StackPanel Orientation="Horizontal">
+      <Button Command="{Binding CheckCommand}" Content="{l:Text Updates.Check}" />
+      <Button Margin="8,0,0,0" Style="{DynamicResource Button.Accent}" Command="{Binding OpenPageCommand}" Content="{l:Text Updates.Get}"
+              Visibility="{Binding HasNewVersion, Converter={StaticResource WhenTrue}}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="UpdateRow.Row">
+    <StackPanel>
+      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SettingsRow.Row}" />
+      <TextBox Margin="18,0,18,14" Style="{DynamicResource TextBox.Document}" Text="{Binding Notes, Mode=OneWay}" AutomationProperties.Name="{l:Text Updates.Notes}"
+               Visibility="{Binding HasNewVersion, Converter={StaticResource WhenTrue}}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="NoticesRow.Editor">
+    <ToggleButton Style="{StaticResource Button.Expand}" IsChecked="{Binding IsExpanded}" ToolTip="{l:Text About.Notices.Show}" />
+  </DataTemplate>
+
+  <DataTemplate x:Key="NoticesRow.Row">
+    <StackPanel>
+      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SettingsRow.Row}" />
+      <TextBox Margin="18,0,18,14" Style="{DynamicResource TextBox.Document}" Text="{Binding Text, Mode=OneWay}" AutomationProperties.Name="{Binding Title}"
+               Visibility="{Binding IsExpanded, Converter={StaticResource WhenTrue}}" />
+    </StackPanel>
+  </DataTemplate>
+</ResourceDictionary>

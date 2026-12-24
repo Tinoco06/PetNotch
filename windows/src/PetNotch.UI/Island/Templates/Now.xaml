@@ -1,0 +1,91 @@
+<!-- Cards about what is going on: media, sound, and the state of the computer. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:PetNotch.UI.Controls"
+                    xmlns:l="clr-namespace:PetNotch.UI.Localization">
+
+  <DataTemplate x:Key="MediaPanel.Panel">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Border Width="60" Height="60" CornerRadius="10">
+        <ContentPresenter Content="{Binding}" ContentTemplate="{DynamicResource Media.Cover}" />
+      </Border>
+      <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+        <TextBlock Style="{DynamicResource Text.Title}" Text="{Binding Title}" ToolTip="{Binding Title}" />
+        <TextBlock Margin="0,1,0,0" Style="{DynamicResource Text.Detail}" Text="{Binding Artist}" />
+        <TextBlock Margin="0,3,0,0" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Brush.TextMuted}" Text="{Binding Source}" ToolTip="{Binding Source}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
+        <Button x:Name="Switch" Style="{DynamicResource Button.Icon}" Command="{Binding SwitchSessionCommand}" ToolTip="{l:Text Media.Switch}">
+          <c:Icon Kind="Swap" />
+        </Button>
+        <Button Style="{DynamicResource Button.Icon}" Command="{Binding SkipPreviousCommand}" ToolTip="{l:Text Media.Previous}">
+          <c:Icon Kind="Previous" />
+        </Button>
+        <Button Width="40" Height="40" Margin="4,0" Padding="0" Style="{DynamicResource Button.Accent}"
+                Command="{Binding TogglePlaybackCommand}" AutomationProperties.Name="{l:Text Media.Toggle}">
+          <c:Icon Kind="{Binding ToggleIcon}" />
+        </Button>
+        <Button Style="{DynamicResource Button.Icon}" Command="{Binding SkipNextCommand}" ToolTip="{l:Text Media.Next}">
+          <c:Icon Kind="Next" />
+        </Button>
+      </StackPanel>
+      <Grid x:Name="Timeline" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,0,-2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock VerticalAlignment="Center" Style="{DynamicResource Text.Caption}" Text="{Binding PositionText}" Typography.NumeralAlignment="Tabular" />
+        <c:SeekSlider Grid.Column="1" Margin="4,0" Maximum="{Binding Duration}" Position="{Binding Position}" IsEnabled="{Binding CanSeek}"
+                      SmallChange="5" LargeChange="30" AutomationProperties.Name="{l:Text Media.Position}" />
+        <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{DynamicResource Text.Caption}" Text="{Binding DurationText}" Typography.NumeralAlignment="Tabular" />
+      </Grid>
+    </Grid>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding HasTimeline}" Value="False">
+        <Setter TargetName="Timeline" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding HasOtherSessions}" Value="False">
+        <Setter TargetName="Switch" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <DataTemplate x:Key="VolumePanel.Panel">
+    <Grid Margin="-4,-4,0,-4">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition />
+        <ColumnDefinition Width="42" />
+      </Grid.ColumnDefinitions>
+      <ToggleButton Style="{DynamicResource Button.Icon}" IsChecked="{Binding IsMuted}" ToolTip="{l:Text Volume.Mute}">
+        <c:Icon Kind="{Binding Icon}" />
+      </ToggleButton>
+      <StackPanel Grid.Column="1" Margin="4,0" VerticalAlignment="Center">
+        <TextBlock Margin="2,0" Style="{DynamicResource Text.Caption}" Text="{Binding DeviceName}" />
+        <Slider Margin="-2,0" Maximum="1" SmallChange="0.02" LargeChange="0.1" Value="{Binding Level}" AutomationProperties.Name="{l:Text Module.Volume}" />
+      </StackPanel>
+      <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{DynamicResource Text.Strong}"
+                 Text="{Binding LevelText}" Typography.NumeralAlignment="Tabular" />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="StatusPanel.Panel">
+    <DockPanel>
+      <c:Icon Margin="0,0,10,0" Kind="{Binding Icon}" Tone="{Binding Tone}" FontSize="18" />
+      <StackPanel>
+        <TextBlock Style="{DynamicResource Text.Strong}" Text="{Binding Title}" ToolTip="{Binding Title}" />
+        <TextBlock Style="{DynamicResource Text.Caption}" Text="{Binding Detail}" ToolTip="{Binding Detail}" />
+      </StackPanel>
+    </DockPanel>
+  </DataTemplate>
+</ResourceDictionary>
