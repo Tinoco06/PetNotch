@@ -7,6 +7,7 @@ import SwiftUI
 final class ModuleRegistry {
     /// Para añadir un módulo, una línea aquí. El orden es el del panel abierto.
     static let available: [any IslandModule.Type] = [
+        TasksModule.self,
         BatteryModule.self,
         TimerModule.self,
     ]

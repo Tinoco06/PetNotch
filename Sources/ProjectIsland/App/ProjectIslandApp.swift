@@ -6,6 +6,7 @@ enum ProjectIslandApp {
     private static let delegate = AppDelegate()
 
     static func main() {
+        if let status = NotifyCommand.run() { exit(status) }
         let app = NSApplication.shared
         app.delegate = delegate
         app.run()

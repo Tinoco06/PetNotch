@@ -253,6 +253,18 @@ Deja el cursor quieto sobre el notch, sin cargador y con él.
 
 **Anota** si te molesta que tape los menús de la app a la izquierda del notch (36 pt) mientras corre.
 
+### V3.9 · Avisos de tareas · Pendiente
+
+1. `./scripts/run.sh debug -Demo tareas` enseña los tres, uno cada once segundos.
+2. `./scripts/run.sh release`, y con los hooks del README puestos, usa Claude Code con normalidad.
+3. Tras un aviso, abre el panel. Prueba "Go" ("Ir") y la X.
+
+**Debe pasar:** al terminar Claude sale el nombre del proyecto y la mascota lo celebra. Si pide permiso, sale "needs you" ("te necesita") unos seis segundos después de la pregunta: es lo que espera Claude Code antes de avisar. "Go" lleva a su app.
+
+**2026-12-23:** al usuario le salió el aviso de fin con Claude Code de verdad. Faltan el de "needs you", el de fallo, y los botones "Go" y la X.
+
+**Anota** si salen demasiados avisos, sobre todo cuando ya estás mirando a Claude.
+
 ## F4 · Milo visible
 
 El arte es provisional. Aquí se decide si el tamaño, la nitidez y las animaciones funcionan, para encargar el definitivo.

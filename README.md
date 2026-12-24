@@ -12,6 +12,7 @@ Turns the MacBook notch into a dynamic island, with a pixel art pet living next 
 
 - **Island:** hidden until something happens. It tells you when the charger is plugged in or out and when the battery is low. Hover to see how much battery time you have left, click to open the panel.
 - **Timer:** start one from the panel and it counts down in the notch. The pet naps next to it and celebrates when time is up.
+- **Task alerts:** the notch tells you when Claude Code finishes, fails or needs you, or when any other long command ends.
 - **Pet:** pick Milo, Coco or Pipo. It comes out from behind the notch, walks a little, sits down and falls asleep. It reacts to clicks and petting.
 - **Settings:** turn each part on or off, choose how active the pet is, and decide whether everything also shows over full-screen apps.
 
@@ -31,6 +32,28 @@ cd PetNotch
 ```
 
 The app ends up in `build/PetNotch.app`. Move it to Applications and open it. To reach the settings, use the menu bar icon or open the app again.
+
+## Task alerts
+
+Any script can send an alert to the running app. The kinds are `done`, `failed` and `waiting`:
+
+```bash
+make; /Applications/PetNotch.app/Contents/MacOS/ProjectIsland notify done "My build"
+```
+
+For Claude Code, add these [hooks](https://code.claude.com/docs/en/hooks) to `~/.claude/settings.json`, keeping whatever is already there:
+
+```json
+{
+  "hooks": {
+    "Stop": [{ "hooks": [{ "type": "command", "async": true, "command": "app=/Applications/PetNotch.app/Contents/MacOS/ProjectIsland; [ ! -x \"$app\" ] || \"$app\" notify claude" }] }],
+    "StopFailure": [{ "hooks": [{ "type": "command", "async": true, "command": "app=/Applications/PetNotch.app/Contents/MacOS/ProjectIsland; [ ! -x \"$app\" ] || \"$app\" notify claude" }] }],
+    "Notification": [{ "matcher": "permission_prompt|elicitation_dialog|agent_needs_input", "hooks": [{ "type": "command", "async": true, "command": "app=/Applications/PetNotch.app/Contents/MacOS/ProjectIsland; [ ! -x \"$app\" ] || \"$app\" notify claude" }] }]
+  }
+}
+```
+
+They run in the background and never hold Claude up. Only the name of the project folder and the app it runs in are sent, and only within your Mac. macOS lets other apps you have open see that message.
 
 ## Resource use
 

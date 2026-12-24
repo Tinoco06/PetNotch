@@ -50,7 +50,7 @@ PetNotch/
 │       ├── Shell/      ScreenMonitor, OverlayPanel, IslandHost, IslandController, PointerTracker, Alarm,
 │       │               MenuBarGap, ModuleAPI, ModuleRegistry
 │       ├── UI/         IslandView, IslandShape, IslandModel, DesignTokens
-│       ├── Modules/    Battery/, Timer/ (después, Media/ y Shelf/)
+│       ├── Modules/    Battery/, Timer/, Tasks/ (después, Media/ y Shelf/)
 │       ├── Pets/       PetHost, PetEngine, PetStage, PetAnimator, PetRenderer,
 │       │               CALayerPetRenderer, PetInteractionManager, PetAssetManager, PetMenu
 │       └── Settings/   SettingsStore, SettingsView, SettingsWindow, PetPicker, FullScreenOption, LoginItem
@@ -139,7 +139,7 @@ protocol IslandModule: AnyObject {
     init(context: ModuleContext)                           // actividades, y avisar a la mascota
     func start() throws
     func stop()
-    func compactView(for activity: Activity) -> CompactView  // solo si publica actividades
+    func compactView(for activity: Activity) -> CompactView  // solo si publica actividades: alas o una línea
     var glance: AnyView? { get }                           // dato breve para el vistazo, si lo tiene
     var panel: AnyView? { get }                            // su tarjeta en el panel abierto
 }
@@ -147,7 +147,7 @@ protocol IslandModule: AnyObject {
 
 **Añadir una función = crear una carpeta en `Modules/` y una línea en la lista de `ModuleRegistry`.** Ni el núcleo ni la ventana cambian.
 
-Los dos módulos lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra esa lista.
+Los tres módulos lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra esa lista.
 
 - Un módulo puede publicar desde el primer momento, dentro de `start()`.
 - Si `start()` lanza un error, el registro desactiva el módulo, retira lo que hubiera publicado y el menú de la app explica por qué.
@@ -205,3 +205,5 @@ Los dos módulos lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra e
 | D-25 | Sin módulo de volumen | macOS ya lo enseña y salían los dos. Ocultar el suyo exige Accesibilidad, y solo con la barra del panel aportaba poco | Interceptar las teclas |
 | D-26 | Con las alas fuera un buen rato, para la mascota es como si el notch fuera más ancho | Se aparta sin saber nada de la isla, y se esconde detrás sin que se note | Moverla por encima de las alas |
 | D-27 | Las alas bajan 1 pt más que el notch que da macOS | El de verdad es algo más alto que esos 33 pt, y se veía un escalón de un píxel. Lo que sobra pasa por debajo del notch y no se nota | Buscar la altura exacta: ninguna API la da |
+| D-28 | Los avisos de tareas llegan con `DistributedNotificationCenter`, y los manda la propia app en modo `notify` | Sin red, sin permisos y sin nada que vigilar. Si la app está cerrada, no la abre | Un esquema de URL, que la abriría; un puerto local, que es red; un archivo vigilado, que deja rastro |
+| D-29 | De Claude Code solo se usan el tipo de aviso y el nombre de la carpeta | macOS reparte el mensaje a cualquier app del usuario, y el resto trae texto de la conversación | Enseñar el último mensaje |

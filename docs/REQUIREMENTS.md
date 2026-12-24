@@ -31,6 +31,8 @@ Los de prioridad M están programados. Ninguno se da por cumplido hasta superar 
 | BAT-03 | Decir cuánta batería queda al pasar el cursor | M | Porcentaje y tiempo. Si macOS aún no lo sabe, solo el porcentaje |
 | TIM-01 | Temporizador: empezar, alargar, pausar y cancelar | M | Se ve en el notch mientras corre. Al acabar avisa, suena y la mascota lo celebra |
 | TIM-02 | Que mirarlo no cueste | M | En el notch cambia una vez por minuto, y cada segundo solo en el último. Cumple PERF-01 |
+| TSK-01 | Avisar cuando una tarea termina, falla o espera | M | Se ve en menos de 0,5 s, con el nombre de la tarea. Queda en el panel hasta quitarlo |
+| TSK-02 | No frenar ni alterar a quien avisa | M | Menos de 50 ms, sin escribir nada y con salida 0 |
 | MED-01 | Mostrar y controlar Music y Spotify | D | Título, artista, carátula, reproducir, anterior, siguiente |
 | MED-02 | No lanzar apps cerradas | D | Consultar con Music cerrado no lo abre |
 | MED-03 | Permiso denegado | D | Estado claro con acceso a Ajustes; sin insistir |

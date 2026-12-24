@@ -32,6 +32,19 @@
 "Ends at %@" = "Termina a las %@";
 "Done" = "¡Listo!";
 
+/* Avisos de tareas. Los tres primeros van detrás del nombre: "PetNotch ha terminado" */
+"is done" = "ha terminado";
+"failed" = "ha fallado";
+"needs you" = "te necesita";
+"Task alerts" = "Avisos de tareas";
+"Go" = "Ir";
+"Clear alerts" = "Borrar los avisos";
+"No alerts" = "No hay avisos";
+"Just now" = "Ahora mismo";
+"%lld min ago" = "Hace %lld min";
+"%lld h ago" = "Hace %lld h";
+"%@ · %lld more" = "%@ · %lld más";
+
 /* Menú y Ajustes */
 "PetNotch Settings" = "Ajustes de PetNotch";
 "Settings…" = "Ajustes…";

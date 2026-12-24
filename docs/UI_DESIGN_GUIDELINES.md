@@ -53,6 +53,7 @@ La isla responde también en la primera fila de la pantalla, que es donde el cur
 
 | Contexto | Compacto | Expandido |
 |---|---|---|
+| Tarea | Una línea bajo el notch, con la forma del vistazo: icono, nombre y qué ha pasado. Contorno de 1,5 pt y resplandor suave en verde, rojo o naranja, que se desvanecen hacia arriba. Sin sonido. 6 s, o 10 si espera | El último aviso, cuántos más hay, ir a su app y borrar |
 | Temporizador | Reloj naranja · minutos, y segundos en el último | Parado, cuatro tiempos. En marcha, lo que falta, a qué hora acaba, +5 min, pausa y cancelar |
 | Fin del temporizador | Campana amarilla · "¡Listo!", 15 s | Igual que parado |
 | Cargador | Rayo verde · porcentaje, 3 s | Porcentaje y tiempo, si se conoce |

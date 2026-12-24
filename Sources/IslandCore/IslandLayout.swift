@@ -71,9 +71,11 @@ public struct IslandLayout: Sendable, Equatable {
     /// - Parameters:
     ///   - notch: el notch dentro de la ventana, con el origen arriba a la izquierda.
     ///   - wings: lo que pide la actividad en curso.
+    ///   - hasLine: si la actividad va en una línea por debajo del notch, con la forma del vistazo.
     ///   - trailingGap: hueco libre hasta el primer icono a la derecha del notch.
     public init(
-        phase: IslandState.Phase, notch: CGRect, wings: IslandWings, trailingGap: CGFloat, metrics: IslandMetrics
+        phase: IslandState.Phase, notch: CGRect, wings: IslandWings, hasLine: Bool = false, trailingGap: CGFloat,
+        metrics: IslandMetrics
     ) {
         let limit = max(0, trailingGap - metrics.topRadius - metrics.iconMargin)
         // El ala derecha se omite si no cabe entera. Un dato cortado no informa.
@@ -92,13 +94,13 @@ public struct IslandLayout: Sendable, Equatable {
             topRadius = 0
             bottomRadius = metrics.idleRadius
             showsTrailing = false
-        case .compact:
+        case .compact where !hasLine:
             frame = Self.extending(notch, by: wings, down: metrics.compactDrop)
             pointerRegion = frame
             topRadius = metrics.topRadius
             bottomRadius = metrics.compactRadius
             showsTrailing = fits
-        case .peek:
+        case .compact, .peek:
             // Nunca más estrecho que las alas: si encogiera, el cursor podría quedar fuera y
             // la isla se abriría y cerraría sin parar.
             let sides = IslandWings(

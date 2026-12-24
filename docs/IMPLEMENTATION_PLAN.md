@@ -89,9 +89,10 @@ En la primera revisión visual la isla sobresalía por la derecha. Está corregi
 
 - Tiempo de batería al pasar el cursor.
 - Módulo de temporizador.
+- Módulo de avisos de tareas, con Claude Code como primer uso.
 - Se retira el volumen, que duplicaba lo que ya hace macOS.
 
-Falta validarlos: V3.7 y V3.8.
+Falta validarlos: de V3.7 a V3.9.
 
 ## F4 · Milo visible
 

@@ -4,7 +4,7 @@ App nativa de macOS que convierte el notch en una isla dinámica, con una mascot
 
 Identificador: `com.yojoalabs.projectisland`. **PetNotch es el nombre público; en el código, el ejecutable y el identificador sigue siendo ProjectIsland.** No lo cambies: se perderían los ajustes guardados.
 
-**Estado: F0 a F5 implementadas, y de F6, Ajustes, arranque automático, icono e idiomas. Aparte del plan, el temporizador. Toda la validación manual está pendiente** (`docs/VALIDATION.md`, de V0.1 a V6.5, y V3.7 y V3.8). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
+**Estado: F0 a F5 implementadas, y de F6, Ajustes, arranque automático, icono e idiomas. Aparte del plan, el temporizador y los avisos de tareas. Toda la validación manual está pendiente** (`docs/VALIDATION.md`, de V0.1 a V6.5, y de V3.7 a V3.9). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
 
 Será de código abierto (MIT). No escribas datos personales en ningún archivo del repositorio.
 
@@ -42,11 +42,14 @@ Lee solo el que necesites:
 
 # Ver o medir un estado sin provocarlo a mano (App/DebugOptions.swift)
 ./scripts/run.sh debug -NotchGuides YES         # guías de alineación con el notch
-./scripts/run.sh debug -Demo recorrido          # también compacto, vistazo, abierta, ciclo y temporizador
+./scripts/run.sh debug -Demo recorrido          # también compacto, vistazo, abierta, ciclo, temporizador y tareas
 ./scripts/run.sh debug -PetState walk           # también idle, play, react y sleep
 ./scripts/run.sh debug -pet.enabled NO          # sin Milo, sin cambiar el ajuste guardado
 ./scripts/run.sh debug -pet.id pipo             # otra mascota; también -fullscreen.visible YES
 ./scripts/run.sh debug -AppleLanguages '(es)'   # en español, aunque el Mac esté en inglés
+
+# Mandar un aviso de tarea a la app abierta: done, failed o waiting
+build/PetNotch.app/Contents/MacOS/ProjectIsland notify done "Compilación"
 
 # Registro de la app en directo
 /usr/bin/log stream --predicate 'subsystem == "com.yojoalabs.projectisland"'

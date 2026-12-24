@@ -2,6 +2,25 @@
 
 Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arriba. El detalle de la última sesión está en [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md).
 
+## Avisos de tareas · 2026-12-23
+
+### Cambia
+
+- **El notch avisa cuando Claude Code termina, falla o te necesita,** con el nombre del proyecto. Vale para cualquier otra tarea: `ProjectIsland notify done "Compilación"`.
+- Cada aviso lleva su color, también en el contorno. No suenan.
+- El último aviso se queda en el panel, con un botón para ir a su app.
+- La mascota lo celebra, o da un respingo.
+
+### Pruebas y resultados
+
+- 223 pruebas automáticas en 39 grupos. Pasan todas, en debug y en release.
+- Con la app abierta y los datos que documenta Claude Code, el aviso llega en el momento. La orden tarda entre 11 y 17 ms.
+- Consumo en `release`, 20 s con la mascota: 0,050 % de CPU, 0,6 despertares/s y 15,5 MB.
+
+### Sin comprobar
+
+- Con Claude Code de verdad, el usuario ha visto el aviso de fin. Faltan los otros dos: V3.9.
+
 ## Temporizador y tiempo de batería · 2026-12-23
 
 ### Cambia

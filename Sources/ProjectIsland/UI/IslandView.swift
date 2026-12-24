@@ -43,6 +43,7 @@ private struct IslandBody: View {
             // ahí. La de un rectángulo sí.
             .background(alignment: .top) { fill.frame(height: 1).padding(.horizontal, layout.topRadius) }
             .shadow(color: .black.opacity(shadowOpacity), radius: 10, y: 4)
+            .shadow(color: model.tint?.opacity(DesignTokens.tintGlow.opacity) ?? .clear, radius: DesignTokens.tintGlow.radius)
             .overlay { outline }
             .overlay(alignment: .top) {
                 IslandContentView(model: model)
@@ -73,7 +74,10 @@ private struct IslandBody: View {
         let shape = IslandShape(
             topRadius: model.layout.topRadius, bottomRadius: model.layout.bottomRadius, isOutline: true
         )
-        if contrast == .increased {
+        if let tint = model.tint {
+            // Nace transparente: junto al borde de la pantalla dibujaría la silueta del notch.
+            shape.stroke(LinearGradient(colors: [tint.opacity(0), tint], startPoint: .top, endPoint: .bottom), lineWidth: DesignTokens.tintWidth)
+        } else if contrast == .increased {
             shape.stroke(.white.opacity(isVisible ? 0.4 : 0), lineWidth: 1)
         } else if colorScheme == .dark {
             shape.stroke(.white.opacity(isVisible ? 0.12 : 0), lineWidth: 0.5)
@@ -90,13 +94,13 @@ private struct IslandContentView: View {
             case .empty:
                 EmptyView()
             case .compact(let id, let view):
-                wings(view)
+                compact(view)
                     .id(id)
                     .transition(.islandContent)
             case .peek(let items, let compact):
                 VStack(spacing: 0) {
                     if let compact {
-                        wings(compact)
+                        self.compact(compact)
                     } else {
                         Color.clear.frame(height: model.notch.height)
                     }
@@ -129,12 +133,25 @@ private struct IslandContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
+    @ViewBuilder private func compact(_ view: CompactView) -> some View {
+        switch view.shape {
+        case .wings(let leading, let trailing):
+            wings(leading, trailing)
+        case .line(let line):
+            line
+                .font(DesignTokens.Text.compact)
+                .frame(width: model.layout.frame.width, height: DesignTokens.island.peekDrop)
+                .offset(x: notchOffset)
+                .padding(.top, model.notch.height)
+        }
+    }
+
     /// Icono a la izquierda del notch y dato a la derecha.
-    private func wings(_ view: CompactView) -> some View {
+    private func wings(_ leading: AnyView, _ trailing: AnyView) -> some View {
         HStack(spacing: 0) {
-            view.leading.frame(width: DesignTokens.leadingWing)
+            leading.frame(width: DesignTokens.leadingWing)
             Color.clear.frame(width: model.notch.width)
-            view.trailing
+            trailing
                 .frame(width: DesignTokens.trailingWing)
                 .opacity(model.layout.showsTrailing ? 1 : 0)
         }

@@ -138,6 +138,9 @@ final class PetEngine: NSObject {
             }
         case .celebrate:
             send(.celebrate)
+        case .startle:
+            // El mismo sobresalto que con un clic. Si está descansando tras el notch, no sale.
+            send(.click)
         }
     }
 

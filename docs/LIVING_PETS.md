@@ -151,6 +151,8 @@ DANCE y DRAGGED están programados y probados, pero no se activan hasta que el m
 
 Mientras corre un temporizador se queda al otro lado de las alas de la isla, y en cuanto está quieta se duerme hasta que acabe. Un clic la despierta un momento. Al terminar se levanta y juega; si estaba tras el notch, sale primero. Con la isla abierta o sin que se la vea, no hace nada.
 
+Cuando una tarea termina, también lo celebra. Si falla o espera, da un respingo, como con un clic.
+
 Prioridad: `DRAGGED > HIDDEN > RUN > REACT > DANCE > PLAY > WALK > SLEEP > IDLE`. Un evento de menor prioridad se descarta, no se encola. Única excepción: el doble clic pasa de REACT a PLAY.
 
 Ocultar temporalmente la mascota es otra cosa: detiene el motor y retira la ventana.

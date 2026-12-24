@@ -158,7 +158,8 @@ final class IslandController: NSObject {
         if let geometry, !model.phase.isOpen, phase == .compact || phase.isOpen {
             trailingGap = MenuBarGap.measure(beside: geometry, for: panel, usesHiddenBar: true)
         }
-        let wings = compact == nil
+        let isLine = compact?.isLine ?? false
+        let wings = compact == nil || isLine
             ? IslandWings.none
             : IslandWings(leading: DesignTokens.leadingWing, trailing: DesignTokens.trailingWing)
         let content = content(for: phase, compact: compact)
@@ -167,7 +168,7 @@ final class IslandController: NSObject {
             metrics.expandedSize.height = DesignTokens.expandedHeight(cards: cards.count)
         }
         let layout = IslandLayout(
-            phase: phase, notch: model.notch, wings: wings, trailingGap: trailingGap, metrics: metrics
+            phase: phase, notch: model.notch, wings: wings, hasLine: isLine, trailingGap: trailingGap, metrics: metrics
         )
 
         withAnimation(animation) {
@@ -187,7 +188,8 @@ final class IslandController: NSObject {
             guard let compact, let id = state.activity?.id else { return .empty }
             return .compact(id: id, compact)
         case .peek:
-            return .peek(modules?.glances ?? [], compact: compact)
+            // Lo que iba en la línea lo sustituye el vistazo, en el mismo sitio.
+            return .peek(modules?.glances ?? [], compact: compact.flatMap { $0.isLine ? nil : $0 })
         case .expanded:
             return .expanded(modules?.panels ?? [])
         }

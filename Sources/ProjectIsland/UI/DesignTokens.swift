@@ -34,6 +34,10 @@ enum DesignTokens {
     /// El panel abierto crece con cada tarjeta. Con dos mide lo que dice `island`.
     static func expandedHeight(cards: Int) -> CGFloat { 40 + 60 * CGFloat(max(1, cards)) }
 
+    /// Contorno y resplandor de un aviso con color.
+    static let tintWidth: CGFloat = 1.5
+    static let tintGlow: (opacity: Double, radius: CGFloat) = (0.45, 7)
+
     /// Ala izquierda: solo un icono. Puede tapar menús de la app activa, así que va corta.
     static let leadingWing: CGFloat = 36
     /// Ala derecha: el dato.

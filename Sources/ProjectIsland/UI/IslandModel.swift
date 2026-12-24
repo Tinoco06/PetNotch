@@ -24,6 +24,11 @@ final class IslandModel {
     var layout = IslandLayout(phase: .hidden, notch: .zero, wings: .none, trailingGap: 0, metrics: DesignTokens.island)
     var content = Content.empty
 
+    /// Color del aviso a la vista, si lo tiene.
+    var tint: Color? {
+        if case .compact(_, let view) = content { view.tint } else { nil }
+    }
+
     @ObservationIgnored var onClick: () -> Void = {}
     /// Sin cursor, para VoiceOver.
     @ObservationIgnored var onOpen: () -> Void = {}

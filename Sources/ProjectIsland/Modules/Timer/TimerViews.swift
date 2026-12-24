@@ -71,7 +71,7 @@ struct TimerPanel: View {
             case .idle:
                 HStack(spacing: 6) {
                     ForEach(Self.presets, id: \.self) { minutes in
-                        TimerButton { model.change { $0.start(for: .seconds(minutes * 60), at: $1) } } label: {
+                        PillButton { model.change { $0.start(for: .seconds(minutes * 60), at: $1) } } label: {
                             Text(verbatim: "\(minutes) min").frame(maxWidth: .infinity)
                         }
                         .accessibilityLabel("Start a \(minutes)-minute timer")
@@ -106,32 +106,12 @@ struct TimerPanel: View {
         symbol: String, label: Text, toggle: @escaping (inout Countdown, Countdown.Instant) -> Void
     ) -> some View {
         HStack(spacing: 6) {
-            TimerButton { model.change { $0.add(.seconds(300), at: $1) } } label: { Text(verbatim: "+5 min") }
+            PillButton { model.change { $0.add(.seconds(300), at: $1) } } label: { Text(verbatim: "+5 min") }
                 .accessibilityLabel("Add 5 minutes")
-            TimerButton { model.change(toggle) } label: { Image(systemName: symbol).frame(width: 12) }
+            PillButton { model.change(toggle) } label: { Image(systemName: symbol).frame(width: 12) }
                 .accessibilityLabel(label)
-            TimerButton { model.change { countdown, _ in countdown.cancel() } } label: { Image(systemName: "xmark").frame(width: 12) }
+            PillButton { model.change { countdown, _ in countdown.cancel() } } label: { Image(systemName: "xmark").frame(width: 12) }
                 .accessibilityLabel("Cancel timer")
         }
-    }
-}
-
-/// Botón de 28 puntos de alto. Propio, porque los del sistema se ven apagados en esta ventana.
-private struct TimerButton<Label: View>: View {
-    let action: () -> Void
-    @ViewBuilder let label: Label
-
-    var body: some View {
-        Button(action: action) {
-            label
-                .font(DesignTokens.Text.compact)
-                .monospacedDigit()
-                .lineLimit(1)
-                .padding(.horizontal, 9)
-                .frame(height: 28)
-                .background(DesignTokens.controlFill, in: .capsule)
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
     }
 }

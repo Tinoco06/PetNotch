@@ -14,6 +14,8 @@ final class Demo {
         case ciclo
         /// Temporizador de 20 segundos: cuenta atrás, final y mascota.
         case temporizador
+        /// Los tres avisos de tareas, uno tras otro.
+        case tareas
     }
 
     private let island: IslandController
@@ -46,6 +48,11 @@ final class Demo {
                 }
             case .temporizador:
                 startTimer(.seconds(20))
+            case .tareas:
+                for kind in [TaskNotice.Kind.waiting, .failed, .done] {
+                    if let notice = TaskNotice(kind: kind, name: "PetNotch", app: nil) { modules.module(TasksModule.self)?.show(notice) }
+                    try? await Task.sleep(for: .seconds(11))
+                }
             case .recorrido:
                 while !Task.isCancelled { await tour() }
             }

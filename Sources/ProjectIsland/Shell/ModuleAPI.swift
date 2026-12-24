@@ -43,6 +43,8 @@ enum PetCue: Equatable {
     case quietTime(Bool)
     /// Algo que esperaba el usuario ha terminado.
     case celebrate
+    /// Algo pide atención.
+    case startle
 }
 
 /// Los módulos sin avisos solo tienen tarjeta en el panel.
@@ -51,14 +53,25 @@ extension IslandModule {
     var glance: AnyView? { nil }
 }
 
-/// Un icono a la izquierda del notch y un dato a la derecha.
+/// Un icono a la izquierda del notch y un dato a la derecha, o una línea por debajo si no cabe ahí.
 struct CompactView {
-    let leading: AnyView
-    let trailing: AnyView
+    enum Shape {
+        case wings(leading: AnyView, trailing: AnyView)
+        case line(AnyView)
+    }
+
+    let shape: Shape
+    /// Color del contorno, para lo que debe llamar la atención. Sin él, no lleva.
+    var tint: Color?
+    var isLine: Bool { if case .line = shape { true } else { false } }
 
     init(@ViewBuilder leading: () -> some View, @ViewBuilder trailing: () -> some View) {
-        self.leading = AnyView(leading())
-        self.trailing = AnyView(trailing())
+        shape = .wings(leading: AnyView(leading()), trailing: AnyView(trailing()))
+    }
+
+    init(tint: Color? = nil, @ViewBuilder line: () -> some View) {
+        self.tint = tint
+        shape = .line(AnyView(line()))
     }
 }
 
