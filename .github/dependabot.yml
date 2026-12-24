@@ -11,6 +11,10 @@ updates:
     directory: /windows
     schedule:
       interval: weekly
+    ignore:
+      # .NET 10 has long-term support. Moving to another one is a decision, not an update.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
