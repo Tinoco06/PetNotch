@@ -28,6 +28,8 @@ internal sealed class FakeWindows : IWindowManager
     public List<nint> Activated { get; } = [];
 
     public void AttachOverlay(nint window, bool isClickThrough) => _windows.AttachOverlay(window, isClickThrough);
+    public nint OnOverlayMessage(nint window, int message, nint wParam, nint lParam, ref bool isHandled) =>
+        _windows.OnOverlayMessage(window, message, wParam, lParam, ref isHandled);
 
     public void Place(nint window, PixelRect bounds)
     {

@@ -11,6 +11,12 @@ public interface IWindowManager
     /// <param name="isClickThrough">Whether the mouse ignores the window completely.</param>
     void AttachOverlay(nint window, bool isClickThrough);
 
+    /// <summary>
+    /// Lets an overlay be larger than the desktop, which very large text on a small screen needs. It is a hook
+    /// for the messages of the window, because WPF has to hear the answer too.
+    /// </summary>
+    nint OnOverlayMessage(nint window, int message, nint wParam, nint lParam, ref bool isHandled);
+
     /// <summary>Moves the window without activating it, and puts it back above other topmost windows.</summary>
     void Place(nint window, PixelRect bounds);
 

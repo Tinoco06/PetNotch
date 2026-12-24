@@ -15,6 +15,9 @@ internal static class Native
     [DllImport("user32.dll")]
     public static extern bool ShowWindow(nint window, int command);
 
+    [DllImport("user32.dll", EntryPoint = "GetPropW", CharSet = CharSet.Unicode)]
+    public static extern nint GetProp(nint window, string name);
+
     /// <summary>Hides a window as Windows hides those of other virtual desktops, which still say that they are visible.</summary>
     public static void Cloak(nint window) => Marshal.ThrowExceptionForHR(DwmSetWindowAttribute(window, attribute: 13, value: 1, sizeof(int)));
 

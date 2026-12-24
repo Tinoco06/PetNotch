@@ -56,6 +56,7 @@ public sealed class IslandWindow : Window, IDisposable
         // The owner of a window is always under it.
         _handle = new WindowInteropHelper(this) { Owner = _shadow.Handle }.EnsureHandle();
         windows.AttachOverlay(_handle, isClickThrough: false);
+        HwndSource.FromHwnd(_handle)!.AddHook(windows.OnOverlayMessage);
 
         _subscriptions.Add(displays.Subscribe(_ => Arrange()));
         _subscriptions.Add(settings.Subscribe(_ => Arrange()));

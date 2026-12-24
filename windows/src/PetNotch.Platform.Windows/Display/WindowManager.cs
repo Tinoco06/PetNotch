@@ -17,10 +17,23 @@ public sealed partial class WindowManager(ILogger<WindowManager> logger) : IWind
 
     private HWND _previousWindow;
 
-    public void AttachOverlay(nint window, bool isClickThrough) => ChangeStyle(
-        (HWND)window,
-        add: WINDOW_EX_STYLE.WS_EX_TOOLWINDOW | WINDOW_EX_STYLE.WS_EX_NOACTIVATE | (isClickThrough ? WINDOW_EX_STYLE.WS_EX_TRANSPARENT : 0),
-        remove: WINDOW_EX_STYLE.WS_EX_APPWINDOW);
+    public unsafe void AttachOverlay(nint window, bool isClickThrough)
+    {
+        var overlay = (HWND)window;
+        ChangeStyle(
+            overlay,
+            add: WINDOW_EX_STYLE.WS_EX_TOOLWINDOW | WINDOW_EX_STYLE.WS_EX_NOACTIVATE | (isClickThrough ? WINDOW_EX_STYLE.WS_EX_TRANSPARENT : 0),
+            remove: WINDOW_EX_STYLE.WS_EX_APPWINDOW);
+
+        // It can cover the whole monitor, but it is never an application in full screen.
+        fixed (char* name = "NonRudeHWND") PInvoke.SetProp(overlay, name, (HANDLE)(nint)1);
+    }
+
+    public unsafe nint OnOverlayMessage(nint window, int message, nint wParam, nint lParam, ref bool isHandled)
+    {
+        if (message == PInvoke.WM_GETMINMAXINFO) ((MINMAXINFO*)lParam)->ptMaxTrackSize = new(short.MaxValue, short.MaxValue);
+        return 0;
+    }
 
     public void Place(nint window, PixelRect bounds)
     {

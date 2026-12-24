@@ -103,7 +103,7 @@ A module that throws does not take the others with it, whether it happens while 
 
 `FrameAnimationService` owns the only frame clock. It exists while something moves, follows the limit the user chose, and goes down to 30 frames per second to save battery. With reduced motion, shapes change at once and only opacity fades.
 
-**Text size.** Windows lets people ask for text up to 225 % larger. The island has no room to spare, so all of it grows together, up to what fits in the monitor. The settings window has room: there only the text grows, and its rows get taller.
+**Text size.** Windows lets people ask for text up to 225 % larger. The island has no room to spare, so all of it grows together, up to what fits in the monitor. Its window has a transparent margin, so it can be larger than the desktop then. The settings window has room: there only the text grows, and its rows get taller.
 
 **Colors.** `ThemeService` turns the preferences of the user and Windows into one `Palette`, which the views read as resources. In a contrast theme the palette comes from Windows, and what is chosen or under the pointer also gets an outline, because color alone would not be enough.
 

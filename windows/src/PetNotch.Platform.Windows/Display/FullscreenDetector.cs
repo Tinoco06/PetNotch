@@ -76,11 +76,13 @@ public sealed class FullscreenDetector : StateSource<bool>, IFullscreenDetector
     private HWINEVENTHOOK Hook(uint id, uint thread) =>
         PInvoke.SetWinEventHook(id, id, default(HMODULE), _onEvent, 0, thread, PInvoke.WINEVENT_OUTOFCONTEXT);
 
-    private bool Evaluate()
+    private bool Evaluate() => IsFullscreen(PInvoke.GetForegroundWindow(), _observer);
+
+    /// <param name="observer">The island. With very large text it can cover its own monitor, and it must not hide from itself.</param>
+    internal static bool IsFullscreen(HWND window, HWND observer)
     {
-        var window = PInvoke.GetForegroundWindow();
-        if (window.IsNull || _observer.IsNull) return false;
-        var monitor = PInvoke.MonitorFromWindow(_observer, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTOPRIMARY);
+        if (window.IsNull || observer.IsNull || window == observer) return false;
+        var monitor = PInvoke.MonitorFromWindow(observer, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTOPRIMARY);
         if (PInvoke.MonitorFromWindow(window, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONULL) != monitor || !IsApplication(window)) return false;
         return IsPresenting() || CoversMonitor(window, monitor);
     }

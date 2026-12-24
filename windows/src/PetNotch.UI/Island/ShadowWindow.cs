@@ -37,6 +37,7 @@ public sealed class ShadowWindow : Window
         Content = _shadow;
         Handle = new WindowInteropHelper(this).EnsureHandle();
         windows.AttachOverlay(Handle, isClickThrough: true);
+        HwndSource.FromHwnd(Handle)!.AddHook(windows.OnOverlayMessage);
     }
 
     public nint Handle { get; }

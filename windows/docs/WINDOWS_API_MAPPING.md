@@ -14,6 +14,7 @@ What the [Mac version](REFERENCE_ANALYSIS.md) asks macOS for, what this one asks
 | Keyboard, only when asked | `canBecomeKey` | `WS_EX_NOACTIVATE` is removed while the panel is open, and then the previous window gets the focus back. If it can no longer be used (it closed, or is hidden, minimized or disabled), the application in front gets it | `WindowManager.SetKeyboardAccess` |
 | Pointer enters and leaves | `NSTrackingArea` | Mouse events of WPF, and `Mouse.Synchronize` when the island changes under a pointer that does not move | `IslandStage` |
 | Position | Notch in `NSScreen.safeAreaInsets` | `EnumDisplayMonitors`, `GetMonitorInfo` (work area), `GetDpiForMonitor`, `QueryDisplayConfig` (a stable id and the name of the model) | `DisplayService` |
+| (Be larger than the desktop) | | Very large text on a small screen needs it. Windows limits a window to the size of the desktop, unless it asks for more when it gets `WM_GETMINMAXINFO`. The property `NonRudeHWND` says that it is not in full screen, even if it covers the monitor | `WindowManager.OnOverlayMessage` |
 | Screens change | `didChangeScreenParametersNotification` | `WM_DISPLAYCHANGE`, `WM_DPICHANGED`, `WM_SETTINGCHANGE` | `DisplayService` |
 | All desktops | `.canJoinAllSpaces` | Virtual desktops do not manage tool windows, so they are visible in all of them | `WindowManager` |
 

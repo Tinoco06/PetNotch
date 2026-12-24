@@ -20,6 +20,7 @@ using PetNotch.Platform.Windows.Session;
 using PetNotch.Platform.Windows.Shell;
 using Windows.Devices.Bluetooth;
 using Windows.Win32;
+using Windows.Win32.Foundation;
 using Windows.Win32.UI.Shell;
 using Windows.Win32.UI.WindowsAndMessaging;
 
@@ -28,6 +29,7 @@ namespace PetNotch.Tests;
 /// <summary>Against the real Windows, in what is true on any computer.</summary>
 public sealed class WindowsServicesTests
 {
+    private const int Hidden = 0, Shown = 4, Minimized = 7;
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
 
     private readonly ImmediateDispatcher _ui = new();
@@ -195,6 +197,8 @@ public sealed class WindowsServicesTests
         windows.AttachOverlay(window.Window, isClickThrough: true);
         Assert.True(Style().HasFlag(WINDOW_EX_STYLE.WS_EX_NOACTIVATE | WINDOW_EX_STYLE.WS_EX_TOOLWINDOW | WINDOW_EX_STYLE.WS_EX_TRANSPARENT));
         Assert.False(Style().HasFlag(WINDOW_EX_STYLE.WS_EX_APPWINDOW));
+        // Windows would hide the taskbar and the notifications behind one that covers the monitor.
+        Assert.Equal(1, Native.GetProp(window.Window, "NonRudeHWND"));
 
         var place = new PixelRect(-20000, -20000, 300, 200);
         windows.Place(window.Window, place);
@@ -210,11 +214,27 @@ public sealed class WindowsServicesTests
         Assert.NotEqual(window.Window, (nint)PInvoke.GetForegroundWindow());
     }
 
+    /// <summary>Nobody sees this window, because Windows does not draw a layered one until it is told what to draw.</summary>
+    [Fact]
+    public void An_application_that_covers_the_monitor_is_in_full_screen_and_the_island_is_not()
+    {
+        using var owner = new MessageWindow(_ui);
+        using var displays = new DisplayService(owner, _ui);
+        using var subscription = displays.Subscribe(_ => { });
+        var windows = new WindowManager(NullLogger<WindowManager>.Instance);
+        var window = (HWND)Native.CreateWindowEx((uint)WINDOW_EX_STYLE.WS_EX_LAYERED, "Static", null, (uint)WINDOW_STYLE.WS_POPUP, 0, 0, 0, 0, owner.Window, 0, 0, 0);
+        windows.AttachOverlay(window, isClickThrough: true);
+        windows.Place(window, displays.Current.Single(display => display.IsPrimary).Bounds);
+        Native.ShowWindow(window, Shown);
+
+        Assert.True(FullscreenDetector.IsFullscreen(window, observer: owner.Window));
+        Assert.False(FullscreenDetector.IsFullscreen(window, observer: window));
+    }
+
     /// <summary>It gets the keyboard if the window that had it closes while the panel is open.</summary>
     [Fact]
     public void The_application_in_front_is_the_first_window_that_can_be_used()
     {
-        const int Hidden = 0, Shown = 4, Minimized = 7;
         using var owner = new MessageWindow(_ui);
         var windows = new WindowManager(NullLogger<WindowManager>.Instance);
         var application = Open();

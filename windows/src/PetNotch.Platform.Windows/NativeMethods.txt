@@ -7,6 +7,7 @@ RegisterWindowMessage
 GetModuleHandle
 GetWindowLong
 SetWindowLong
+SetProp
 SetWindowPos
 GetForegroundWindow
 SetForegroundWindow
@@ -92,6 +93,8 @@ WM_WTSSESSION_CHANGE
 WM_TIMECHANGE
 WM_HOTKEY
 WM_DPICHANGED
+WM_GETMINMAXINFO
+MINMAXINFO
 WM_CONTEXTMENU
 WM_APP
 SHCreateItemFromParsingName

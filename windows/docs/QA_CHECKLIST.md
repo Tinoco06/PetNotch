@@ -83,6 +83,7 @@ For each combination that you have: 100 %, 125 %, 150 %, 175 % and 200 %, a moni
 - [ ] With *Narrator* (**Windows + Ctrl + Enter**): every button says what it does, and switches say whether they are on.
 - [ ] Light theme, dark theme, and each contrast theme: everything can be read.
 - [ ] Text size at 225 %, in the accessibility settings of Windows: no text is cut.
+- [ ] The same with the monitor at 200 % and a taskbar that hides itself: the four edges of the panel are there, and the taskbar and the notifications of Windows still appear.
 - [ ] Without **Animation effects** in Windows, nothing moves, and everything still works.
 - [ ] In Spanish: nothing remains in English, and nothing is cut.
 

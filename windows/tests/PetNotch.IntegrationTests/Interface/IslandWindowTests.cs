@@ -107,6 +107,20 @@ public sealed class IslandWindowTests(WpfHost host)
         Assert.InRange(scene.Windows.LastPlace!.Value.X, FakeDisplays.Main.Bounds.X, FakeDisplays.Main.Bounds.Right);
     });
 
+    /// <summary>With very large text on a small screen, its transparent margin does not fit in the monitor.</summary>
+    [Fact]
+    public void It_can_be_larger_than_the_desktop() => host.Run(scene =>
+    {
+        scene.Displays.Set([FakeDisplays.Main with { Bounds = new(-20000, -20000, 5120, 2880), WorkArea = new(-20000, -20000, 5120, 2880) }]);
+        // It asks for 2400 x 2720 pixels, more than most desktops have.
+        scene.Preferences.Set(scene.Preferences.Current with { TextScale = 5 });
+        scene.Island.Open();
+        scene.Settle();
+        scene.AssertFits();
+        var shadow = Application.Current.Windows.OfType<ShadowWindow>().Single();
+        Assert.True(shadow.ActualWidth > scene.Window.ActualWidth && shadow.ActualHeight > scene.Window.ActualHeight);
+    });
+
     [Fact]
     public void Screen_readers_open_and_close_it() => host.Run(scene =>
     {
