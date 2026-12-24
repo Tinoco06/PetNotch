@@ -28,11 +28,27 @@ Pick one. It comes out from behind the notch, walks a little, sits down and fall
 
 ## What the notch does
 
-| | |
-|---|---|
-| **Battery time**<br>Hover to see how long you have left, or how long until it's full. It also tells you when the battery is low. | <img src="docs/images/battery.png" width="380" alt="The notch showing 78%, 6 hours 20 minutes left"> |
-| **Task alerts**<br>Know when Claude Code finishes, fails or needs you, or when any other long command ends. [Set it up](#task-alerts) | <img src="docs/images/alert.png" width="380" alt="The notch saying my-app is done, outlined in green, while Coco plays"> |
-| **Timer**<br>Click the notch, pick a time and it counts down in the notch. | <img src="docs/images/panel.png" width="380" alt="The open panel with the last alert, the battery and a running timer"> |
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/battery.png" alt="The notch showing 78%, 6 hours 20 minutes left"><br>
+<b>Battery time</b><br>
+Hover to see how long you have left, or how long until it's full. It also tells you when the battery is low.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/alert.png" alt="The notch saying my-app is done, outlined in green, while Coco plays"><br>
+<b>Task alerts</b><br>
+Know when Claude Code finishes, fails or needs you, or when any other long command ends. <a href="#task-alerts">Set it up</a>
+</td>
+</tr>
+<tr>
+<td colspan="2" align="center">
+<img src="docs/images/panel.png" width="480" alt="The open panel with the last alert, the battery and a running timer"><br>
+<b>Timer</b><br>
+Click the notch, pick a time and it counts down in the notch.
+</td>
+</tr>
+</table>
 
 You can turn each part on or off in Settings. In English and Spanish, following your Mac's language.
 
