@@ -2,7 +2,7 @@
 
 Where PetNotch for Windows is, and how we know it. Written on 24 December 2026 for version 0.1.0, which has not been published yet.
 
-Everything planned for 0.1.0 is written. It builds without warnings, its tests pass, and its packages install, update, and uninstall. But it has run on one computer only, and no person has gone through the [QA checklist](QA_CHECKLIST.md) by hand yet. What is missing needs other computers, or the owner of the repository. [What is next](#what-is-next) has the list.
+Everything planned for 0.1.0 is written. It builds without warnings, its tests pass, and its packages install, update, and uninstall. But only its tests have run on more than one computer, and no person has gone through the [QA checklist](QA_CHECKLIST.md) by hand yet. What is missing needs other computers, or the owner of the repository. [What is next](#what-is-next) has the list.
 
 ## What the words mean
 
@@ -40,13 +40,14 @@ They are three different things, and none of them implies the next one.
 | Portable package | | It writes only in its own folder | |
 | Looking for updates | Made-up answers of GitHub | | The real ones: there are no releases yet |
 | Signing the packages | | | All of it: there is no certificate |
-| Workflows of GitHub | Their format, against the schemas of GitHub Actions | | They have never run on GitHub |
+| Workflows of GitHub | Their format, against the schemas of GitHub Actions | *Windows CI* builds the program and runs its tests | *Windows release*, which has never run |
 
 ## Platforms
 
 | Platform | State |
 | --- | --- |
 | Windows 11, x64 (build 26200). A desktop computer without a battery, with one monitor of 1920 × 1080 at 100 %, Wi-Fi and Bluetooth | Everything in *Seen* was seen here |
+| Windows Server 2025, x64, on the computers of GitHub. They have a screen of 1024 × 768, and neither audio nor Bluetooth | The tests pass. Nobody has looked at the program there |
 | Windows 11 on a laptop, or with several monitors | Should work. Only tested with pretended ones |
 | Windows 10 22H2 | Should work. The compiler checks that nothing newer than its version 2004 is used without asking first, but it has never been opened there |
 | ARM64 | `scripts\publish.ps1 -Architecture arm64` builds it. It has never been opened, so no package is published |
@@ -60,9 +61,9 @@ On 24 December 2026, with `scripts\test.ps1 -Configuration Release -Coverage`:
 | `PetNotch.Core.Tests` | 171 | 0 |
 | `PetNotch.Pets.Tests` | 101 | 0 |
 | `PetNotch.Modules.Tests` | 64 | 0 |
-| `PetNotch.IntegrationTests` | 208 | 0 |
+| `PetNotch.IntegrationTests` | 211 | 0 |
 
-Another 7 [only run when you ask](TESTING.md#those-that-only-run-when-you-ask): two for the hardware, which passed the day before, one that measures, and four that draw the pictures.
+Another 7 [only run when you ask](TESTING.md#those-that-only-run-when-you-ask): two for the hardware, which passed the day before, one that measures, and four that draw the pictures. On the computers of GitHub two more are left out, because they need audio or Bluetooth.
 
 | Project | Lines covered |
 | --- | ---: |
@@ -71,7 +72,8 @@ Another 7 [only run when you ask](TESTING.md#those-that-only-run-when-you-ask): 
 | `PetNotch.Infrastructure` | 97.2 % |
 | `PetNotch.Modules` | 99.3 % |
 | `PetNotch.Pets` | 99.1 % |
-| `PetNotch.Platform.Windows` | 82.1 % |
+| `PetNotch.Platform.Windows` | 89.5 % |
+| `PetNotch.Platform.Windows (devices)`, which [depends on the computer](TESTING.md#coverage) | 65.1 %, and 35.3 % on those of GitHub |
 | `PetNotch.UI` | 96.6 % |
 
 Also that day: `dotnet format` had nothing to change, and no dependency had a known vulnerability. Automatic reviewers read the code, for quality and for security, and what they found is fixed. Another person has not read it yet. How much it uses is in [PERFORMANCE.md](PERFORMANCE.md).
@@ -91,7 +93,7 @@ They are those of [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 4. Pets | Done |
 | 5. Everyday tools | Done |
 | 6. Finish | Done |
-| 7. Distribution | Done, without a signature. The workflows wait for their first run |
+| 7. Distribution | Done, without a signature. *Windows release* waits for its first run |
 | 8. Validation | Done on one computer. The checklist is waiting for a person |
 | 9. Release candidate | The packages of 0.1.0 can be made with `scripts\package.ps1`. Publishing them is a decision of the owner |
 
@@ -119,7 +121,7 @@ The ones about the code, with their reasons, are in [ARCHITECTURE.md](ARCHITECTU
 ## What is next
 
 1. **Go through the [QA checklist](QA_CHECKLIST.md):** on the same computer, on a laptop, with two monitors, and on Windows 10.
-2. **Run the workflows** for the first time. The owner of the repository has to [prepare a few things once](RELEASING.md#once).
+2. **Run *Windows release*** for the first time. The owner of the repository has to [prepare a few things once](RELEASING.md#once).
 3. **Decide about the signature,** or publish without it and say so.
 4. **Publish `windows-v0.1.0`,** following [RELEASING.md](RELEASING.md).
 5. Then, the [roadmap](../ROADMAP.md).

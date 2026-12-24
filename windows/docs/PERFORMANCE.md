@@ -4,7 +4,7 @@ PetNotch is open all day, so what matters most is what it uses while nothing hap
 
 ## The result
 
-Version 0.1.0, on 24 December 2026, with the program as it is published. Since then only one thing has changed: which window gets the keyboard when the panel closes.
+Version 0.1.0, on 24 December 2026, with the program as it is published. What has changed since then should not be noticed in these numbers: which window gets the keyboard when the panel closes, how large the island can be, and what is let go when the settings are closed.
 
 | | Target | Measured | |
 | --- | --- | --- | --- |
