@@ -50,11 +50,11 @@ El texto oscuro se lee bien sobre todos ellos: 5,8 o más, y hace falta 4,5. **U
 
 | Sección | Qué cuenta | Qué se puede hacer | Qué pasa al bajar |
 |---|---|---|---|
-| **Hero** | Qué es, en una frase | Lanzar la pelota: la persiguen y juegan juntas. Un clic en una y salta. La tuya lo mira desde arriba, y al cargar se le cae la pelota | La pelota cae al portátil y van detrás |
-| **Pruébalo** | Que es de verdad | Seis botones. En Mac: cargador, temporizador, escribir un recordatorio, canción, tarea y grabar. En Windows: volumen, auriculares, canción, cargador, cuenta atrás y recordatorio | La pantalla del portátil crece hasta ser la página, con el notch o la isla dentro |
+| **Hero** | Qué es, en una frase | Lanzar la pelota: la persiguen y juegan juntas. Un clic en una y salta. La tuya lo mira desde arriba. Al cargar, el notch se abre, suben las palabras del título, llegan corriendo y a la tuya se le cae la pelota | La pelota cae al portátil y van detrás |
+| **Pruébalo** | Que es de verdad | Seis botones. En Mac: cargador, temporizador, escribir un recordatorio, canción, tarea y grabar. En Windows: volumen, auriculares, canción, cargador, cuenta atrás y recordatorio | La pantalla del portátil crece hasta ser la página, con el notch o la isla dentro. En el móvil, hasta ser la del móvil |
 | **Lo que hace** | Tres, a lo grande. En Mac: cargador, concentración y avisos de tareas. En Windows: la línea de progreso, concentración y rendimiento. El resto, en una lista | Señalar una y verla arriba | En Mac, la luz del cargador sube por el borde. En Windows, la línea se llena y Tango anda por ella |
-| **Las mascotas** | Quién es cada una | Elegir la tuya: sube de un salto, la que estaba baja, y te acompaña el resto de la visita. La pared toma su color | — |
-| **Ligero y privado** | Sin internet, sin cuenta, código abierto, y lo que gasta | — | Nada. Es el descanso |
+| **Las mascotas** | Quién es cada una | Elegir la tuya: sube de un salto, la que estaba baja, y te acompaña el resto de la visita. La pared toma su color | Quien vive arriba baja a saludar, y al volver deja su silueta con un cartel |
+| **Ligero y privado** | Sin internet, sin cuenta, código abierto, y lo que gasta | — | Cada frase se enciende al leerla. Es el descanso |
 | **Instalar** | Los pasos | Copiar la orden | — |
 | **Preguntas** | Las diez de abajo | Abrirlas, también con el teclado | — |
 | **Pie** | Quién lo hace y la licencia | — | Se van a dormir una a una |
@@ -63,7 +63,10 @@ El texto oscuro se lee bien sobre todos ellos: 5,8 o más, y hace falta 4,5. **U
 
 ## Reglas del movimiento
 
-- Cuatro momentos ligados al scroll, y solo cuatro: la pelota, la pantalla que crece, la luz del cargador (en Windows, la línea) y las mascotas que se duermen. Nada de textos que aparecen flotando en cada sección.
+- Cuatro momentos ligados al scroll: la pelota, la pantalla que crece, la luz del cargador (en Windows, la línea) y las mascotas que se duermen.
+- **Los textos también se mueven,** a petición del usuario. Las palabras de los títulos suben al llegar, un párrafo se enciende al ritmo de lo que cuenta, y alguna palabra hace lo que dice. Nada de bloques que aparecen flotando.
+- **En el móvil pasa lo mismo que en el ordenador,** con el dedo en vez del cursor.
+- **De Mac a Windows se pasa sin corte:** el notch se vuelve isla, rueda la palabra del título que cambia, y la mascota de arriba y la de abajo se cruzan.
 - Lo que responde a un clic tarda menos de 0,3 s y se puede interrumpir.
 - El notch usa los tiempos y las medidas de la app. Si algo no es igual, está mal.
 - Con "Reducir movimiento", poses quietas y cambios inmediatos. Se entiende todo igual.
@@ -93,11 +96,11 @@ Son texto, sin programas, y con licencia MIT. Van solo en el repositorio de la w
 | L1 · Aspecto | El hero y una sección, quietos, con colores, letra y textos definitivos | **Hecha y aprobada** |
 | L2 · Mascotas | Las cinco jugando juntas con la pelota | **Hecha** |
 | L3 · Notch | El notch de la página, la isla de Windows y la demo del portátil | **Hecha** |
-| L4 · Recorrido | Las demás secciones, los cuatro momentos de scroll y las preguntas | **Hecha. Te toca verla entera** |
-| L5 · Acabado | Imagen para compartir el enlace, y verla en un móvil, en Safari y en Windows de verdad | — |
+| L4 · Recorrido | Las demás secciones, los momentos de scroll, los textos que se mueven y las preguntas | **Hecha. Te toca verla entera** |
+| L5 · Acabado | Imagen para compartir el enlace, y verla en un iPhone, en Firefox y en Windows de verdad | — |
 | L6 · Publicar | En GitHub Pages, probada en tu Mac y en un móvil | Solo cuando me lo digas |
 
-**Comprobado en L4,** en Chrome y con el procesador frenado cuatro veces: 60 fotogramas por segundo en todo el recorrido, 127 KB con los dibujos, ninguna petición a otros sitios y sin saltos de diseño (CLS de 0,02). En siete tamaños, con el teclado, con Reducir movimiento y sin JavaScript.
+**Comprobado en L4,** en Chrome y con el procesador frenado cuatro veces: 60 fotogramas por segundo en todo el recorrido, 139 KB la de Mac y 250 la de Windows, que lleva capturas, ninguna petición a otros sitios y sin saltos de diseño (CLS de 0,03 como mucho). En siete tamaños, con el teclado, con Reducir movimiento y sin JavaScript. **Con el motor de Safari,** a tamaño de ordenador y de móvil: sin errores y a 60. En Safari en un iPhone, en Firefox y en Windows, sin probar.
 
 **Hecha cuando:** se entiende sin bajar, va fluida en tu MacBook, carga en menos de 2 s, nada salta al cargar, se usa entera con el teclado y todo lo que promete lo hace la app.
 
