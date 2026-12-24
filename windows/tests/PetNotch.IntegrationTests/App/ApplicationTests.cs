@@ -1,9 +1,11 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using PetNotch.App;
 using PetNotch.Core.Modules;
 using PetNotch.Infrastructure.Instances;
+using PetNotch.Infrastructure.Logging;
 using PetNotch.Infrastructure.Settings;
 using PetNotch.Infrastructure.Storage;
 using PetNotch.UI.Settings;
@@ -55,7 +57,16 @@ public sealed class ApplicationTests : IDisposable
         Assert.False(second.HasExited);
         using var quit = Start("--quit");
         Assert.Equal((0, 0), (await ExitCodeOf(quit), await ExitCodeOf(second)));
-        Assert.False(Directory.Exists(_paths.Logs), "Something went wrong and was written down");
+        AssertNothingWentWrong();
+    }
+
+    /// <summary>The log also has what is not a problem, such as a computer without speakers.</summary>
+    private void AssertNothingWentWrong()
+    {
+        var file = Path.Combine(_paths.Logs, FileLoggerProvider.FileName);
+        var log = File.Exists(file) ? File.ReadAllText(file) : "";
+        TestContext.Current.TestOutputHelper?.WriteLine(log);
+        Assert.False(Regex.IsMatch(log, "Z (Warning|Error|Critical) "), log);
     }
 
     private Process Start(params string[] arguments) =>
