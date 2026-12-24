@@ -130,6 +130,7 @@ Falta validarlos: de V3.7 a V3.9.
 - Prueba de 24 h y revisión de fugas con `leaks` y `footprint`.
 - Recomendado: instalar Xcode para usar Instruments.
 
+- ~~Instalador.~~ `scripts/install.sh`, que compila en cada Mac. Falta V6.6.
 - ~~Código abierto.~~ Publicado el 2026-12-23 como PetNotch, con licencia MIT.
 
 **Hecho cuando:** todos los requisitos **M** están superados.

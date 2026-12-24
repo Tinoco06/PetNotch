@@ -1,37 +1,63 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="128" alt="PetNotch icon: a pixel art cat sitting under the notch">
+
 # PetNotch
 
-Turns the MacBook notch into a dynamic island, with a pixel art pet living next to it. A native Swift app with no dependencies, no permission prompts and no network access.
+**Your MacBook's notch, with a pet living next to it.**
+
+It tells you what you'd otherwise go looking for, and stays out of the way the rest of the time.
+
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-black) ![Swift 6](https://img.shields.io/badge/Swift-6-F05138) ![MIT license](https://img.shields.io/badge/license-MIT-blue)
+
+<img src="docs/images/notch.png" width="720" alt="A 25-minute timer counting down in the notch, with Milo the cat sitting beside it">
+
+</div>
+
+## Meet the pets
+
+<div align="center">
 
 | <img src="docs/images/milo.png" width="160" alt="Milo, an orange cat, sitting, walking, playing and sleeping"> | <img src="docs/images/coco.png" width="160" alt="Coco, a dalmatian, sitting, walking, playing and sleeping"> | <img src="docs/images/pipo.png" width="160" alt="Pipo, a penguin, standing, walking, playing and sleeping"> |
 |:---:|:---:|:---:|
 | **Milo** | **Coco** | **Pipo** |
 
-**Work in progress.** It runs, but on-screen testing isn't finished. So far it has only been tried on a 15" MacBook Air with macOS 26.6. The app is available in English and Spanish, following your Mac's language.
+</div>
 
-## What it does
+Pick one. It comes out from behind the notch, walks a little, sits down and falls asleep. Click it and it jumps, double-click it and it plays. It also reacts to what's going on: it naps while your timer runs and celebrates when a task is done.
 
-- **Island:** hidden until something happens. It tells you when the charger is plugged in or out and when the battery is low. Hover to see how much battery time you have left, click to open the panel.
-- **Timer:** start one from the panel and it counts down in the notch. The pet naps next to it and celebrates when time is up.
-- **Task alerts:** the notch tells you when Claude Code finishes, fails or needs you, or when any other long command ends.
-- **Pet:** pick Milo, Coco or Pipo. It comes out from behind the notch, walks a little, sits down and falls asleep. It reacts to clicks and petting.
-- **Settings:** turn each part on or off, choose how active the pet is, and decide whether everything also shows over full-screen apps.
+## What the notch does
 
-## Requirements
+| | |
+|---|---|
+| **Battery time**<br>Hover to see how long you have left, or how long until it's full. It also tells you when the battery is low. | <img src="docs/images/battery.png" width="380" alt="The notch showing 78%, 6 hours 20 minutes left"> |
+| **Task alerts**<br>Know when Claude Code finishes, fails or needs you, or when any other long command ends. [Set it up](#task-alerts) | <img src="docs/images/alert.png" width="380" alt="The notch saying my-app is done, outlined in green, while Coco plays"> |
+| **Timer**<br>Click the notch, pick a time and it counts down in the notch. | <img src="docs/images/panel.png" width="380" alt="The open panel with the last alert, the battery and a running timer"> |
 
-- An Apple silicon Mac with macOS 26 or later. Without a notch the app runs but shows nothing.
-- Xcode Command Line Tools, to build it: `xcode-select --install`
+You can turn each part on or off in Settings. In English and Spanish, following your Mac's language.
 
 ## Install
 
-There is no download yet, so you build it yourself:
+Open Terminal and paste this:
 
 ```bash
-git clone https://github.com/Tinoco06/PetNotch.git
-cd PetNotch
-./scripts/build-app.sh release
+git clone https://github.com/Tinoco06/PetNotch.git && cd PetNotch && ./scripts/install.sh
 ```
 
-The app ends up in `build/PetNotch.app`. Move it to Applications and open it. To reach the settings, use the menu bar icon or open the app again.
+It builds the app on your Mac, which takes about a minute, puts it in Applications and opens it. If something is missing, it tells you what to do.
+
+**You need** an Apple silicon MacBook with a notch, macOS 26 or later, and Apple's free Command Line Tools (`xcode-select --install`).
+
+- **Settings:** use the menu bar icon, or open the app again.
+- **Update:** in the same folder, `git pull && ./scripts/install.sh`
+- **Uninstall:** quit PetNotch from its menu bar icon and move it from Applications to the Trash. If you use task alerts, remove their hooks too.
+
+<details>
+<summary>Why isn't there a file to download?</summary>
+
+macOS blocks downloaded apps unless their author pays for an Apple developer account. An app built on your own Mac opens normally, and you can read every line of it first.
+
+</details>
 
 ## Task alerts
 
@@ -41,7 +67,10 @@ Any script can send an alert to the running app. The kinds are `done`, `failed` 
 make; /Applications/PetNotch.app/Contents/MacOS/ProjectIsland notify done "My build"
 ```
 
-For Claude Code, add these [hooks](https://code.claude.com/docs/en/hooks) to `~/.claude/settings.json`, keeping whatever is already there:
+<details>
+<summary><b>Connect Claude Code</b></summary>
+
+Add these [hooks](https://code.claude.com/docs/en/hooks) to `~/.claude/settings.json`, keeping whatever is already there:
 
 ```json
 {
@@ -53,29 +82,31 @@ For Claude Code, add these [hooks](https://code.claude.com/docs/en/hooks) to `~/
 }
 ```
 
-They run in the background and never hold Claude up. Only the name of the project folder and the app it runs in are sent, and only within your Mac. macOS lets other apps you have open see that message.
+They run in the background and never hold Claude up.
 
-## Resource use
+</details>
 
-On a MacBook Air M5, with the pet out and about, the app itself uses under 0.01% CPU and about 15 MB of memory. macOS does the actual drawing, and that cost isn't included. Nothing is drawn while the pet is behind the notch, and a sleeping pet stops moving after about 24 seconds.
+Only the name of the project folder and the app it runs in are sent, and only within your Mac. macOS lets other apps you have open see that message.
 
-## Development
+## Light and private
+
+- **No permission prompts, no network access, no telemetry, no dependencies.**
+- **Under 0.1% CPU and about 15 MB of memory** on a MacBook Air M5. macOS does the actual drawing, and that cost isn't included. Nothing is drawn while the pet is behind the notch, and a sleeping pet stops moving after about 24 seconds.
+
+## Good to know
+
+This is version 1.0. So far it has only been tried on a 15" MacBook Air with macOS 26.6. If something looks off on yours, [open an issue](https://github.com/Tinoco06/PetNotch/issues) with your model and macOS version.
+
+## Contributing
 
 ```bash
 ./scripts/run.sh     # build and open
 ./scripts/test.sh    # run the tests
 ```
 
-The code is in English and the documentation is in Spanish:
+**Adding a pet** takes no code: add a folder to `Resources/Pets/` with its sprites and a `manifest.json`. **Adding a feature** takes a folder in `Sources/ProjectIsland/Modules/` and one line in `ModuleRegistry`.
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Roadmap](docs/IMPLEMENTATION_PLAN.md)
-- [Technical research](docs/TECHNICAL_RESEARCH.md)
-- [Pets](docs/LIVING_PETS.md), including how to change their art
-
-**Adding a pet** takes no code: add a folder to `Resources/Pets/` with its sprites and a `manifest.json`. **Adding a feature** to the island takes a folder in `Sources/ProjectIsland/Modules/` and one line in `ModuleRegistry`.
-
-The project was first called Project Island, and the code still uses that name.
+The code is in English and the documentation is in Spanish: [architecture](docs/ARCHITECTURE.md), [roadmap](docs/IMPLEMENTATION_PLAN.md), [technical research](docs/TECHNICAL_RESEARCH.md) and [pets](docs/LIVING_PETS.md), including how to change their art. The project was first called Project Island, and the code still uses that name.
 
 ## License
 

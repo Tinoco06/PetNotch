@@ -2,6 +2,22 @@
 
 Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arriba. El detalle de la última sesión está en [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md).
 
+## 1.0.0 · 2026-12-23
+
+Primera versión. Reúne todo lo de abajo: isla, tres mascotas, tiempo de batería, temporizador, avisos de tareas, Ajustes, icono, dos idiomas e instalador.
+
+- README nuevo, con imágenes hechas con las vistas de la app.
+- El instalador deja una sola copia, la de Aplicaciones.
+
+**Lo que no se ha comprobado:** 24 horas seguidas de uso, otro Mac, y lo que sigue pendiente en [VALIDATION.md](VALIDATION.md). El usuario la da por terminada para usarla y probarla él mismo.
+
+## Instalador · 2026-12-23
+
+- `scripts/install.sh` compila la app, la deja en Aplicaciones y la abre. macOS no la bloquea, porque no viene descargada.
+- Probado en una copia limpia del proyecto: 31 s la primera vez. También al actualizar encima, sin herramientas, con macOS 15, en Intel, sin permiso de escritura, con otra cosa en su sitio y si no compila. En los fallos, la app anterior sigue intacta.
+- Instalada en `/Applications` en este Mac: se abre, conserva los ajustes y recibe los avisos.
+- **Sin comprobar:** en otro Mac.
+
 ## Avisos de tareas · 2026-12-23
 
 ### Cambia

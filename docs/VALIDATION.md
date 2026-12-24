@@ -381,3 +381,14 @@ Mira `build/PetNotch.app` en el Finder, en vista de iconos y de lista. Abre Ajus
 **Debe pasar:** no queda nada en el otro idioma ni ningún texto cortado.
 
 Para dejarla en español y el Mac en inglés: System Settings → General → Language & Region → Applications, y añade PetNotch.
+
+### V6.6 · Instalador · Pendiente
+
+1. `./scripts/install.sh`. Cierra la app y ábrela desde Aplicaciones o Spotlight.
+2. Si tienes otro Mac con macOS 26, sigue ahí la sección "Install" del README desde cero.
+
+**Debe pasar:** se abre sin ningún aviso de macOS, con su icono y con los ajustes que tenías.
+
+**2026-12-23:** instalada en este Mac. `diagnose` da todo correcto y los ajustes se conservan. Falta que el usuario la abra desde Spotlight, y otro Mac.
+
+Con la app en Aplicaciones, los hooks de Claude Code tienen que apuntar a `/Applications/PetNotch.app`.

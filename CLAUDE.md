@@ -4,7 +4,7 @@ App nativa de macOS que convierte el notch en una isla dinámica, con una mascot
 
 Identificador: `com.yojoalabs.projectisland`. **PetNotch es el nombre público; en el código, el ejecutable y el identificador sigue siendo ProjectIsland.** No lo cambies: se perderían los ajustes guardados.
 
-**Estado: F0 a F5 implementadas, y de F6, Ajustes, arranque automático, icono e idiomas. Aparte del plan, el temporizador y los avisos de tareas. Toda la validación manual está pendiente** (`docs/VALIDATION.md`, de V0.1 a V6.5, y de V3.7 a V3.9). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
+**Versión 1.0.0, del 2026-12-23. La usa el usuario a diario, instalada en Aplicaciones, y prueba él mismo.** F0 a F5 implementadas, y de F6, Ajustes, arranque automático, icono e idiomas. Aparte del plan, el temporizador y los avisos de tareas. Casi toda la validación manual está pendiente (`docs/VALIDATION.md`). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
 
 Será de código abierto (MIT). No escribas datos personales en ningún archivo del repositorio.
 
@@ -32,12 +32,14 @@ Lee solo el que necesites:
 
 ```bash
 ./scripts/build-app.sh [debug|release|measure]  # compila, monta y firma build/PetNotch.app
+./scripts/install.sh [carpeta]                  # para quien la instala: release en Aplicaciones
 ./scripts/run.sh [configuración] [opciones]     # lo anterior, cierra la app abierta y abre la nueva
 ./scripts/test.sh [-c release]                  # Swift Testing con las rutas de CLT
 ./scripts/diagnose.swift                        # posición, clics y foco de la app abierta
 ./scripts/diagnose.swift --consumo 60 milo      # frente a su presupuesto: isla, milo o dormido
 ./scripts/make-sprites.swift Coco               # Art/Coco/*.txt → Resources/Pets/Coco/*.png
 ./scripts/make-previews.swift                   # animaciones del README, tras cambiar un sprite
+README_IMAGES=1 ./scripts/test.sh --filter readmeImages   # imágenes del README, con las vistas de la app
 ./scripts/make-icon.swift                       # icono de la app, sale del sprite de Milo
 
 # Ver o medir un estado sin provocarlo a mano (App/DebugOptions.swift)
