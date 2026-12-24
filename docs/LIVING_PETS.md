@@ -1,6 +1,6 @@
 # Living Pets
 
-Diseño técnico de las mascotas. Se explica con Milo, la primera; Coco y Pipo se comportan igual y solo cambia el dibujo. **Implementado con arte provisional y sin validar en pantalla**: las pruebas pendientes son V4.x y V5.x de [VALIDATION.md](VALIDATION.md#f4--milo-visible). La evidencia está en [TECHNICAL_RESEARCH.md](TECHNICAL_RESEARCH.md), secciones 4, 11, 12 y 13.
+Diseño técnico de las mascotas. Se explica con Milo, la primera; las demás se comportan igual y solo cambia el dibujo. **Implementado con arte provisional y sin validar en pantalla**: las pruebas pendientes son V4.x y V5.x de [VALIDATION.md](VALIDATION.md#f4--milo-visible). La evidencia está en [TECHNICAL_RESEARCH.md](TECHNICAL_RESEARCH.md), secciones 4, 11, 12 y 13.
 
 ## Milo
 
@@ -13,10 +13,18 @@ Gato pixel art. Curioso, juguetón, tranquilo y algo perezoso.
 | Milo | Gato naranja con collar turquesa. La que sale si no se elige otra | Con una pelota, a zarpazos |
 | Coco | Dálmata con collar rojo | Con el pecho en el suelo, tras una pelota que bota |
 | Pipo | Pingüino azul con bufanda roja | A patadas con una pelota |
+| Nori | Cría de foca. De la versión de Windows | Con lo que tenga delante |
+| Tango | Cangrejo. De la versión de Windows | Con las pinzas en alto |
 
 Solo una a la vez, y solo su arte está en memoria. Se eligen en Ajustes, en el menú o con clic derecho.
 
 **Añadir otra** no exige tocar código: una carpeta en `Resources/Pets/` con su `manifest.json` y sus cinco PNG. La app la encuentra sola. Con dibujos en texto, van en `Art/<nombre>/` y se convierten con `scripts/make-sprites.swift <nombre>`. Añade su nombre a `PetArtTests` para que se compruebe, y ejecuta `scripts/make-previews.swift` para tener su animación del README.
+
+**Bailan.** Milo, Coco y Pipo tienen un clip propio, `dance`, compuesto con sus otros gestos y una nota musical. Nori y Tango usan el de jugar, que ya es un baile.
+
+**Son las mismas que en Windows,** con el mismo formato. `SharedPetTests` compara los dibujos de las dos carpetas: si cambias uno aquí, cópialo en `windows/assets/pets/`, y al revés. Nori trae además gestos que esta app todavía no usa: sentarse, saltar, despertarse, curiosear y dejarse acariciar.
+
+El lienzo no tiene que medir lo mismo. Cada una se dibuja con los píxeles más grandes que caben en el notch, así que Nori y Tango los tienen algo mayores.
 
 ## Dónde vive
 
@@ -97,6 +105,7 @@ protocol PetRenderer: AnyObject {
 | PLAY | 8 | 8 | Sí |
 | REACT | 5 | 10 | No |
 | SLEEP | 4 | 2 | Sí |
+| DANCE, opcional | 8 | 5 | Sí |
 
 Al andar, el pie apoyado retrocede 2 px por fotograma. A 8 fps son 16 px/s: es la velocidad a la que no resbala, y por eso está en el manifiesto. El cuerpo avanza esos mismos 2 px en el mismo instante.
 
@@ -144,12 +153,14 @@ Un solo estado a la vez y un solo punto de cambio: `PetStateMachine.handle(event
 | **SLEEP** | 45 s sin interacción, o sorteo | 120–300 s | Tiempo, clic, caricia | Clic, caricia |
 | **RUN** | Se abre la isla | Hasta el notch | Llega → HIDDEN | Ninguna |
 | **HIDDEN** | Vuelve a casa, se esconde de la isla, no se ve, o no hay sitio | En casa, 20–60 s; el doble en Tranquilo. Si no, mientras dure | Le apetece salir, se cierra la isla, se vuelve a ver, o hay sitio | Ninguna |
-| DANCE *(F7)* | Empieza la música | Mientras suene | Para la música | Clic |
+| **DANCE** | Empieza una canción, o sorteo en vez de PLAY mientras suena | 6–10 s | Tiempo, para la música | Clic |
 | DRAGGED *(F8)* | Arrastre | Mientras se sujete | Se suelta: vuelve a la zona | Ninguna |
 
-DANCE y DRAGGED están programados y probados, pero no se activan hasta que el manifiesto tenga un clip con su nombre. RUN usa el de andar, 2,5 veces más rápido, si no hay uno propio.
+DRAGGED está programado y probado, pero no se activa hasta que el manifiesto tenga un clip con su nombre. Sin clip `dance`, la mascota no baila. RUN usa el de andar, 2,5 veces más rápido, si no hay uno propio.
 
 Mientras corre un temporizador se queda al otro lado de las alas de la isla, y en cuanto está quieta se duerme hasta que acabe. Un clic la despierta un momento. Al terminar se levanta y juega; si estaba tras el notch, sale primero. Con la isla abierta o sin que se la vea, no hace nada.
+
+**Baila un rato y no toda la canción:** la música suena horas, y [dibujar gasta](TECHNICAL_RESEARCH.md#lo-que-cuesta-dibujar). Con cada canción se despierta o sale de casa para bailar. Con el pomodoro o un temporizador en marcha, no.
 
 Cuando una tarea termina, también lo celebra. Si falla o espera, da un respingo, como con un clic.
 
@@ -163,7 +174,7 @@ Garantías contra fallos visuales:
 - Toda interrupción empieza por `stop()`, donde se la ve.
 - REACT tiene 0,8 s de enfriamiento para que varios clics no lo reinicien.
 - Al cambiar de escritorio sigue a la vista hasta que el gesto termina, y al volver está donde estaba, dormido si dormía. El descanso sigue contando mientras no se le ve: si su hora llegó entonces, sale o despierta a los 2 segundos de volver.
-- PLAY dura vueltas enteras de su animación, para no cortarla a mitad de un salto.
+- PLAY y DANCE duran vueltas enteras de su animación, para no cortarla a mitad de un salto.
 
 ## Personalidad
 

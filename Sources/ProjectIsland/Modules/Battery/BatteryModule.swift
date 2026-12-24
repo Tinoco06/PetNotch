@@ -38,12 +38,17 @@ final class BatteryModule: IslandModule {
         }
         guard let alert = alerts.update(reading) else { return }
         log.notice("aviso de batería: \("\(alert)", privacy: .public)")
-        context.post(alert.activity)
+        guard alert == .pluggedIn else { return context.post(alert.activity) }
+        context.shine(.systemGreen) { [weak self] in
+            // Puede haberse quitado antes de que llegara la luz.
+            if let self, model.reading.isPluggedIn { context.post(alert.activity) }
+        }
     }
 
     func compactView(for activity: Activity) -> CompactView {
-        CompactView {
-            BatteryIcon(model: model)
+        let isPluggedIn = model.reading.isPluggedIn
+        return CompactView(tint: isPluggedIn ? .green : nil) {
+            if isPluggedIn { ChargingBolt() } else { BatteryIcon(model: model) }
         } trailing: {
             BatteryPercent(model: model)
         }

@@ -400,17 +400,64 @@ struct PetFutureStatesTests {
         #expect(pet.state == .idle)
     }
 
-    @Test("Baila mientras suena la música, también después de un clic")
+    @Test("Baila un rato con cada canción, y al parar la música lo deja")
     func dance() {
         var pet = PetSimulation.calm(manifest: futureMilo)
         #expect(pet.send(.musicPlaying(true))?.state == .dance)
-        #expect(pet.machine.deadline == nil)
-        #expect(pet.send(.doubleClick) == nil)
-        pet.send(.click)
-        #expect(pet.state == .react)
+        let start = pet.now
         pet.step()
-        #expect(pet.state == .dance)
+        #expect(pet.state == .idle && (5...11).contains((pet.now - start) / .seconds(1)))
+        // La siguiente canción empieza otro baile, también a mitad del anterior.
+        #expect(pet.send(.musicPlaying(true))?.state == .dance)
+        #expect(pet.send(.musicPlaying(true))?.state == .dance)
+        #expect(pet.send(.doubleClick) == nil)
         #expect(pet.send(.musicPlaying(false))?.state == .idle)
+    }
+
+    @Test("Con una canción se despierta, sale de casa y, si estaba sobresaltada, espera a que se le pase")
+    func danceFrom() {
+        for state in [PetState.sleep, .play, .walk] {
+            var pet = PetSimulation(manifest: futureMilo, seed: 3)
+            pet.reach(state)
+            pet.send(.musicPlaying(true))
+            pet.waitUntil(.dance, steps: 2)
+            #expect(pet.state == .dance, "\(state)")
+        }
+        var home = PetSimulation(manifest: futureMilo, seed: 3)
+        home.goHome()
+        #expect(home.send(.musicPlaying(true))?.state == .walk)
+        home.step()
+        #expect(home.state == .dance)
+
+        var startled = PetSimulation.calm(manifest: futureMilo)
+        startled.wait(.seconds(1))
+        startled.send(.click)
+        #expect(startled.send(.musicPlaying(true)) == nil)
+        startled.step()
+        #expect(startled.state == .dance)
+    }
+
+    @Test("Con el usuario concentrado, o la isla abierta, no baila")
+    func noDance() {
+        var busy = PetSimulation.calm(manifest: futureMilo)
+        busy.send(.quietTime(true))
+        #expect(busy.send(.musicPlaying(true)) == nil)
+        busy.waitUntil(.sleep)
+        #expect(busy.send(.musicPlaying(true)) == nil && busy.state == .sleep)
+
+        var hidden = PetSimulation.calm(manifest: futureMilo)
+        hidden.reach(.hidden)
+        #expect(hidden.send(.musicPlaying(true)) == nil)
+    }
+
+    @Test("Con música, en vez de jugar baila")
+    func dancesInsteadOfPlaying() {
+        let playful = PetPersonality(idle: 1, walk: 0, play: 5, sleep: 0)
+        var pet = PetSimulation(manifest: futureMilo, personality: playful, seed: 2)
+        pet.reach(.dance)
+        var seen: Set<PetState> = []
+        for _ in 0..<60 { pet.step(); seen.insert(pet.state); if pet.state == .sleep { pet.send(.click) } }
+        #expect(seen.contains(.dance) && !seen.contains(.play))
     }
 
     @Test("Arrastrarla manda sobre todo lo demás, y al soltarla vuelve a su zona")
@@ -492,7 +539,7 @@ struct PetLongRunTests {
             if pet.state == .hidden {
                 // Con hora de salida solo si está en casa por gusto.
                 if !visible { #expect(pet.machine.deadline == nil) }
-            } else if pet.state == .dance || pet.state == .dragged {
+            } else if pet.state == .dragged {
                 #expect(pet.machine.deadline == nil)
             } else {
                 #expect(pet.machine.deadline != nil)

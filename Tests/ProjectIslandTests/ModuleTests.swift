@@ -74,7 +74,7 @@ struct ModuleRegistryTests {
         #expect(!modules.isRunning("broken"))
         #expect(!modules.isRunning("optional"))
         #expect(modules.failures == ["broken": "No funciona en este Mac."])
-        #expect(modules.panels.map(\.id) == ["good"])
+        #expect(modules.panels(on: .now).map(\.id) == ["good"])
         #expect(log == ["start good", "stop broken"])
     }
 
@@ -88,7 +88,7 @@ struct ModuleRegistryTests {
         modules.setEnabled(false, id: "good")
         modules.setEnabled(true, id: "optional")
         #expect(ended == ["broken", "good"])
-        #expect(modules.panels.map(\.id) == ["optional"])
+        #expect(modules.panels(on: .now).map(\.id) == ["optional"])
         #expect(log == ["start good", "stop broken", "stop good", "start optional"])
 
         let next = registry()
@@ -219,6 +219,30 @@ struct BatteryModuleTests {
         #expect(posted.isEmpty)
         module.show(reading(100, plugged: true))
         #expect(posted == ["battery.power"])
+    }
+
+    @Test("Al conectarlo, primero sube la luz y luego sale el aviso. Al quitarlo no hay luz")
+    func light() {
+        var posted: [Activity.ID] = [], arrivals: [() -> Void] = []
+        let module = BatteryModule(context: ModuleContext(
+            post: { posted.append($0.id) }, end: { _ in }, shine: { arrivals.append($1) }
+        ))
+        module.show(reading(50))
+        module.show(reading(50, plugged: true))
+        #expect(posted.isEmpty && arrivals.count == 1)
+        #expect(module.compactView(for: BatteryAlerts.Alert.pluggedIn.activity).tint != nil)
+        arrivals[0]()
+        #expect(posted == ["battery.power"])
+        module.show(reading(50))
+        #expect(posted.count == 2 && arrivals.count == 1)
+        #expect(module.compactView(for: BatteryAlerts.Alert.unplugged.activity).tint == nil)
+
+        // Se quita antes de que llegue la luz: solo vale lo último.
+        module.show(reading(50, plugged: true))
+        module.show(reading(50))
+        #expect(posted.count == 3)
+        arrivals[1]()
+        #expect(posted.count == 3)
     }
 }
 

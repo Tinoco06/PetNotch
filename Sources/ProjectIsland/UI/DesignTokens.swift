@@ -3,8 +3,8 @@ import SwiftUI
 
 /// Medidas, colores y movimiento. Se calibran en pantalla: ver docs/UI_DESIGN_GUIDELINES.md.
 enum DesignTokens {
-    /// Ventana fija: caben la isla expandida, su rebote y su sombra.
-    static let panelSize = CGSize(width: 480, height: 260)
+    /// Ventana fija: caben la isla expandida con cuatro tarjetas, su rebote y su sombra.
+    static let panelSize = CGSize(width: 480, height: 320)
 
     /// En reposo la isla queda estos puntos por dentro del notch, a los lados y por abajo.
     /// Absorbe el redondeo de macOS y el ángulo desde el que se mira. No se pierde nada: ahí
@@ -31,8 +31,15 @@ enum DesignTokens {
         iconMargin: 4
     )
 
-    /// El panel abierto crece con cada tarjeta. Con dos mide lo que dice `island`.
-    static func expandedHeight(cards: Int) -> CGFloat { 40 + 60 * CGFloat(max(1, cards)) }
+    /// El panel abierto crece con cada fila de tarjetas. Con dos mide lo que dice `island`.
+    static func expandedHeight(rows: Int) -> CGFloat { 40 + 60 * CGFloat(max(1, rows)) }
+
+    /// Alto de una tarjeta que ocupa varias de las filas del panel. Se reparten lo que deja el notch.
+    static func cardHeight(rows: Int, of total: Int, below notch: CGFloat) -> CGFloat {
+        let space = expandedHeight(rows: total) - notch - panelTop - panelPadding
+        let row = (space - cardSpacing * CGFloat(total - 1)) / CGFloat(max(1, total))
+        return row * CGFloat(rows) + cardSpacing * CGFloat(rows - 1)
+    }
 
     /// Contorno y resplandor de un aviso con color.
     static let tintWidth: CGFloat = 1.5
@@ -45,6 +52,8 @@ enum DesignTokens {
 
     /// Separación entre el borde del panel abierto y sus tarjetas.
     static let panelPadding: CGFloat = 12
+    /// Entre el notch y la primera tarjeta.
+    static let panelTop: CGFloat = 4
     static let cardSpacing: CGFloat = 8
     /// Concéntrico con el panel: su radio menos la separación.
     static let cardRadius: CGFloat = 12

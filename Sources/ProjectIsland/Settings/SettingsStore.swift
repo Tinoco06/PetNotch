@@ -27,6 +27,16 @@ struct SettingsStore {
         nonmutating set { defaults.set(newValue, forKey: "fullscreen.visible") }
     }
 
+    // MARK: Atajos
+
+    func shortcut(for action: Hotkeys.Action) -> Shortcut? {
+        (defaults.object(forKey: "shortcut.\(action.rawValue)") as? Data).flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) }
+    }
+
+    func setShortcut(_ shortcut: Shortcut?, for action: Hotkeys.Action) {
+        defaults.set(shortcut.flatMap { try? JSONEncoder().encode($0) }, forKey: "shortcut.\(action.rawValue)")
+    }
+
     // MARK: Módulos
 
     func isEnabled(_ module: ModuleDescriptor) -> Bool {
@@ -38,6 +48,14 @@ struct SettingsStore {
     }
 
     private func key(_ module: ModuleDescriptor) -> String { "module.\(module.id).enabled" }
+
+    /// Lo que recuerdan los módulos.
+    var moduleStorage: ModuleStorage {
+        ModuleStorage(
+            load: { [defaults] in defaults.object(forKey: "module.\($0)") as? Data },
+            save: { [defaults] in defaults.set($1, forKey: "module.\($0)") }
+        )
+    }
 
     // MARK: Mascota
 

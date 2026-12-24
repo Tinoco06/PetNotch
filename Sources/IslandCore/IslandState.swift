@@ -27,13 +27,18 @@ public struct IslandState: Sendable {
         case available(Bool)
         case pointer(inside: Bool)
         case click
-        /// Abrir y cerrar sin cursor. Lo usa VoiceOver. Sigue abierta hasta que se cierra así, o
-        /// hasta que el cursor entra y sale.
+        /// Abrir y cerrar sin cursor. Lo usan VoiceOver y los atajos de teclado. Sigue abierta hasta
+        /// que se cierra así, o hasta que el cursor entra y sale.
         case open
         case dismiss
+        /// El usuario está escribiendo en la isla: que el cursor se vaya no la cierra. Al terminar,
+        /// si el cursor está fuera, sí.
+        case hold(Bool)
         case post(Activity)
         case end(Activity.ID)
         case endAll(module: String)
+        /// Modo concentración: con `true`, solo se enseña lo importante.
+        case focusMode(Bool)
         /// Ha llegado `deadline`.
         case tick
     }
@@ -58,6 +63,7 @@ public struct IslandState: Sendable {
     private var arbiter = ActivityArbiter()
     private var isAvailable = false
     private var isPointerInside = false
+    private var isHeld = false
     /// Cuándo se abre el vistazo o se cierra lo que esté abierto.
     private var pointerDeadline: Instant?
 
@@ -76,8 +82,11 @@ public struct IslandState: Sendable {
             isAvailable = available
             if !available {
                 isPointerInside = false
+                isHeld = false
                 pointerDeadline = nil
             }
+            // Antes de mirar qué ha caducado: lo que esperaba a ser visto empieza a contar ahora.
+            arbiter.setSeen(available, at: now)
         case .pointer(let inside):
             pointerMoved(inside: inside, at: now)
         case .click:
@@ -93,13 +102,20 @@ public struct IslandState: Sendable {
             phase = .expanded
         case .dismiss:
             pointerDeadline = nil
+            isHeld = false
             if phase.isOpen { phase = .idle }
+        case .hold(let held):
+            guard held != isHeld, phase.isOpen else { break }
+            isHeld = held
+            pointerDeadline = held || isPointerInside ? nil : now + timing.closeDelay
         case .post(let activity):
             arbiter.post(activity, at: now)
         case .end(let id):
             arbiter.end(id)
         case .endAll(let module):
             arbiter.endAll(from: module)
+        case .focusMode(let isOn):
+            arbiter.hidesTransient = isOn
         case .tick:
             break
         }
@@ -110,7 +126,7 @@ public struct IslandState: Sendable {
         guard isAvailable, inside != isPointerInside else { return }
         isPointerInside = inside
         // Dentro se abre lo cerrado y fuera se cierra lo abierto. Lo demás anula lo pendiente.
-        pointerDeadline = inside == phase.isOpen ? nil : now + (inside ? timing.peekDelay : timing.closeDelay)
+        pointerDeadline = inside == phase.isOpen || isHeld ? nil : now + (inside ? timing.peekDelay : timing.closeDelay)
     }
 
     /// Aplica lo que haya vencido y deja la fase que corresponde.

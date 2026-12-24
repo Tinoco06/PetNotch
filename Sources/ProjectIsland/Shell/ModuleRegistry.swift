@@ -8,8 +8,13 @@ final class ModuleRegistry {
     /// Para añadir un módulo, una línea aquí. El orden es el del panel abierto.
     static let available: [any IslandModule.Type] = [
         TasksModule.self,
+        MusicModule.self,
         BatteryModule.self,
+        RecordingModule.self,
         TimerModule.self,
+        PomodoroModule.self,
+        RemindersModule.self,
+        CalendarModule.self,
     ]
 
     private let log = Logger(category: "modules")
@@ -71,14 +76,22 @@ final class ModuleRegistry {
         running[activity.module]?.compactView(for: activity)
     }
 
-    var glances: [IslandModel.Item] { items(\.glance) }
-    var panels: [IslandModel.Item] { items(\.panel) }
+    var glances: [IslandModel.Item] { items(modules, \.glance) }
 
-    private func items(_ view: (any IslandModule) -> AnyView?) -> [IslandModel.Item] {
-        modules.compactMap { type in
+    func panels(on page: PanelPage) -> [IslandModel.Item] { items(modules.filter { $0.descriptor.page == page }, \.panel) }
+
+    /// Las que tienen algo que enseñar.
+    var pages: [PanelPage] { PanelPage.allCases.filter { !panels(on: $0).isEmpty } }
+
+    func options(of module: String) -> AnyView? { running[module]?.options }
+
+    func page(of module: String) -> PanelPage? { modules.first { $0.descriptor.id == module }?.descriptor.page }
+
+    private func items(_ types: [any IslandModule.Type], _ view: (any IslandModule) -> AnyView?) -> [IslandModel.Item] {
+        types.compactMap { type in
             let id = type.descriptor.id
             guard let module = running[id], let view = view(module) else { return nil }
-            return IslandModel.Item(id: id, view: view)
+            return IslandModel.Item(id: id, view: view, rows: type.descriptor.rows)
         }
     }
 

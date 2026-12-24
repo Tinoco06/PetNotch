@@ -20,6 +20,7 @@ public struct PetStateMachine: Sendable {
         case caress
         /// El cursor se mueve cerca. `offset`: píxeles de arte desde el centro de la mascota.
         case pointerMoved(offset: Int)
+        /// Empieza una canción, o se para la música.
         case musicPlaying(Bool)
         /// El usuario está a lo suyo un rato: en cuanto se queda quieta se duerme, hasta que acabe.
         case quietTime(Bool)
@@ -36,6 +37,8 @@ public struct PetStateMachine: Sendable {
     public struct Timing: Sendable, Equatable {
         public var idle: ClosedRange<Double> = 4...12
         public var play: ClosedRange<Double> = 3...6
+        /// Lo que baila al empezar una canción. Toda ella serían horas de dibujar sin parar.
+        public var dance: ClosedRange<Double> = 6...10
         public var sleep: ClosedRange<Double> = 120...300
         /// Lo que descansa escondida tras el notch entre una salida y otra.
         public var home: ClosedRange<Double> = 20...60
@@ -76,6 +79,8 @@ public struct PetStateMachine: Sendable {
     private var isQuietTime = false
     /// Tiene algo que celebrar en cuanto llegue adonde se la vea.
     private var isCelebrating = false
+    /// Ídem, con una canción que acaba de empezar.
+    private var wantsToDance = false
     private var canMove = true
     /// Qué estaba haciendo al dejar de verse, si era descansar, y hasta cuándo. Al volver sigue
     /// igual, y el tiempo ha seguido contando: si empezara de cero, quien cambia mucho de
@@ -151,14 +156,19 @@ public struct PetStateMachine: Sendable {
             pointerMoved(offset: offset, at: now)
         case .musicPlaying(let playing):
             isMusicPlaying = playing
-            if playing, canInterrupt(with: .dance), manifest[.dance] != nil {
-                begin(.dance, until: nil)
+            // Si está con algo más importante, bailará al acabar.
+            wantsToDance = playing && manifest[.dance] != nil && !isQuietTime && !isIslandOpen && (state != .hidden || isAtHome)
+            if wantsToDance, canInterrupt(with: .dance) || state == .dance || isAtHome {
+                notice(at: now)
+                rest(at: now, x: x)
+                restarted = true
             } else if !playing, state == .dance {
                 rest(at: now, x: x)
             }
         case .quietTime(let quiet):
             guard quiet != isQuietTime else { break }
             isQuietTime = quiet
+            if quiet { wantsToDance = false }
             // Sin cambiar el dibujo: solo cuánto le queda de sueño.
             if state == .sleep { deadline = quiet ? nil : now + timing.comeback }
         case .celebrate:
@@ -218,7 +228,7 @@ public struct PetStateMachine: Sendable {
             } else {
                 walk(from: x, to: zone.shelter(from: x), at: now)
             }
-        case .play: startPlaying(at: now)
+        case .play: isMusicPlaying && manifest[.dance] != nil ? startDancing(at: now) : startPlaying(at: now)
         case .sleep: fallAsleep(at: now)
         default: rest(at: now, x: x)
         }
@@ -228,9 +238,9 @@ public struct PetStateMachine: Sendable {
     private mutating func rest(at now: Instant, x: Int) {
         guard isVisible, !zone.spots.isEmpty else { return hide() }
         if isIslandOpen { return shelter(from: x, at: now) }
-        if isMusicPlaying, manifest[.dance] != nil { return begin(.dance, until: nil) }
         guard zone.isSpot(x) else { return walkOut(from: x, at: now) }
         if isCelebrating { return startPlaying(at: now) }
+        if wantsToDance { return startDancing(at: now) }
         begin(.idle, until: now + .seconds(Double.random(in: timing.idle, using: &random)))
     }
 
@@ -314,11 +324,20 @@ public struct PetStateMachine: Sendable {
 
     private mutating func startPlaying(at now: Instant) {
         isCelebrating = false
-        // Vueltas enteras, para no cortarla a mitad de un salto.
-        let lap = clipDuration(.play)
-        let laps = (Double.random(in: timing.play, using: &random) / (lap / .seconds(1))).rounded()
         playfulAllowedAt = now + timing.playfulCooldown
-        begin(.play, until: now + lap * max(1, laps))
+        repeatClip(.play, for: timing.play, at: now)
+    }
+
+    private mutating func startDancing(at now: Instant) {
+        wantsToDance = false
+        repeatClip(.dance, for: timing.dance, at: now)
+    }
+
+    /// Vueltas enteras, para no cortarlo a mitad de un salto.
+    private mutating func repeatClip(_ state: PetState, for seconds: ClosedRange<Double>, at now: Instant) {
+        let lap = clipDuration(state)
+        let laps = (Double.random(in: seconds, using: &random) / (lap / .seconds(1))).rounded()
+        begin(state, until: now + lap * max(1, laps))
     }
 
     private mutating func fallAsleep(at now: Instant) {
@@ -336,7 +355,7 @@ public struct PetStateMachine: Sendable {
     private var isAtHome: Bool { state == .hidden && deadline != nil }
 
     private mutating func hide() {
-        isCelebrating = false
+        (isCelebrating, wantsToDance) = (false, false)
         begin(.hidden, until: nil)
         pointer = nil
     }

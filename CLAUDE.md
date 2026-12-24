@@ -1,18 +1,22 @@
 # PetNotch
 
-App nativa de macOS que convierte el notch en una isla dinámica, con una mascota pixel art a elegir: Milo, Coco o Pipo. Swift 6, SwiftUI, AppKit y Core Animation.
+App nativa de macOS que convierte el notch en una isla dinámica, con una mascota pixel art a elegir: Milo, Coco, Nori, Pipo o Tango. Swift 6, SwiftUI, AppKit y Core Animation.
 
 Identificador: `com.yojoalabs.projectisland`. **PetNotch es el nombre público; en el código, el ejecutable y el identificador sigue siendo ProjectIsland.** No lo cambies: se perderían los ajustes guardados.
 
-**Versión 1.0.0, del 2026-12-23. La usa el usuario a diario, instalada en Aplicaciones, y prueba él mismo.** F0 a F5 implementadas, y de F6, Ajustes, arranque automático, icono e idiomas. Aparte del plan, el temporizador y los avisos de tareas. Casi toda la validación manual está pendiente (`docs/VALIDATION.md`). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
+**Versión 1.1.0, publicada el 2026-12-24. La usa el usuario a diario, instalada en Aplicaciones, y prueba él mismo.** F0 a F5 implementadas, y de F6, Ajustes, arranque automático, icono e idiomas. Aparte del plan, el temporizador y los avisos de tareas. **Lo último es acercarla a la versión de Windows:** U1 a U4 (pomodoro, recordatorios, calendario, atajos y música), y aparte U5, grabar la pantalla. Hechas el 2026-12-24 y sin validar (`docs/INTEGRATION_PLAN.md`). Casi toda la validación manual está pendiente (`docs/VALIDATION.md`). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
 
-Será de código abierto (MIT). No escribas datos personales en ningún archivo del repositorio.
+`windows/` es la versión de Windows, en C#. La mantiene Angelfmoncada y tiene su propio `CLAUDE.md`: no toques sus archivos sin que el usuario lo pida.
+
+Es de código abierto (MIT). No escribas datos personales en ningún archivo del repositorio.
 
 ## Documentos
 
 Lee solo el que necesites:
 
 - `docs/IMPLEMENTATION_PLAN.md`: qué toca ahora y criterios de cada fase
+- `docs/INTEGRATION_PLAN.md`: qué comparten Mac y Windows, y las fases U1 a U5
+- `docs/LANDING_PLAN.md`: la web de lanzamiento. Va en otro repositorio, `../petnotch-web`
 - `docs/VALIDATION.md`: pruebas manuales, instrucciones y resultados
 - `docs/ARCHITECTURE.md`: targets, contratos y decisiones (D-xx)
 - `docs/REQUIREMENTS.md`: requisitos y presupuestos (PERF-xx)
@@ -44,7 +48,7 @@ README_IMAGES=1 ./scripts/test.sh --filter readmeImages   # imágenes del README
 
 # Ver o medir un estado sin provocarlo a mano (App/DebugOptions.swift)
 ./scripts/run.sh debug -NotchGuides YES         # guías de alineación con el notch
-./scripts/run.sh debug -Demo recorrido          # también compacto, vistazo, abierta, ciclo, temporizador y tareas
+./scripts/run.sh debug -Demo recorrido          # también compacto, vistazo, abierta, ciclo, temporizador, tareas, cargador, musica, atajo y grabacion
 ./scripts/run.sh debug -PetState walk           # también idle, play, react y sleep
 ./scripts/run.sh debug -pet.enabled NO          # sin Milo, sin cambiar el ajuste guardado
 ./scripts/run.sh debug -pet.id pipo             # otra mascota; también -fullscreen.visible YES
@@ -79,7 +83,8 @@ Cada una evita un fallo comprobado en este equipo:
 10. **No leas la barra de menús a menudo.** `MenuBarGap.measure` cuesta unos 10 ms: era lo más caro de Milo.
 11. **No animes a Milo tras el notch.** Nadie lo ve y macOS redibuja igual. Para cambiar de lado se esconde y sale por el otro.
 12. **No te fíes de un solo aviso al cambiar de escritorio.** `occlusionState` cambia al empezar el gesto e `isOnActiveSpace` al terminar, unos 0,4 s después. Al volver, al revés.
-13. **Cuenta los cambios de dibujo por segundo.** Cada uno suma medio punto de CPU en WindowServer, aunque la app marque cero y aunque el valor se repita. Un bucle a 30 fps no sale gratis por ser de Core Animation.
+13. **La isla no toma el teclado por su cuenta.** Solo tras un clic o un atajo del usuario, con `Keyboard`, y lo devuelve al terminar. En las pruebas usa uno falso: el de verdad se lo quitaría a quien esté escribiendo.
+14. **Cuenta los cambios de dibujo por segundo.** Cada uno suma medio punto de CPU en WindowServer, aunque la app marque cero y aunque el valor se repita. Un bucle a 30 fps no sale gratis por ser de Core Animation.
 
 ## Arquitectura en breve
 
@@ -87,13 +92,14 @@ Cada una evita un fallo comprobado en este equipo:
 - Solo `ScreenMonitor` lee `NSScreen`.
 - Las decisiones y los plazos salen de `IslandState` y `PetStateMachine`. La parte de AppKit dibuja y pone un único aviso (`Alarm`): nada de bucles ni sondeo.
 - Una función nueva es una carpeta en `Modules/` y una línea en `ModuleRegistry`. Si necesitas tocar el núcleo, detente y explícalo.
-- Los módulos no se importan entre sí.
+- Los módulos no se importan entre sí. Lo que comparten está en `Clock/`, `UI/` o `ModuleContext`.
 - La isla y la mascota son ventanas independientes.
 
 ## Límites
 
 - APIs privadas: solo en F9, aisladas, opcionales y desactivadas por defecto. Pregunta antes.
-- El MVP no pide ningún permiso de privacidad. Si algo lo necesita, no es del MVP.
+- Ningún permiso de privacidad, salvo dos que solo se piden al usarlos: el de los botones de la música y el del micrófono, para la voz de las grabaciones. Para cualquier otro, pregunta antes.
+- **Para grabar la pantalla, solo el selector de macOS** (`SCContentSharingPicker`). `SCShareableContent.current` pide el permiso de verlo todo.
 - Sin Electron, vistas web, red ni telemetría.
 - Sin dependencias externas sin aprobación.
 - **No copies código de `boring.notch`: es GPL-3.0.** DynamicNotchKit, NotchDrop y volumeHUD son MIT, con atribución.

@@ -140,6 +140,62 @@ struct IslandStateTests {
         #expect(isla.state.phase == .peek)
     }
 
+    @Test("Mientras se escribe, irse con el cursor no la cierra; al terminar, si está fuera, sí")
+    func holding() {
+        var isla = Simulation()
+        // Cerrada no hay nada que sujetar.
+        isla.send(.hold(true))
+        isla.send(.pointer(inside: true))
+        isla.send(.click)
+        isla.send(.hold(true))
+        isla.send(.pointer(inside: false))
+        isla.wait(.seconds(60))
+        #expect(isla.state.phase == .expanded && isla.state.deadline == nil)
+        isla.send(.hold(false))
+        #expect(isla.state.phase == .expanded)
+        isla.wait(.milliseconds(300))
+        #expect(isla.state.phase == .idle)
+
+        // Con el cursor dentro, sigue abierta hasta que salga.
+        isla.send(.pointer(inside: true))
+        isla.send(.click)
+        isla.send(.hold(true))
+        isla.send(.hold(false))
+        isla.wait(.seconds(60))
+        #expect(isla.state.phase == .expanded)
+        isla.send(.pointer(inside: false))
+        isla.wait(.milliseconds(300))
+        #expect(isla.state.phase == .idle)
+    }
+
+    @Test("Cerrarla a mano o dejar de verse suelta lo que la sujetaba", arguments: [IslandState.Event.dismiss, .available(false)])
+    func releasing(event: IslandState.Event) {
+        var isla = Simulation()
+        isla.send(.open)
+        isla.send(.hold(true))
+        isla.send(event)
+        isla.send(.available(true))
+        isla.send(.pointer(inside: true))
+        isla.send(.click)
+        isla.send(.pointer(inside: false))
+        isla.wait(.milliseconds(300))
+        #expect(isla.state.phase == .idle)
+    }
+
+    @Test("Un recordatorio con el Mac bloqueado sale al volver, y uno normal no")
+    func missed() {
+        var isla = Simulation()
+        isla.send(.available(false))
+        isla.send(.post(volume))
+        isla.send(.post(Activity(id: "r", module: "x", priority: .critical, duration: .seconds(20), waitsToBeSeen: true)))
+        isla.wait(.seconds(3600))
+        #expect(isla.state.phase == .hidden)
+        isla.send(.available(true))
+        #expect(isla.state.phase == .compact && isla.state.activity?.id == "r")
+        isla.wait(.seconds(20))
+        #expect(isla.state.phase == .idle && isla.state.deadline == nil)
+    }
+
     @Test("Con el panel abierto, una actividad no lo cambia y al cerrar se ve si sigue viva")
     func activityWhileExpanded() {
         var isla = Simulation()
@@ -211,15 +267,20 @@ struct IslandStateTests {
     func randomEvents(seed: Int) {
         var random = SplitMix64(seed: UInt64(seed))
         var isla = Simulation()
-        var available = true, inside = false, openedByHand = false
+        var available = true, inside = false, openedByHand = false, held = false
+        let reminder = Activity(id: "r", module: "x", priority: .critical, duration: .seconds(2), waitsToBeSeen: true)
         let events: [IslandState.Event] = [
             .available(true), .available(false), .pointer(inside: true), .pointer(inside: false),
             .click, .open, .dismiss, .post(volume), .post(music), .end("music"), .endAll(module: "volume"), .tick,
+            .hold(true), .hold(false), .focusMode(true), .focusMode(false), .post(reminder),
         ]
         for _ in 0..<500 {
             let event = events.randomElement(using: &random) ?? .tick
+            let wasOpen = isla.state.phase.isOpen
             isla.send(event)
             switch event {
+            // Al soltarla vuelve a depender del cursor.
+            case .hold(let value): if wasOpen, value != held { held = value; if !value { openedByHand = false } }
             case .available(let value): available = value; if !value { inside = false }
             case .pointer(let value): if available { inside = value; if value { openedByHand = false } }
             case .click: if available { inside = true; openedByHand = false }
@@ -229,8 +290,9 @@ struct IslandStateTests {
             #expect((isla.state.phase == .hidden) == !available)
             #expect((isla.state.phase == .compact) ? isla.state.activity != nil : true)
             #expect((isla.state.phase == .idle) ? isla.state.activity == nil : true)
-            // Abierta y sin cursor solo puede estar mientras corre el plazo de cierre.
-            if isla.state.phase.isOpen, !inside, !openedByHand { #expect(isla.state.deadline != nil) }
+            if !isla.state.phase.isOpen { held = false }
+            // Abierta y sin cursor solo puede estar mientras corre el plazo de cierre, o si se escribe en ella.
+            if isla.state.phase.isOpen, !inside, !openedByHand, !held { #expect(isla.state.deadline != nil) }
 
             isla.wait(.milliseconds(Int.random(in: 0...400, using: &random)))
             if let deadline = isla.state.deadline { #expect(deadline > isla.now) }
@@ -239,6 +301,7 @@ struct IslandStateTests {
         isla.send(.dismiss)
         isla.send(.end("music"))
         isla.wait(.seconds(3))
+        if !available { isla.send(.endAll(module: "x")) }
         #expect(isla.state.phase == (available ? .idle : .hidden))
         #expect(isla.state.deadline == nil)
     }

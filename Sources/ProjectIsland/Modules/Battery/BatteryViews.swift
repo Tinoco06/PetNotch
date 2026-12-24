@@ -58,6 +58,70 @@ struct BatteryIcon: View {
     }
 }
 
+/// El rayo del aviso de cargador. Recibe la luz: se enciende de golpe, suelta una onda y late dos
+/// veces. Luego se queda quieto.
+struct ChargingBolt: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hits = 0
+
+    private struct Pose {
+        var scale = 1.0, tilt = 0.0
+        /// De 0, verde y apagado, a 1, blanco y con todo el resplandor.
+        var heat = 0.0
+        /// La onda, de 0 a 1. Al final ya no se ve.
+        var wave = 1.0
+    }
+
+    var body: some View {
+        Image(systemName: "bolt.fill")
+            .keyframeAnimator(initialValue: Pose(), trigger: hits) { bolt, pose in
+                bolt
+                    .foregroundStyle(Color.green.mix(with: .white, by: pose.heat))
+                    .shadow(color: .green.opacity(pose.heat), radius: 7 * pose.heat)
+                    .scaleEffect(pose.scale)
+                    .rotationEffect(.degrees(pose.tilt))
+                    .background {
+                        Circle()
+                            .stroke(.green, lineWidth: 2 * (1 - pose.wave))
+                            .frame(width: 30, height: 30)
+                            .scaleEffect(pose.wave)
+                            .opacity(1 - pose.wave)
+                    }
+            } keyframes: { _ in
+                // El primer instante no se ve: las alas aún se están abriendo.
+                KeyframeTrack(\.scale) {
+                    LinearKeyframe(0.4, duration: 0.1)
+                    SpringKeyframe(1.6, duration: 0.18, spring: .snappy)
+                    SpringKeyframe(1, duration: 0.5, spring: .bouncy(extraBounce: 0.2))
+                    CubicKeyframe(1.25, duration: 0.16)
+                    CubicKeyframe(1, duration: 0.44)
+                    CubicKeyframe(1.15, duration: 0.16)
+                    CubicKeyframe(1, duration: 0.5)
+                }
+                KeyframeTrack(\.tilt) {
+                    LinearKeyframe(-18, duration: 0.1)
+                    CubicKeyframe(12, duration: 0.16)
+                    SpringKeyframe(0, duration: 0.6, spring: .bouncy(extraBounce: 0.25))
+                }
+                KeyframeTrack(\.heat) {
+                    LinearKeyframe(1, duration: 0.24)
+                    CubicKeyframe(0, duration: 0.54)
+                    CubicKeyframe(0.7, duration: 0.16)
+                    CubicKeyframe(0, duration: 0.44)
+                    CubicKeyframe(0.45, duration: 0.16)
+                    CubicKeyframe(0, duration: 0.5)
+                }
+                KeyframeTrack(\.wave) {
+                    MoveKeyframe(0)
+                    LinearKeyframe(0, duration: 0.16)
+                    CubicKeyframe(1, duration: 0.5)
+                }
+            }
+            .onAppear { if !reduceMotion { hits += 1 } }
+            .accessibilityLabel("Charger connected")
+    }
+}
+
 struct BatteryPercent: View {
     let model: BatteryModel
 

@@ -1,6 +1,6 @@
 # Investigación técnica
 
-Última actualización: 2026-12-23. Equipo de referencia: MacBook Air 15" M5 (`Mac17,4`), macOS 26.6 (25G72), Swift 6.3.3, SDK 26.5, solo Command Line Tools (CLT).
+Última actualización: 2026-12-24. Equipo de referencia: MacBook Air 15" M5 (`Mac17,4`), macOS 26.6 (25G72), Swift 6.3.3, SDK 26.5, solo Command Line Tools (CLT).
 
 ## Cómo leer este documento
 
@@ -33,7 +33,11 @@ Y cada API, su clase:
 | Batería y cargador | Oficial | Ninguno | Sí |
 | Milo sobre Core Animation | Oficial | Ninguno | Sí |
 | Posición de los iconos de la barra de menús | Experimental | Ninguno | Sí, con alternativa |
-| Now Playing de Music y Spotify | Oficial + notificaciones sin documentar | Automatización | Después |
+| Saber qué suena en Music y Spotify | Notificaciones sin documentar | Ninguno | Hecho (U4) |
+| Botones de Music y Spotify | Oficial | Automatización | Hecho (U4) |
+| Escribir en el panel sin activar la app | Oficial | Ninguno | Hecho (U2) |
+| Atajos con cualquier app delante | Oficial | Ninguno | Hecho (U3) |
+| Grabar lo que el usuario elige en el selector de macOS | Oficial | Ninguno | Hecho (U5) |
 | Drag & Drop | Oficial | Ninguno | Después |
 | Brillo | Privada | Ninguno | Opcional |
 | Now Playing de cualquier app | Privada, mediante proceso puente | Ninguno | Opcional |
@@ -217,11 +221,33 @@ Es el principal riesgo de experiencia. En macOS 27 hay un botón nativo junto al
 | `.onHover` de SwiftUI | **No fiable.** En una ventana en parte transparente sigue activo cuando el cursor ya está fuera de lo dibujado |
 | `NSTrackingArea` propia con `.activeAlways` | Exacta al punto, también en la primera fila. Funciona aunque no haya nada dibujado, y no captura clics |
 | Toques y botones de SwiftUI | Funcionan si la vista responde `true` a `acceptsFirstMouse`. Probado con eventos sintéticos dentro del proceso; falta el clic físico |
-| Escape | No llega: el panel no recibe el teclado |
+| Escape | No llega: el panel no recibe el teclado, salvo mientras se escribe en él (4.5) |
 
 AppKit avisa de la entrada si el área aparece con el cursor ya dentro, pero no de la salida si se encoge o se quita. Por eso, tras cada cambio de tamaño, `IslandController` vuelve a mirar dónde está el cursor.
 
 Falta por comprobar el arrastre de archivos, que es de F8.
+
+### 4.5 Escribir en el panel
+
+Un panel `.nonactivatingPanel` puede tener el teclado sin que la app pase delante. Medido el 2026-12-24, con otra app delante [V]:
+
+| Paso | Isla con teclado | App de delante |
+|---|---|---|
+| `canBecomeKey` devuelve `false` y se llama a `makeKey()` | No | La misma |
+| `canBecomeKey` devuelve `true` y se llama a `makeKey()` | Sí, y un campo de texto recibe lo que se escribe | La misma |
+| `canBecomeKey` vuelve a `false`, y otra ventana invisible toma el teclado y se retira | No, y ninguna de la app | La misma |
+
+- macOS devuelve el teclado al retirar la ventana que lo tiene. Con la ventana señuelo, la isla no se retira y no parpadea.
+- `NSApp.isActive` pasa a `true` mientras tanto, aunque la app no esté delante. No sirve para saberlo.
+- Que la app de delante vuelva a recibir las teclas solo lo puede confirmar una persona: V8.1.
+
+### 4.6 Atajos con cualquier app delante
+
+`RegisterEventHotKey` [V], en macOS 26.6, sin ningún permiso:
+
+- Acepta cualquier combinación, también una letra sola o Comando + C, que dejarían de funcionar en las demás apps. Quien debe poner el límite es la app.
+- No avisa si es de macOS: con Comando + Espacio devuelve éxito. `CopySymbolicHotKeys` sí las enumera.
+- La misma combinación dos veces en el mismo proceso da el error −9878.
 
 ## 5. Animaciones
 
@@ -289,8 +315,10 @@ En macOS 27.3 ese permiso [pasó a llamarse "System & App Protection Override"](
 | MediaRemote directo | Privada | **Bloqueada** | — |
 | Proceso puente firmado por Apple | Privada | Funciona | Cualquier app |
 | Apple Events a Music y Spotify | Oficial | Disponible | Solo esas apps |
-| Notificaciones distribuidas de Music y Spotify | Experimental | [H] spike S6 | Solo esas apps |
+| Notificaciones distribuidas de Music y Spotify | Experimental | El Music de 26.6 las lleva en su binario [V]. Que lleguen con una canción de verdad, V8.4 | Solo esas apps |
 | MusicKit | Oficial | No evaluada | Solo Apple Music |
+
+**Lo que se usa desde el 2026-12-24 (D-39).** Las notificaciones traen título, artista y si suena, y leerlas no pide permiso: `com.apple.Music.playerInfo` y `com.spotify.client.PlaybackStateChanged`, con `Player State`, `Name`, `Artist` y `Album`. Los nombres de las de Spotify son los que publican otros proyectos [T]: aquí no está instalado. En macOS 26 hay [informes](https://developer.apple.com/forums/thread/798267) de que preguntarle a Music por la canción falla a veces. Otra razón para no depender de eso: solo se usa para la carátula.
 
 Prueba de control, con las mismas clases en el mismo minuto [V]:
 
@@ -300,6 +328,53 @@ Prueba de control, con las mismas clases en el mismo minuto [V]:
 **Fase 1, recomendada.** Notificaciones como señal de cambio y Apple Events para leer y controlar. Necesita `NSAppleEventsUsageDescription`, el entitlement `com.apple.security.automation.apple-events` y permiso del usuario por app. Consultar solo si la app ya está abierta: un Apple Event puede lanzarla.
 
 **Fase 2, opcional.** [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) (BSD-3): `/usr/bin/perl` carga un framework auxiliar y emite JSON. Sus autores declaran haberlo probado en macOS 27.0. [T] Riesgos: depende de una excepción que Apple puede cerrar, impide la App Store y añade un proceso permanente. Debe degradarse a la fase 1 sin errores visibles.
+
+## 7 bis. Grabar la pantalla
+
+Dos caminos, y solo uno sin permiso:
+
+| Camino | Permiso | Qué ve la app |
+|---|---|---|
+| `SCShareableContent.current` y un filtro propio | Grabación de pantalla | Todo, siempre. macOS vuelve a preguntar cada mes [T] |
+| `SCContentSharingPicker`, el selector de macOS | Ninguno | Solo lo elegido, y hasta que se para |
+
+"Your app is not required to obtain separate permission to capture the screen", dice Apple del segundo en [What's new in privacy (WWDC23)](https://developer.apple.com/videos/play/wwdc2023/10053/). [D] Según la [documentación](https://developer.apple.com/documentation/screencapturekit/sccontentsharingpicker), el selector vale para la imagen y para el sonido. [D] El micrófono, no: tiene su propio permiso.
+
+**Spike S8, 2026-12-24.** Con apps mínimas, firmadas igual que esta y sin ningún permiso [V]:
+
+- El selector sale en 0,3 s, también desde una app sin icono en el Dock. Lo dibuja el Centro de control en la capa 499, por encima de la isla. No se puede cerrar desde el código: se cierra al elegir, al cancelar o al salir de la app.
+- Una app puede grabar **sus propias** ventanas sin preguntar (`SCShareableContent.currentProcess`). Con eso se ha probado todo lo de abajo, y lo usa una prueba automática.
+- El vídeo lo escribe el sistema (`replayd`) y no la app. Al salir de ella sin parar, o al matarla, el archivo queda entero.
+- Va al disco sobre la marcha: con 295 MB en 18 s, ni la app ni `replayd` pasan de 16 MB, y cerrar el archivo tarda 34 ms.
+- Escribir en `~/Movies` no pide permiso. En el Escritorio, sí.
+- **Los colores salen apagados** si no se dice nada: guarda los valores de la pantalla (P3) como si fueran Rec. 709. Un rojo puro queda en 235, 57, 39. Con `colorSpaceName = itur_709`, en 254, 1, 0.
+- **Una ventana sale encogida en un marco negro,** el sitio de su sombra. Se quita con `ignoreShadowsSingleWindow`.
+- Nadie impide que la pantalla se apague mientras se graba. Lo hace la app, con `beginActivity(.idleDisplaySleepDisabled)`.
+- Si se cierra la ventana que se graba, no avisa nadie: sigue hasta que se para, y el vídeo queda bien.
+- `NSScreenCaptureUsageDescription`, que Apple pide ahora en su documentación, no existe en macOS 26: `tccd` no la conoce.
+
+Lo que cuesta, a 3420×2214 y 60 fps, con cuatro cuadros cruzando la pantalla sin parar, en tandas de 5 s [V]:
+
+| Proceso | CPU |
+|---|---|
+| La app | 1,6 % |
+| `replayd` | 6,2 % |
+| Codificador | 2,8 % |
+
+`WindowServer` marcaba un 36 %, contando la propia animación y lo que hubiera en marcha. A 5120×2880, el codificador gasta un 482 % en H.264, porque el chip no llega y lo hace el procesador, y un 3 % en HEVC. Hasta 4096×2304, H.264 se queda en el 3 %.
+
+**Con la app de verdad [V].** El usuario eligió su pantalla en el selector: vídeo de 4,2 s a 3420×2214 y 57 fps, en H.264 y con sonido AAC, sin que la app tuviera ningún permiso. Solo se han mirado los datos técnicos del archivo.
+
+**La voz.** `captureMicrophone` la añade, con el permiso del micrófono, `NSMicrophoneUsageDescription` y el entitlement `com.apple.security.device.audio-input`. Tres trampas:
+
+- El sonido del Mac y la voz pueden ir en **pistas separadas** [T], y hay reproductores que solo ponen una. En la grabación del usuario, con los dos activados, macOS 26.6 dejó una sola [V]. `SoundMixer` las junta con `AVAssetReaderAudioMixOutput` y copia la imagen tal cual. Con un vídeo de 295 MB tarda 0,2 s [V].
+- Hay [un aviso](https://developer.apple.com/forums/thread/805892) de que en MP4 el archivo queda dañado al grabar el micrófono [T]. El [ejemplo de Apple](https://developer.apple.com/videos/play/wwdc2024/10088/) usa MOV [D], y aquí también: el MP4 sale al juntar.
+
+- Con el micrófono, `recordingOutputDidFinishRecording` **no llegó** [V]: la app esperó cinco segundos de más. Sin él llega en 5 ms, en MP4 y en MOV. Como el archivo no se puede abrir hasta que está cerrado, se mira eso.
+
+Con sonido, si la pantalla se queda quieta, la pista de imagen acaba en el último cambio y la de sonido sigue: el vídeo dura lo que debe, y el último fotograma se queda puesto. [V]
+
+**Sin comprobar [H]:** cómo se oye la voz (V9.3), y qué avisos da macOS si se para desde su menú (V9.2).
 
 ## 8. Drag & Drop
 
@@ -317,9 +392,11 @@ Prueba de control, con las mismas clases en el mismo minuto [V]:
 | Ninguno | Todo el MVP | — |
 | Automatización (por app) | Music y Spotify | Al activar el módulo |
 | Accesibilidad | Sustituir el HUD | No previsto |
-| Grabación de pantalla, monitorización de entrada | — | Nunca |
+| Grabación de pantalla | — | Nunca: con el selector de macOS no hace falta ([sección 7 bis](#7-bis-grabar-la-pantalla)) |
+| Micrófono | Tu voz en una grabación | Al activarla en la tarjeta |
+| Monitorización de entrada | — | Nunca |
 
-**Firma y permisos.** Con firma ad hoc, la identidad de la app es el hash del binario [V], así que cada compilación parece una app distinta y perdería los permisos concedidos. Antes de la fase multimedia hay que crear un certificado autofirmado de "Firma de código" en Acceso a Llaveros. El Mac no tiene ahora ninguna identidad de firma. [V]
+**Firma y permisos.** Con firma ad hoc, la identidad de la app es el hash del binario [V], así que cada compilación parece una app distinta y perdería los permisos concedidos. El Mac no tiene ninguna identidad de firma. [V] Los dos que usa la app, el de los botones de la música y el del micrófono, se vuelven a pedir tras cada actualización. Para que macOS lo recuerde hace falta firmar siempre con el mismo certificado (D-41).
 
 **Accesibilidad de la propia app.** Observar `NSWorkspace.accessibilityDisplayOptionsDidChangeNotification` y respetar Reducir movimiento, Reducir transparencia y Aumentar contraste. Etiquetas de VoiceOver en cada control. Milo es decorativo y se oculta a VoiceOver.
 
@@ -432,6 +509,21 @@ El área existe solo con Milo quieto y despierto. Dormido, solo cubre su dibujo,
 
 ---
 
+## 13 bis. Entender fechas escritas
+
+`NSDataDetector` [V], sin red y con el Mac en inglés:
+
+| Frase | Resultado |
+|---|---|
+| "mañana a las 9", "lunes a las 5 de la tarde", "tomorrow at 9", "friday 5pm", "5 de enero" | Bien, en los dos idiomas |
+| "a las 10:42", a las 11 de la mañana | Las 22:42 de hoy: toma la más cercana por delante |
+| "mañana llamar a las 9" | Dos trozos sueltos. Juntos en una frase sí los entiende |
+| "at 8", "noon", "mediodía" | Nada. Escritos como "at 8:00" y "12:00 pm", sí |
+| "en 20 minutos", "cada lunes" | No las duraciones, y de la repetición solo el día |
+| "9am", a las 11 de la mañana | Las 9 de hoy, que ya han pasado: hay que sumar un día |
+
+`ReminderPhrase` añade lo que falta, con más de 50 frases de prueba.
+
 ## 14. Desarrollo sin Xcode
 
 | Necesidad | Sin Xcode [V] |
@@ -503,7 +595,8 @@ Lo que no se podía dar por hecho al escribir la investigación. Los pasos que n
 | S1 | ¿Se ve sobre apps a pantalla completa, y cómo se detecta? | **Resuelto** (sección 3): se oculta con `.fullScreenNone` | — |
 | S2 | ¿Se ve bien Milo a 1,5 pt por píxel? | Pendiente de una persona: V4.2 | 2 pt, o arte más simple |
 | S3 | ¿El cristal se ve correcto en un panel no principal? | Pendiente de una persona: V2.6. Mientras, tarjetas de color sólido | Se quedan así |
-| S4 | ¿El panel no activable recibe hover, clics y arrastres? | **Resuelto** para hover y clics (sección 4.4). El arrastre, en F8 | — |
+| S4 | ¿El panel no activable recibe hover, clics, teclado y arrastres? | **Resuelto** para hover, clics (4.4) y teclado (4.5). El arrastre, en F8 | — |
 | S5 | ¿Qué ocurre en modos 16:10 y con monitor externo? | Pendiente de una persona: V1.4, V1.5 y V1.9 | Desactivar sin notch |
-| S6 | ¿Llegan las notificaciones de Music y Spotify? | Para F7 | Consulta puntual por Apple Events |
+| S6 | ¿Llegan las notificaciones de Music y Spotify? | Casi: Music las manda y la app las entiende. Falta una canción de verdad: V8.4 | Consulta puntual por Apple Events |
 | S7 | ¿Funciona la notificación privada de brillo? | Para F9 | No ofrecer brillo |
+| S8 | ¿Se puede grabar sin el permiso de grabación de pantalla? | **Resuelto** (sección 7 bis): sí, con el selector de macOS | — |

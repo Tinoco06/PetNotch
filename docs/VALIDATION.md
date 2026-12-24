@@ -6,7 +6,7 @@ Estados: **Pendiente**, **Superada** o **Fallida**, con la fecha y lo observado.
 
 Los comandos se ejecutan desde la carpeta del proyecto. `./scripts/run.sh`, sin nada más, vuelve a dejar la app normal.
 
-**Si solo tienes diez minutos**, en este orden: V1.1, V2.1, V2.2, V3.8, V4.1, V4.2 y V5.2. Son las que pueden cambiar el diseño.
+**Si solo tienes diez minutos**, en este orden: V9.3, V9.1, V7.1, V8.1 y V8.4. Es lo último que se ha hecho y nadie lo ha visto todavía.
 
 ## F0 · Base
 
@@ -221,7 +221,7 @@ V3.1 a V3.3 eran del volumen, que se retiró el 2026-12-23.
 
 Conecta el cargador, espera cinco segundos y quítalo.
 
-**Debe pasar:** un aviso de tres segundos al conectar y otro al quitar. Ninguno más, aunque pase el rato.
+**Debe pasar:** un aviso de tres segundos al conectar, tras la luz de V7.1, y otro al quitar. Ninguno más, aunque pase el rato.
 
 ### V3.5 · Batería baja · Pendiente
 
@@ -261,7 +261,7 @@ Deja el cursor quieto sobre el notch, sin cargador y con él.
 
 **Debe pasar:** al terminar Claude sale el nombre del proyecto y la mascota lo celebra. Si pide permiso, sale "needs you" ("te necesita") unos seis segundos después de la pregunta: es lo que espera Claude Code antes de avisar. "Go" lleva a su app.
 
-**2026-12-23:** al usuario le salió el aviso de fin con Claude Code de verdad. Faltan el de "needs you", el de fallo, y los botones "Go" y la X.
+**2026-12-23:** al usuario le salió el aviso de fin con Claude Code de verdad. También el de "needs you", con una pregunta de Claude Code. Faltan el de fallo, y los botones "Go" y la X.
 
 **Anota** si salen demasiados avisos, sobre todo cuando ya estás mirando a Claude.
 
@@ -357,8 +357,8 @@ Mueve la app a Aplicaciones, ábrela desde ahí y activa la opción. Cierra la s
 
 ### V6.3 · Elegir mascota · Pendiente
 
-1. En Ajustes, elige a Coco y luego a Pipo. Prueba también desde el menú.
-2. Con cada uno, mira cómo anda, haz un clic, haz doble clic y espera a que se duerma. Para no esperar: `./scripts/run.sh debug -pet.id coco -PetState walk`, también con `pipo` y con `play`, `react` y `sleep`.
+1. En Ajustes, elige a cada una de las cinco. Prueba también desde el menú.
+2. Con cada uno, mira cómo anda, haz un clic, haz doble clic y espera a que se duerma. Para no esperar: `./scripts/run.sh debug -pet.id coco -PetState walk`, también con `pipo`, `nori` y `tango`, y con `play`, `react` y `sleep`.
 
 **Debe pasar:** la nueva sale de detrás del notch al elegirla y se recuerda al abrir la app. Los pies no resbalan. Sentada, jugando o dormida, se la ve **siempre entera**, sin nada tras el notch.
 
@@ -392,3 +392,143 @@ Para dejarla en español y el Mac en inglés: System Settings → General → La
 **2026-12-23:** instalada en este Mac. `diagnose` da todo correcto y los ajustes se conservan. Falta que el usuario la abra desde Spotlight, y otro Mac.
 
 Con la app en Aplicaciones, los hooks de Claude Code tienen que apuntar a `/Applications/PetNotch.app`.
+
+## U1 · Integración con Windows
+
+La app instalada en Aplicaciones ya lleva todo esto: en Ajustes → General dice 1.1.0. Los comandos con `-Demo` abren otra copia; al terminar, `pkill -x ProjectIsland; open /Applications/PetNotch.app` vuelve a la instalada.
+
+### V7.1 · Luz del cargador · Pendiente
+
+1. Sin cargador, conéctalo. Sin tocar el cable: `./scripts/run.sh debug -Demo cargador`, que lo repite cada seis segundos.
+2. Conéctalo y quítalo enseguida. Hazlo también con el panel abierto y con una app a pantalla completa.
+
+**Debe pasar:** una barra verde sube por el borde izquierdo, dobla en la esquina y entra en el notch, sin tirones. Al llegar se abre el aviso con el porcentaje y contorno verde, y **el rayo se anima**: destella en blanco, suelta una onda y late dos veces. Si lo quitas antes de que llegue, no dice que está conectado. A pantalla completa no sale.
+
+**2026-12-24:** el usuario la ha visto y la quiere así. Pidió que el rayo se animara al llegar: falta que lo vea.
+
+**Anota** si la curva de la esquina sigue a la de tu pantalla (está a ojo: 12 pt), y si la quieres más rápida, más gruesa o más discreta.
+
+### V7.2 · Páginas del panel · Pendiente
+
+Abre el panel y cambia entre la casa y la diana. Ciérralo y ábrelo. Prueba el engranaje.
+
+**Debe pasar:** se abre por la última que viste. Los botones no quedan tapados por el notch y responden pegados al borde de la pantalla. El panel no salta al cambiar.
+
+### V7.3 · Cronómetro · Pendiente
+
+En la diana, pulsa el reloj a la derecha de los tiempos. Páralo, sigue y quítalo.
+
+**Debe pasar:** en el notch salen segundos el primer minuto y luego minutos. En el panel, siempre segundos.
+
+### V7.4 · Pomodoro · Pendiente
+
+Empieza uno y úsalo de verdad una ronda. Para ver las fases sin esperar, pulsa saltar.
+
+**Debe pasar:** la mascota se aparta y duerme, y la luna se enciende sola. Al acabar suena, te manda a descansar y la luna se apaga. El descanso espera a que le des a empezar.
+
+**Anota** si prefieres que el descanso empiece solo.
+
+### V7.5 · Modo concentración · Pendiente
+
+Con la luna encendida, conecta el cargador y manda `build/PetNotch.app/Contents/MacOS/ProjectIsland notify done "Prueba"`. Luego, lo mismo con `waiting`.
+
+**Debe pasar:** los dos primeros no aparecen, y la tarea queda en el panel. El de `waiting` sí aparece.
+
+### V7.6 · Nori y Tango · Pendiente
+
+Elígelas en Ajustes. Mira cómo andan, haz un clic y un doble clic, y espera a que se duerman.
+
+**Debe pasar:** lo mismo que en V6.3. Los pies no resbalan.
+
+**Anota** si se ven demasiado grandes o pequeñas al lado de Milo.
+
+## U2 a U4 · Recordatorios, calendario, atajos y música
+
+También en la app instalada.
+
+### V8.1 · Recordatorios · Pendiente
+
+1. Abre el panel, ve a la diana y pulsa "Remind me to…" ("Recuérdame…"). Escribe "probar esto en 1 min" y pulsa Intro.
+2. Antes de Intro, mira lo que dice en amarillo. Prueba "llamar a Ana mañana a las 9", "regar cada lunes a las 8 am" y algo sin hora.
+3. Justo después de guardar, **sin hacer clic en ningún sitio, sigue escribiendo** en la app que tuvieras delante.
+4. A mitad de escribir uno, haz clic en otra ventana. Vuelve a abrir el panel y pulsa +.
+5. Deja que suene uno con el Mac bloqueado, y otro con PetNotch cerrada. Vuelve.
+6. Al sonar, prueba "+10 min" y la marca de hecho.
+
+**Debe pasar:** entiende las tres frases. Al guardar, el teclado vuelve solo a la otra app: es lo que no se puede comprobar sin una persona. Lo que dejaste a medias sigue ahí. Los que sonaron sin ti salen al volver.
+
+**Anota** cualquier frase que entienda mal, tal como la escribiste.
+
+### V8.2 · Calendario · Pendiente
+
+1. Abre la tercera página. Pasa de mes y vuelve pulsando la fecha.
+2. En Ajustes → Productividad, añade tres ciudades.
+
+**Debe pasar:** hoy está en rojo, la semana empieza como en tu Mac y las horas son las de cada ciudad.
+
+### V8.3 · Atajos · Pendiente
+
+1. En Ajustes → Atajos, graba uno para cada acción. Prueba también con Comando + C y con uno de macOS.
+2. Úsalos desde otra app, y con una a pantalla completa.
+3. Con el panel abierto así, usa las flechas y Escape.
+
+**Debe pasar:** no deja elegir los dos malos y dice por qué. Los demás funcionan, también a pantalla completa, y al cerrar el panel la isla se vuelve a esconder.
+
+### V8.4 · Música · Pendiente
+
+1. `./scripts/run.sh debug -Demo musica` enseña tres canciones sin que suene nada.
+2. Pon una canción en Music, y en Spotify si lo tienes. Cambia de canción y ponla en pausa.
+3. En la página de la casa, pulsa los botones. macOS preguntará la primera vez.
+4. Di que no, y mira la tarjeta. Luego dale permiso en Ajustes del Sistema y vuelve a abrir el panel.
+
+**Debe pasar:** baja el título al empezar cada canción y la mascota baila unos segundos. Con el pomodoro en marcha, no. Los botones hacen lo suyo y, con permiso, sale la carátula de Music. Nada abre Music si está cerrado.
+
+**Anota** si te molesta que avise de cada canción.
+
+### V8.5 · Ajustes en pestañas · Pendiente
+
+Abre Ajustes y recorre las cinco.
+
+**Debe pasar:** la ventana se ajusta a cada una sin saltos, y no falta nada de lo que había antes.
+
+## U5 · Grabar la pantalla
+
+También en la app instalada. `./scripts/run.sh debug -Demo grabacion` enseña el notch grabando sin grabar nada.
+
+### V9.1 · Grabar y parar · Superada en parte (2026-12-24)
+
+"Todo se ve bien en los vídeos." Dos grabaciones con la app instalada, a pantalla completa y con sonido, de 4 y de 14 s. Falta probar con una sola ventana.
+
+1. Pon algo con sonido. Abre el panel, en la página de la casa, y pulsa "Record" ("Grabar").
+2. macOS pregunta qué grabar. Elige la pantalla.
+3. Espera unos segundos, abre el notch y pulsa "Stop" ("Parar"). Luego, el botón de la carpeta.
+4. Reproduce el vídeo y compara los colores con los de la pantalla.
+5. Repite con una ventana en vez de la pantalla, y con el altavoz tachado.
+
+**Debe pasar:** macOS no pide ningún permiso. El panel se cierra antes de empezar. En el notch se ven un punto rojo y el tiempo, y al parar baja "Recording saved" ("Grabación guardada"). El vídeo está en Películas › PetNotch, con sonido la primera vez y sin él la segunda, y la ventana lo llena.
+
+**Anota** si se entiende el selector de macOS, si deja pasar de la pantalla a una ventana, y si te estorba que el notch salga en el vídeo.
+
+### V9.2 · Parar de otras formas · Pendiente
+
+1. Graba, y para desde el icono que pone macOS en la barra de menús mientras se comparte la pantalla.
+2. En Ajustes → Atajos, pon uno a "Start or stop recording" ("Empezar o parar de grabar") y úsalo para las dos cosas.
+3. Graba y sal de PetNotch a mitad.
+4. Graba, bloquea el Mac medio minuto y vuelve.
+5. Pulsa "Record" y cierra el selector sin elegir nada.
+
+**Debe pasar:** en las tres primeras el vídeo queda entero. En la última no pasa nada y se puede volver a grabar. **Anota** qué se ve en el vídeo de la cuarta: no se sabe.
+
+### V9.3 · Tu voz · Pendiente
+
+La grabación de 14 s se hizo con la voz activada y el vídeo quedó bien. Tardaba cinco segundos de más en guardarse: corregido el mismo día. Falta que digas si se te oye.
+
+1. En la tarjeta, pulsa el micrófono. macOS pregunta: di que sí.
+2. Pon una canción baja, graba la pantalla mientras hablas unos segundos y para.
+3. Reproduce el vídeo en QuickTime. Luego ábrelo en el navegador, arrastrándolo a una pestaña.
+4. Repite con el altavoz tachado: solo tu voz.
+5. En Ajustes del Sistema → Privacidad y seguridad → Micrófono, quítaselo a PetNotch. Vuelve a pulsar el micrófono de la tarjeta.
+
+**Debe pasar:** se oyen tu voz y la canción, también en el navegador, y a la vez que la imagen. En la carpeta queda un solo archivo, en MP4. Sin permiso, el micrófono no se enciende y se abren los Ajustes del Sistema.
+
+**Anota** si hay eco sin auriculares, y si tu voz se oye baja al lado del sonido.

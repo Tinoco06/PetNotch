@@ -13,6 +13,7 @@ struct OverlayPanelTests {
         #expect(panel.styleMask.contains(.nonactivatingPanel))
         #expect(!panel.isOpaque)
         #expect(!panel.hasShadow)
+        #expect(panel.animationBehavior == .none)
         #expect(panel.level == level)
         #expect(level.rawValue <= NSWindow.Level.statusBar.rawValue + 1)
         #expect(panel.collectionBehavior.contains([.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]))

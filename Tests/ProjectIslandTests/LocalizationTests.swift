@@ -47,6 +47,15 @@ struct LocalizationTests {
         #expect(shown.subtracting(known) == [])
     }
 
+    @Test("Lo que lee macOS del Info.plist también está en español")
+    func infoPlist() throws {
+        let info = try #require(NSDictionary(contentsOf: Self.root.appending(path: "Resources/Info.plist")) as? [String: Any])
+        let spanish = try #require(NSDictionary(contentsOf: Self.root.appending(path: "Resources/es.lproj/InfoPlist.strings")) as? [String: String])
+        // Sin la explicación, macOS cerraría la app al pedir el permiso.
+        let shown = Set(info.keys.filter { $0.hasSuffix("UsageDescription") })
+        #expect(shown == ["NSAppleEventsUsageDescription", "NSMicrophoneUsageDescription"] && Set(spanish.keys) == shown)
+    }
+
     @Test("No sobra ninguna traducción")
     func noLeftovers() throws {
         let used = try literals { _ in true }

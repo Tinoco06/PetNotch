@@ -7,7 +7,10 @@ Las fases van en orden. Cada una termina con la app funcionando y sus criterios 
 | F0 y F1 | Hechas | Pendiente |
 | F2 a F5 | Hechas el 2026-12-23 | Pendiente |
 | F6 | Ajustes, arranque automático, icono e idiomas, hechos el 2026-12-23 | Pendiente |
-| F7 en adelante | Sin empezar | — |
+| U1 a U4, integración con Windows | Hechas el 2026-12-24. Plan en [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) | Pendiente |
+| U5, grabar la pantalla | Hecha el 2026-12-24 | Pendiente |
+| F7 | Es U4 | Pendiente |
+| F8 y F9 | Sin empezar | — |
 
 F2 a F5 se adelantaron por encargo, sin esperar a la validación de F1. Ninguna fase está cerrada hasta que confirmes lo tuyo en [VALIDATION.md](VALIDATION.md).
 
@@ -139,12 +142,13 @@ Falta validarlos: de V3.7 a V3.9.
 
 ## F7 · Multimedia
 
-- Certificado de firma local estable, antes de pedir permisos.
-- **Spike S6.**
-- Módulo de Music y Spotify. Evento `playbackChanged` y estado DANCE.
-- El ecualizador y DANCE, con pocos cambios por segundo: [dibujar gasta](TECHNICAL_RESEARCH.md#lo-que-cuesta-dibujar), y la música suena horas.
+**Programada el 2026-12-24 como U4.** Falta oírla con una canción de verdad: V8.4.
 
-**Hecho cuando:** MED-01 a 03 superados y el permiso sobrevive a una recompilación.
+- ~~Módulo de Music y Spotify, y estado DANCE.~~ Hecho.
+- Sin ecualizador: la música no ocupa las alas (D-40).
+- Sin certificado estable: el permiso no sobrevive a una actualización, y macOS vuelve a preguntar (D-41).
+
+**Hecho cuando:** MED-01 a 03 superados.
 
 ## F8 · Archivos
 
@@ -172,7 +176,7 @@ Las privadas exigen aviso en Ajustes, desactivadas por defecto y prueba de fallo
 | R6 | Apple cierra las vías privadas | Media | Bajo | Nada del MVP depende de ellas |
 | R7 | Milo distrae o molesta | Media | Medio | Actividad regulable y ocultar a un clic |
 | R8 | Liquid Glass no luce sobre negro | Media | Bajo | S3 y alternativa sólida |
-| R9 | Permisos perdidos al recompilar | Alta | Medio | Certificado estable antes de F7 |
+| R9 | Permisos perdidos al recompilar | Segura | Bajo | Solo afecta a los botones de la música y al micrófono: macOS vuelve a preguntar |
 
 ## Estrategia de pruebas
 

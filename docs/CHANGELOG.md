@@ -2,6 +2,107 @@
 
 Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arriba. El detalle de la última sesión está en [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md).
 
+## 1.1.0 · 2026-12-24
+
+Segunda versión. Reúne U1 a U5: luz del cargador, Nori y Tango, panel con páginas, cronómetro, pomodoro, modo concentración, recordatorios, calendario, atajos, música y grabar la pantalla. Quien tenga la 1.0.0 la actualiza con `git pull && ./scripts/install.sh`, y conserva sus ajustes.
+
+325 pruebas automáticas, en debug y en release. **La mayor parte está sin validar a mano:** lo pendiente, en [VALIDATION.md](VALIDATION.md).
+
+## U5 · Grabar la pantalla · 2026-12-24
+
+En la versión 1.1.0.
+
+### Cambia
+
+- **Botón de grabar,** en la página de la casa. macOS pregunta qué: la pantalla, una ventana o una app. En el notch se ven un punto rojo y el tiempo, y se para en el mismo sitio.
+- Con el sonido del Mac, con tu voz, con los dos o sin nada. Los vídeos se quedan en Películas › PetNotch.
+- Un atajo más, para empezar y parar sin abrir el panel.
+- La ventana de la isla es 60 pt más alta, para que quepa la cuarta tarjeta.
+
+### Permisos
+
+Para la pantalla, ninguno: lo que se graba se elige cada vez en el selector de macOS (D-42). Para la voz, el del micrófono, solo al activarla. Como el de la música, macOS lo vuelve a pedir tras cada actualización.
+
+### Pruebas y resultados
+
+- El usuario grabó dos veces su pantalla con la app instalada, la segunda con la voz, y los vídeos se ven bien. La primera, a 3420×2214 y 57 fps, sin que PetNotch tuviera ningún permiso.
+- Con la voz, el vídeo tardaba cinco segundos de más en guardarse, porque macOS no avisa de que lo ha cerrado. Corregido.
+- 325 pruebas automáticas en 62 grupos. Pasan todas, en debug y en release. Una graba de verdad una ventana de la propia prueba y comprueba el tamaño y los colores del vídeo.
+- Consumo en reposo con los ocho módulos y sin mascota, en `measure`, 20 s: 0,003 % de CPU, 0,1 despertares/s y 13,2 MB. Como antes.
+- **Encontrado de paso, y no es de esta fase:** tras abrir Ajustes la app se queda en unos 45 MB, por encima de su límite ([detalle](REQUIREMENTS.md#rendimiento)).
+- El vídeo queda entero aunque la app se cierre o la maten a mitad, y no llena la memoria. Medidas y ajustes, en la [investigación](TECHNICAL_RESEARCH.md#7-bis-grabar-la-pantalla).
+
+### Sin comprobar
+
+- Cómo se oye la voz, grabar una sola ventana y parar de otras formas: V9.1 a V9.3 en [VALIDATION.md](VALIDATION.md#u5--grabar-la-pantalla).
+
+### Límites
+
+- Con el sonido y la voz a la vez, sin auriculares puede oírse eco.
+- No se puede grabar solo un trozo de la pantalla.
+- El notch sale en el vídeo, y si se para desde el panel, también el panel.
+
+## U2 a U4 · Recordatorios, calendario, atajos y música · 2026-12-24
+
+En la versión 1.1.0. El resto del [plan para acercar las dos versiones](INTEGRATION_PLAN.md).
+
+### Cambia
+
+- **El rayo se anima** cuando le llega la luz del cargador.
+- **Recordatorios que se escriben en el notch,** con tus palabras: "llamar a Ana mañana a las 9". Se pueden repetir y posponer, y no se pierden al cerrar la app.
+- **Página de calendario,** con la hora en hasta tres ciudades.
+- **Atajos de teclado,** también sobre apps a pantalla completa. No hay ninguno puesto.
+- **Música de Music y Spotify:** aviso al cambiar de canción, tarjeta y botones.
+- **Las mascotas bailan** al empezar una canción.
+- **Lo importante espera a que lo veas.** Si un recordatorio o un temporizador acaba con el Mac bloqueado, sale al volver.
+- **Ajustes en pestañas.**
+
+### Permisos
+
+Los botones de la música son lo primero de PetNotch que pide uno, y solo al pulsarlos. Tras cada actualización macOS vuelve a preguntar (D-41). Todo lo demás sigue sin pedir ninguno.
+
+### Pruebas y resultados
+
+- 312 pruebas automáticas en 58 grupos. Pasan todas, en debug y en release.
+- El panel toma el teclado y lo devuelve con otra app delante, que no deja de estarlo.
+- Consumo en reposo con los siete módulos y sin mascota, en `measure`, 30 s: 0,009 % de CPU, 0,1 despertares/s y 13,1 MB.
+
+### Sin comprobar
+
+- Nada se ha visto en pantalla: de V8.1 a V8.5 en [VALIDATION.md](VALIDATION.md#u2-a-u4--recordatorios-calendario-atajos-y-música).
+- La música, con una canción de verdad. Spotify no está instalado en este Mac.
+- El consumo con la mascota bailando a la vista: la sesión estaba bloqueada.
+
+### Límites
+
+- El temporizador y el pomodoro siguen viviendo en memoria: al cerrar la app se pierden. Los de Windows, no.
+- Un recordatorio con una app a pantalla completa suena a su hora, pero no se ve hasta salir de ella, salvo con "Mostrar a pantalla completa".
+
+## U1 · Integración con Windows · 2026-12-24
+
+En la versión 1.1.0. Primera fase del [plan para acercar las dos versiones](INTEGRATION_PLAN.md). La de Windows, de Angelfmoncada, está en `windows/`.
+
+### Cambia
+
+- **Luz del cargador.** Al conectarlo, una barra verde sube desde la esquina inferior izquierda de la pantalla y entra en el notch. Luego sale el porcentaje, ahora con contorno verde.
+- **Dos mascotas más:** Nori, una foca, y Tango, un cangrejo.
+- **Panel con páginas,** en el hueco a los lados del notch. A la derecha, el modo concentración y Ajustes.
+- **Cronómetro y pomodoro.**
+- **Modo concentración:** solo aparece lo importante. El pomodoro lo activa mientras trabajas.
+- El README enlaza la versión de Windows.
+
+### Pruebas y resultados
+
+- 253 pruebas automáticas en 48 grupos. Pasan todas, en debug y en release.
+- La luz, vista desde fuera de la app: su ventana dura 1,5 s y luego no existe. En dos pasadas, ningún clic perdido fuera de la barra. Dibujarla cuesta 0,2 ms de CPU por fotograma.
+- macOS encogía las ventanas un 2 % al aparecer, y deformaba la barra. Corregido en todas.
+- Consumo con un temporizador en marcha y sin mascota, en `measure`, 25 s: 0,005 % de CPU, 0,2 despertares/s y 14,4 MB.
+
+### Sin comprobar
+
+- Nada se ha visto todavía en pantalla: de V7.1 a V7.6 en [VALIDATION.md](VALIDATION.md#u1--integración-con-windows). La curva de la esquina está puesta a ojo.
+- Mientras pasa la luz, un clic justo en la barra, a 2 pt del borde, se pierde.
+
 ## 1.0.0 · 2026-12-23
 
 Primera versión. Reúne todo lo de abajo: isla, tres mascotas, tiempo de batería, temporizador, avisos de tareas, Ajustes, icono, dos idiomas e instalador.

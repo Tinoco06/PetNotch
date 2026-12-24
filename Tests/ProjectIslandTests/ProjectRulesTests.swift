@@ -12,6 +12,7 @@ struct ProjectRulesTests {
         ("addGlobalMonitorForEvents", "captura eventos de otras apps"),
         ("CGEvent\\.tapCreate|CGEventTapCreate", "exige permiso de Accesibilidad"),
         ("AXIsProcessTrusted|CGRequestScreenCaptureAccess|CGRequestPostEventAccess", "pide un permiso de privacidad"),
+        ("SCShareableContent\\.(current\\b|excluding|get)", "pide el permiso de grabar la pantalla"),
         ("dlopen|dlsym|NSClassFromString|PrivateFrameworks", "API privada"),
         ("URLSession|NWConnection|CFSocket", "usa la red"),
         ("import SpriteKit", "contradice la decisión D-04"),

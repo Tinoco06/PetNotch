@@ -18,8 +18,10 @@ func stop(_ reason: String) -> Never {
 }
 
 /// Qué se enseña y cuántos pasos de cada clip.
-let story = [("idle", 8), ("walk", 12), ("play", 16), ("react", 5), ("idle", 4), ("sleep", 8)]
+let story = [("idle", 8), ("walk", 12), ("play", 16), ("react", 5), ("dance", 16), ("idle", 4), ("sleep", 8)]
 let scale = 5
+/// Todas en un lienzo igual, con los pies en el suelo: así se comparan sus tamaños.
+let canvas = (width: 32, height: 22)
 
 let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 let output = root.appending(path: "docs/images")
@@ -47,12 +49,14 @@ for folder in folders {
             guard let sprite = sheet.cropping(to: CGRect(x: frame * width, y: 0, width: width, height: height)),
                   let space = CGColorSpace(name: CGColorSpace.sRGB),
                   let context = CGContext(
-                      data: nil, width: width * scale, height: height * scale, bitsPerComponent: 8, bytesPerRow: 0,
+                      data: nil, width: canvas.width * scale, height: canvas.height * scale, bitsPerComponent: 8, bytesPerRow: 0,
                       space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
                   )
             else { stop("\(manifest.id): no se puede dibujar «\(name)»") }
             context.interpolationQuality = .none
-            context.draw(sprite, in: CGRect(x: 0, y: 0, width: width * scale, height: height * scale))
+            context.draw(sprite, in: CGRect(
+                x: (canvas.width - width) / 2 * scale, y: 0, width: width * scale, height: height * scale
+            ))
             guard let image = context.makeImage() else { stop("\(manifest.id): no se puede dibujar «\(name)»") }
             CGImageDestinationAddImage(destination, image, [
                 kCGImagePropertyPNGDictionary: [kCGImagePropertyAPNGDelayTime: 1 / clip.fps],

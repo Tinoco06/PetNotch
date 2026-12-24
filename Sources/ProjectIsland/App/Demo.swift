@@ -16,6 +16,14 @@ final class Demo {
         case temporizador
         /// Los tres avisos de tareas, uno tras otro.
         case tareas
+        /// La luz del cargador, cada seis segundos.
+        case cargador
+        /// Tres canciones que no suenan, cada quince segundos: aviso, tarjeta y baile.
+        case musica
+        /// Lo que hace el atajo de escribir un recordatorio, tres segundos.
+        case atajo
+        /// Una grabación de mentira: el tiempo en el notch diez segundos y luego el aviso, bueno y malo.
+        case grabacion
     }
 
     private let island: IslandController
@@ -53,6 +61,34 @@ final class Demo {
                     if let notice = TaskNotice(kind: kind, name: "PetNotch", app: nil) { modules.module(TasksModule.self)?.show(notice) }
                     try? await Task.sleep(for: .seconds(11))
                 }
+            case .cargador:
+                while !Task.isCancelled {
+                    for plugged in [false, true] {
+                        modules.module(BatteryModule.self)?.show(
+                            BatteryReading(percent: 78, isPluggedIn: plugged, isCharging: plugged, minutesLeft: 95)
+                        )
+                        try? await Task.sleep(for: .seconds(plugged ? 6 : 1))
+                    }
+                }
+            case .musica:
+                for title in ["Clair de lune", "Gymnopédie No. 1", "Nocturne in E-flat major, Op. 9, No. 2"] {
+                    let track = Track(title: title, artist: "PetNotch", album: "", player: .music)
+                    modules.module(MusicModule.self)?.hear((track, true), from: .music)
+                    try? await Task.sleep(for: .seconds(15))
+                }
+                modules.module(MusicModule.self)?.hear(nil, from: .music)
+            case .atajo:
+                island.openFromKeyboard(on: .focus) { [modules] in modules.module(RemindersModule.self)?.model.edit(true) }
+                try? await Task.sleep(for: .seconds(3))
+                island.send(.dismiss)
+            case .grabacion:
+                let recording = modules.module(RecordingModule.self)
+                for ending in [.saved(Recording(file: .moviesDirectory, length: .seconds(10))), .failed] as [ScreenRecorder.Event] {
+                    recording?.hear(.started)
+                    try? await Task.sleep(for: .seconds(10))
+                    recording?.hear(ending)
+                    try? await Task.sleep(for: .seconds(8))
+                }
             case .recorrido:
                 while !Task.isCancelled { await tour() }
             }
@@ -60,7 +96,7 @@ final class Demo {
     }
 
     private func startTimer(_ duration: Duration) {
-        modules.module(TimerModule.self)?.model.change { $0.start(for: duration, at: $1) }
+        modules.module(TimerModule.self)?.model.change { $0.countdown.start(for: duration, at: $1) }
     }
 
     private func tour() async {

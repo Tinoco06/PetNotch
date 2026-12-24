@@ -80,7 +80,7 @@ struct PetAnimatorTests {
     @Test("Escondida, o sin dibujo para ese estado, no se ve nada")
     func hidden() {
         #expect(show(PetAction(state: .hidden, facing: .right)) == ["hide"])
-        #expect(show(PetAction(state: .dance, facing: .right)) == ["hide"])
+        #expect(show(PetAction(state: .dragged, facing: .right)) == ["hide"])
         #expect(show(PetAction(state: .idle, facing: .right)).contains("play 42 ×1.0"))
     }
 }
@@ -468,6 +468,19 @@ struct PetHostTests {
         host.stop()
     }
 
+    @Test("Con dos módulos ocupando las alas, no vuelve hasta que acaban los dos")
+    func twoQuietModules() throws {
+        let host = makeHost()
+        host.update(awake)
+        defer { host.stop() }
+        host.hear(.quietTime(true, by: "a"))
+        host.hear(.quietTime(true, by: "b"))
+        host.hear(.quietTime(false, by: "a"))
+        #expect(host.engine?.isQuietTime == true)
+        host.hear(.quietTime(false, by: "b"))
+        #expect(host.engine?.isQuietTime == false)
+    }
+
     @Test("Al elegir otra sale la nueva, y se recuerda")
     func choosing() throws {
         let host = makeHost()
@@ -475,12 +488,12 @@ struct PetHostTests {
         #expect(host.name == "Milo")
         let first = host.engine
         let menu = try #require(PetMenu.items(for: host)[1].submenu)
-        #expect(menu.items.map(\.title) == ["Milo", "Coco", "Pipo"])
-        let pipo = try #require(menu.items.last)
-        _ = pipo.target?.perform(pipo.action)
-        #expect(host.name == "Pipo")
+        #expect(menu.items.map(\.title) == ["Milo", "Coco", "Nori", "Pipo", "Tango"])
+        let tango = try #require(menu.items.last)
+        _ = tango.target?.perform(tango.action)
+        #expect(host.name == "Tango")
         #expect(host.engine != nil && host.engine !== first)
-        #expect(makeHost().name == "Pipo")
+        #expect(makeHost().name == "Tango")
 
         // Apagada, elegir no la enciende.
         host.isEnabled = false

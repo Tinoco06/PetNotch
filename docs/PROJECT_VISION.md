@@ -35,7 +35,9 @@ Uso personal en un MacBook Air 15" M5 como primer objetivo. Será de código abi
 
 ## Después del MVP
 
-Multimedia (Music y Spotify) con DANCE, estantería de archivos con DRAGGED, y funciones avanzadas opcionales.
+- **Hecho el 2026-12-24,** para acercarla a la versión de Windows: pomodoro, modo concentración, recordatorios, calendario, atajos, música y dos mascotas más. El plan, en [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md). Los botones de la música piden un permiso, y solo a quien los use.
+- **También el 2026-12-24:** grabar la pantalla o una ventana, sin permisos. Con la voz, el del micrófono.
+- **Por hacer:** estantería de archivos con DRAGGED, y funciones avanzadas opcionales.
 
 ## Fuera de alcance
 

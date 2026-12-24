@@ -116,16 +116,22 @@ private struct IslandContentView: View {
                 VStack(spacing: DesignTokens.cardSpacing) {
                     ForEach(items) { item in
                         item.view
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: DesignTokens.cardHeight(rows: item.rows, of: items.rows, below: model.notch.height))
                             .padding(.horizontal, 12)
                             .islandCard()
                     }
                 }
                 .padding(.horizontal, DesignTokens.panelPadding + model.layout.topRadius)
-                .padding(.top, model.notch.height + 4)
+                .padding(.top, model.notch.height + DesignTokens.panelTop)
                 .padding(.bottom, DesignTokens.panelPadding)
-                .frame(height: DesignTokens.expandedHeight(cards: items.count))
+                .frame(height: DesignTokens.expandedHeight(rows: items.rows))
+                // Cada página es otro contenido: se funden, y la cabecera no se mueve.
+                .id(model.page)
                 .transition(.islandContent)
+                PanelHeader(model: model)
+                    .padding(.horizontal, DesignTokens.panelPadding + model.layout.topRadius)
+                    .transition(.islandContent)
             }
         }
         .foregroundStyle(.white)

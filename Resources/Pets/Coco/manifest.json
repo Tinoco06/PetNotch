@@ -15,6 +15,7 @@
     },
     "walk": { "file": "walk.png", "frames": 6, "fps": 8, "loop": true, "speed": 16 },
     "play": { "file": "play.png", "frames": 8, "fps": 8, "loop": true },
+    "dance": { "file": "dance.png", "frames": 8, "fps": 5, "loop": true, "mirrors": false },
     "react": { "file": "react.png", "frames": 5, "fps": 10, "loop": false },
     "sleep": {
       "file": "sleep.png", "frames": 4, "fps": 2, "loop": true, "mirrors": false, "laps": 6,

@@ -112,7 +112,7 @@ struct PetSimulation {
         case .run: waitUntil(.idle); send(.islandOpen(true))
         case .react: waitUntil(.idle); wait(.seconds(1)); send(.click)
         case .play: reach(.react); send(.doubleClick)
-        case .dance: send(.musicPlaying(true))
+        case .dance: send(.musicPlaying(true)); waitUntil(.dance)
         case .dragged: send(.grabbed)
         case .walk: if self.state != .walk { waitUntil(.walk) }
         case .idle, .sleep: waitUntil(state)

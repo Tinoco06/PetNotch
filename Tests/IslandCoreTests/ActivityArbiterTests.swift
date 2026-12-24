@@ -63,6 +63,29 @@ struct ActivityArbiterTests {
         #expect(arbiter.current == nil)
     }
 
+    @Test("Lo que espera a ser visto no caduca sin nadie delante, y al volver tiene su tiempo entero")
+    func waitsToBeSeen() {
+        var arbiter = ActivityArbiter()
+        let reminder = Activity(id: "r", module: "x", priority: .critical, duration: .seconds(20), waitsToBeSeen: true)
+        arbiter.setSeen(false, at: start)
+        arbiter.post(reminder, at: start)
+        arbiter.post(activity("tarea", .critical, lasting: .seconds(10)), at: start)
+        // Solo la otra hace falta mirarla.
+        #expect(arbiter.nextExpiry == start + .seconds(10))
+        arbiter.expire(at: start + .seconds(3600))
+        #expect(arbiter.current == reminder && arbiter.nextExpiry == nil)
+        arbiter.setSeen(true, at: start + .seconds(7200))
+        #expect(arbiter.nextExpiry == start + .seconds(7220))
+
+        // Interrumpida a mitad, también vuelve entera.
+        arbiter.setSeen(false, at: start + .seconds(7210))
+        arbiter.expire(at: start + .seconds(9000))
+        arbiter.setSeen(true, at: start + .seconds(9000))
+        #expect(arbiter.nextExpiry == start + .seconds(9020))
+        arbiter.expire(at: start + .seconds(9020))
+        #expect(arbiter.current == nil)
+    }
+
     @Test("Un módulo se lleva todas sus actividades")
     func endAll() {
         var arbiter = ActivityArbiter()

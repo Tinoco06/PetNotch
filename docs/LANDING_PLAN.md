@@ -1,0 +1,119 @@
+# Plan de la landing de PetNotch
+
+Encargada y aprobada el 2026-12-24. **L1 a L4 están hechas y esperan tu visto bueno.** Se construye en local, en `../petnotch-web`; aún no está en GitHub.
+
+**Su trabajo:** que alguien entienda en cinco segundos qué es PetNotch, porque lo está usando, y lo instale.
+
+**Son dos páginas, una por sistema,** con el mismo diseño y solo en inglés. En la de Mac manda el notch; en la de Windows, su isla flotante, con lo que esa versión hace de verdad. Quien entra desde Windows va a la suya, y un botón lleva de una a otra. La guía para terminar la de Windows está en `../petnotch-web/docs/WINDOWS.md`.
+
+## La idea
+
+**La página tiene notch, y es PetNotch funcionando.** Arriba, en el centro, hay un notch negro fijo. Es a la vez el menú de la web y el producto: se abre al pasar el cursor, tiene sus tres páginas y sus botones hacen algo.
+
+Al bajar, cada sección le hace hacer lo que cuenta. Llegas a la batería y la luz verde sube por el borde de la ventana hasta el notch. Llegas a la música y bailan. **El scroll no mueve decorado: enseña el producto.**
+
+Ahí va toda la audacia. Lo demás, quieto y limpio.
+
+## Dirección visual
+
+**Sin degradados, sin sombras de adorno, sin tarjetas iguales en fila.** Colores planos, uno cada vez, y salen de los dibujos:
+
+| Color | De dónde sale | Para qué |
+|---|---|---|
+| `#000000` | El notch | Solo el notch y la pantalla del portátil |
+| `#FFFFFF` | — | Fondo de base |
+| `#282E48` | El contorno de Pipo | Texto. Azul muy oscuro, no gris |
+| `#4AC1C0` | La pelota y el icono de la app | Botón principal y pelota |
+| `#EEA35C` `#A0BAD1` `#F3927B` | Milo, Nori y Tango | Fondo entero de la sección que presenta cada uno |
+
+El texto oscuro se lee bien sobre todos ellos: 5,8 o más, y hace falta 4,5. **Una mascota no sale sobre su propio color,** porque no se la ve, ni dos veces en la misma pantalla.
+
+**Letra:** la del sistema: San Francisco en un Mac y Segoe en Windows, las mismas de cada app. Sobrias, conocidas y sin nada que descargar.
+
+**Composición:** texto alineado a la izquierda y línea corta. Solo el hero va centrado, porque el notch también lo está. En las demás, el texto cuelga del notch abierto, con su mismo ancho. **El borde de cada sección es el suelo** de las mascotas de la anterior.
+
+```
+┌ PetNotch ──────────────[ ▉▉▉▉▉▉▉ ] Milo ───────────── Install ┐
+│                                                               │
+│                   Your notch has a pet now                    │
+│     Battery, timers, reminders and music beside your          │
+│     MacBook’s camera. And someone who lives next door.        │
+│                                                               │
+│               [ Install PetNotch ]   Try it here              │
+│                      ( Mac | Windows )                        │
+│      Nori         Coco    ● pelota      Pipo        Tango     │
+│ ───────────────────────────────────────────────────────────── │
+└───────────────────────────────────────────────────────────────┘
+```
+
+## La página, de arriba abajo
+
+| Sección | Qué cuenta | Qué se puede hacer | Qué pasa al bajar |
+|---|---|---|---|
+| **Hero** | Qué es, en una frase | Lanzar la pelota: la persiguen y juegan juntas. Un clic en una y salta. La tuya lo mira desde arriba, y al cargar se le cae la pelota | La pelota cae al portátil y van detrás |
+| **Pruébalo** | Que es de verdad | Seis botones. En Mac: cargador, temporizador, escribir un recordatorio, canción, tarea y grabar. En Windows: volumen, auriculares, canción, cargador, cuenta atrás y recordatorio | La pantalla del portátil crece hasta ser la página, con el notch o la isla dentro |
+| **Lo que hace** | Tres, a lo grande. En Mac: cargador, concentración y avisos de tareas. En Windows: la línea de progreso, concentración y rendimiento. El resto, en una lista | Señalar una y verla arriba | En Mac, la luz del cargador sube por el borde. En Windows, la línea se llena y Tango anda por ella |
+| **Las mascotas** | Quién es cada una | Elegir la tuya: sube de un salto, la que estaba baja, y te acompaña el resto de la visita. La pared toma su color | — |
+| **Ligero y privado** | Sin internet, sin cuenta, código abierto, y lo que gasta | — | Nada. Es el descanso |
+| **Instalar** | Los pasos | Copiar la orden | — |
+| **Preguntas** | Las diez de abajo | Abrirlas, también con el teclado | — |
+| **Pie** | Quién lo hace y la licencia | — | Se van a dormir una a una |
+
+**Preguntas frecuentes de Mac:** ¿funciona en mi Mac?, ¿es gratis?, ¿por qué se instala con la Terminal?, ¿gasta batería?, ¿qué puede ver y qué permisos pide?, ¿sirve a pantalla completa?, ¿puedo quitar la mascota y dejar el notch, o al revés?, ¿puedo dibujar la mía?, ¿hay versión para Windows?, ¿cómo lo quito?
+
+## Reglas del movimiento
+
+- Cuatro momentos ligados al scroll, y solo cuatro: la pelota, la pantalla que crece, la luz del cargador (en Windows, la línea) y las mascotas que se duermen. Nada de textos que aparecen flotando en cada sección.
+- Lo que responde a un clic tarda menos de 0,3 s y se puede interrumpir.
+- El notch usa los tiempos y las medidas de la app. Si algo no es igual, está mal.
+- Con "Reducir movimiento", poses quietas y cambios inmediatos. Se entiende todo igual.
+
+## Cómo se hace
+
+- **Repositorio nuevo,** `petnotch-web`. Quien instala la app descarga todo este repositorio: con la web dentro, bajaría cosas que no usa.
+- **Astro,** que entrega páginas ya hechas, y **GSAP** para el scroll y la pelota. GSAP es gratis entero, también para uso comercial.
+- **Las mascotas son las de la app:** los mismos PNG y los mismos `manifest.json`, copiados con un script. Las cinco ocupan 136 KB.
+- **GitHub Pages,** gratis. Con dominio propio cuando lo haya.
+- **Sin analítica ni cookies.** Un producto que presume de no espiar no puede hacerlo en su web.
+
+### Skills
+
+Son texto, sin programas, y con licencia MIT. Van solo en el repositorio de la web, y se leen antes de usarlas.
+
+| De | Cuáles | Para qué |
+|---|---|---|
+| [Emil Kowalski](https://github.com/emilkowalski/skills) | `emil-design-eng`, `choreograph`, `animation-performance`, `fix-layout-shift`, `mobile-native`, `review-animations` | Acabado, ritmo entre varias cosas que se mueven y revisión final |
+| [GSAP](https://github.com/greensock/gsap-skills), oficiales | `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-performance` | Usarlo bien |
+| Anthropic | `frontend-design` | Dirección visual. Ya está instalada |
+
+## Fases
+
+| Fase | Qué queda hecho | Te lo enseño |
+|---|---|---|
+| L1 · Aspecto | El hero y una sección, quietos, con colores, letra y textos definitivos | **Hecha y aprobada** |
+| L2 · Mascotas | Las cinco jugando juntas con la pelota | **Hecha** |
+| L3 · Notch | El notch de la página, la isla de Windows y la demo del portátil | **Hecha** |
+| L4 · Recorrido | Las demás secciones, los cuatro momentos de scroll y las preguntas | **Hecha. Te toca verla entera** |
+| L5 · Acabado | Imagen para compartir el enlace, y verla en un móvil, en Safari y en Windows de verdad | — |
+| L6 · Publicar | En GitHub Pages, probada en tu Mac y en un móvil | Solo cuando me lo digas |
+
+**Comprobado en L4,** en Chrome y con el procesador frenado cuatro veces: 60 fotogramas por segundo en todo el recorrido, 127 KB con los dibujos, ninguna petición a otros sitios y sin saltos de diseño (CLS de 0,02). En siete tamaños, con el teclado, con Reducir movimiento y sin JavaScript.
+
+**Hecha cuando:** se entiende sin bajar, va fluida en tu MacBook, carga en menos de 2 s, nada salta al cargar, se usa entera con el teclado y todo lo que promete lo hace la app.
+
+## Qué hace falta de ti
+
+| Qué | Si no dices nada |
+|---|---|
+| **A quién quieres llegar.** Hoy PetNotch se instala pegando una orden en la Terminal: vale para quien programa, y pierde a casi todos los demás. Un botón de descarga normal exige la cuenta de desarrollador de Apple, 99 USD al año | Terminal, y el botón preparado para cambiarlo después |
+| **Crear el repositorio** en GitHub, vacío | Trabajo en local mientras tanto |
+| **Un vídeo tuyo** de 10 o 15 segundos con el notch de verdad, hecho con el botón de grabar y sin nada privado en pantalla | La web sale sin él |
+| **Dominio** | La dirección de GitHub |
+| **Avisar a Angelfmoncada:** salen Nori y Tango, que son suyos, y su versión tiene una página entera, con capturas de su documentación. Le toca mejorarlas: su guía lo explica | Se le menciona en el pie. La página sirve como está |
+
+## Cuidado con
+
+- **"Dynamic Island" es una marca de Apple.** En la web se dice "notch" o "isla".
+- Solo se ha probado en un MacBook Air de 15" con macOS 26.6. Se dice tal cual.
+- La versión de Windows no está publicada: su página lo dice y enseña a compilarla, sin botón de descarga.
+- **Las cifras y lo que hace cada app están escritos en la web.** Si cambian aquí, hay que cambiarlos allí: `src/texts`.

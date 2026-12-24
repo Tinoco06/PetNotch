@@ -43,17 +43,19 @@ PetNotch/
 ├── Art/                una carpeta por mascota: dibujos editables, en texto
 ├── Resources/          Info.plist, iconos, es.lproj/ (textos en español), Pets/Milo/ (PNG y manifest.json)
 ├── Sources/
-│   ├── IslandCore/     NotchGeometry, IslandState, IslandLayout, Activity, ActivityArbiter
+│   ├── IslandCore/     NotchGeometry, IslandState, IslandLayout, Activity, ActivityArbiter, FocusMode, EdgeRoute
 │   ├── PetCore/        PetStateMachine, PetState, PetPersonality, PetZone, PetManifest
 │   └── ProjectIsland/
 │       ├── App/        AppDelegate, StatusMenu, DebugOptions, Demo
 │       ├── Shell/      ScreenMonitor, OverlayPanel, IslandHost, IslandController, PointerTracker, Alarm,
-│       │               MenuBarGap, ModuleAPI, ModuleRegistry
-│       ├── UI/         IslandView, IslandShape, IslandModel, DesignTokens
-│       ├── Modules/    Battery/, Timer/, Tasks/ (después, Media/ y Shelf/)
+│       │               MenuBarGap, ModuleAPI, ModuleRegistry, EdgeLight, Keyboard, Shortcut, Hotkeys
+│       ├── Clock/      Countdown, Stopwatch, ClockText: los relojes que comparten los módulos
+│       ├── UI/         IslandView, IslandShape, IslandModel, PanelHeader, DesignTokens
+│       ├── Modules/    Tasks/, Music/, Battery/, Timer/, Pomodoro/, Reminders/, Calendar/,
+│       │               Recording/ (después, Shelf/)
 │       ├── Pets/       PetHost, PetEngine, PetStage, PetAnimator, PetRenderer,
 │       │               CALayerPetRenderer, PetInteractionManager, PetAssetManager, PetMenu
-│       └── Settings/   SettingsStore, SettingsView, SettingsWindow, PetPicker, FullScreenOption, LoginItem
+│       └── Settings/   SettingsStore, SettingsView, SettingsWindow, ShortcutOptions, PetPicker, FullScreenOption, LoginItem
 └── Tests/              IslandCoreTests, PetCoreTests, ProjectIslandTests
 ```
 
@@ -120,14 +122,20 @@ Los módulos no dibujan cuando quieren. Publican una `Activity` y el árbitro de
 | Prioridad | Ejemplo | Duración |
 |---|---|---|
 | `critical` | Batería al 10 % | 4 s |
-| `critical` | Fin del temporizador | 15 s |
+| `critical` | Fin del temporizador o de una fase del pomodoro | 15 s |
+| `critical` | Recordatorio | 20 s |
 | `transient` | Cargador conectado | 3 s |
-| `ongoing` | Temporizador en marcha | Mientras dure |
+| `critical` | Una grabación que ha fallado | 6 s |
+| `transient` | Canción nueva | 5 s |
+| `transient` | Grabación guardada | 6 s |
+| `ongoing` | Temporizador, cronómetro, pomodoro o grabación en marcha | Mientras dure |
 
 1. Gana la mayor prioridad; a igualdad, la más reciente.
 2. Al caducar una temporal, vuelve la persistente que hubiera debajo.
 3. Con la isla expandida por el usuario, nada cambia el panel; las temporales aparecen dentro.
 4. Una misma `Activity.id` se actualiza, no se apila.
+5. Con `waitsToBeSeen`, no caduca mientras la isla no se ve: sale entera al volver. La llevan los recordatorios y el fin de los temporizadores. Los avisos de tareas no, porque al volver ya serían viejos.
+6. En modo concentración, lo `transient` no se ve. Sigue caducando, así que al salir no aparece de golpe.
 
 `ActivityArbiter` es una función pura del estado, el evento y el reloj. Se prueba con reloj simulado.
 
@@ -135,29 +143,32 @@ Los módulos no dibujan cuando quieren. Publican una `Activity` y el árbitro de
 
 ```swift
 protocol IslandModule: AnyObject {
-    static var descriptor: ModuleDescriptor { get }        // id, nombre, activo por defecto
+    static var descriptor: ModuleDescriptor { get }        // id, nombre, página del panel y filas que ocupa
     init(context: ModuleContext)                           // actividades, y avisar a la mascota
     func start() throws
     func stop()
     func compactView(for activity: Activity) -> CompactView  // solo si publica actividades: alas o una línea
     var glance: AnyView? { get }                           // dato breve para el vistazo, si lo tiene
     var panel: AnyView? { get }                            // su tarjeta en el panel abierto
+    var options: AnyView? { get }                          // lo suyo en Ajustes
 }
 ```
 
 **Añadir una función = crear una carpeta en `Modules/` y una línea en la lista de `ModuleRegistry`.** Ni el núcleo ni la ventana cambian.
 
-Los tres módulos lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra esa lista.
+Los ocho módulos lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra esa lista.
 
 - Un módulo puede publicar desde el primer momento, dentro de `start()`.
 - Si `start()` lanza un error, el registro desactiva el módulo, retira lo que hubiera publicado y el menú de la app explica por qué.
 - `stop()` libera observadores, procesos y temporizadores. Un módulo desactivado no existe en memoria.
 - Los módulos no se importan entre sí. A la mascota le hablan con `ModuleContext.tellPet`, que solo admite lo que hay en `PetCue`. Qué hace con ello lo decide `PetStateMachine`.
+- `ModuleContext` tiene otras salidas: `shine`, la luz por el borde de la pantalla, y `holdFocusMode`, que pide el modo concentración mientras haga falta. Si el usuario lo cambia, manda él: lo decide `FocusMode`. Y `closePanel`, para lo que no debe tener el panel delante.
+- Para escribir en su tarjeta, `ModuleContext.keyboard`. Para recordar algo al cerrar la app, `ModuleContext.storage`, que va a `UserDefaults`.
 - Todos se compilan con la app. No hay carga dinámica: añadiría riesgos de seguridad y firma sin beneficio.
 
 ## Ajustes
 
-`IslandHost`, `ModuleRegistry` y `PetHost` son observables: el menú y la ventana leen de ellos y nunca se contradicen. Apagar la isla retira su ventana y para los módulos. La ventana se crea al abrirla y se suelta al cerrarla; mientras tanto la app sale en el Dock. Es el único momento en que la app toma el foco.
+`IslandHost`, `ModuleRegistry` y `PetHost` son observables: el menú y la ventana leen de ellos y nunca se contradicen. Apagar la isla retira su ventana y para los módulos. Las pestañas son de AppKit (`NSTabViewController`), como en el resto de macOS, y la ventana se ajusta a cada una. La ventana se crea al abrirla y se suelta al cerrarla; mientras tanto la app sale en el Dock. Es el único momento en que la app toma el foco.
 
 ## Mascota
 
@@ -208,3 +219,18 @@ Los tres módulos lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra 
 | D-28 | Los avisos de tareas llegan con `DistributedNotificationCenter`, y los manda la propia app en modo `notify` | Sin red, sin permisos y sin nada que vigilar. Si la app está cerrada, no la abre | Un esquema de URL, que la abriría; un puerto local, que es red; un archivo vigilado, que deja rastro |
 | D-29 | De Claude Code solo se usan el tipo de aviso y el nombre de la carpeta | macOS reparte el mensaje a cualquier app del usuario, y el resto trae texto de la conversación | Enseñar el último mensaje |
 | D-30 | Se instala compilándola en cada Mac, con `scripts/install.sh` | Así no lleva la marca de descargada y macOS la abre sin avisos ni cuenta de desarrollador | Un archivo ya hecho, que macOS bloquea la primera vez; notarizarla, que exige la cuenta de pago |
+| D-31 | La luz del cargador va en una ventana aparte, que solo existe mientras dura (1,5 s) | La de la isla no llega al borde de la pantalla, y agrandarla para siempre costaría memoria. Medido: 0,2 ms de CPU por fotograma, y ningún clic perdido fuera de la barra | Agrandar la ventana de la isla; una sombra, que desenfoca media pantalla |
+| D-32 | El panel tiene páginas, con sus botones a los lados del notch | Con más de tres tarjetas se hacía largo. Ese hueco estaba vacío, así que no crece | Una sola lista; un panel más ancho |
+| D-33 | El modo concentración es de la isla y no de un módulo | Afecta a los avisos de todos, y el pomodoro solo lo pide prestado | Que cada módulo mire si está puesto |
+| D-34 | Mac y Windows comparten funciones, reglas y mascotas, pero no código | Swift y C# no se entienden sin una capa mayor que lo que ahorra. Dos pruebas avisan si se separan los dibujos o los tiempos del pomodoro | Un núcleo común |
+| D-35 | El panel toma el teclado solo tras un clic o un atajo del usuario, y lo devuelve con una ventana señuelo | La otra app sigue delante. Retirar la propia isla para devolverlo la haría parpadear | Escribir en Ajustes; activar la app |
+| D-36 | Recordatorios propios, con la hora de la pared | La app Recordatorios exige permiso. Si cambias de país, el de las 9 sigue siendo a las 9 | EventKit; guardar instantes |
+| D-37 | Las fechas las entiende `NSDataDetector`, y lo que le falta lo añade `ReminderPhrase` | Es de macOS, sin red, y vale en español aunque el Mac esté en inglés | Un selector de fecha, que no cabe; un analizador propio entero |
+| D-38 | Los atajos llevan dos modificadores como mínimo | Con uno solo, Comando + C dejaría de copiar en todas las apps | Avisar y dejarlo |
+| D-39 | La música se sabe por los avisos que mandan Music y Spotify. Los botones, por Apple Events | Escuchar no pide permiso, y así solo lo pide quien quiera los botones | Preguntar cada poco; MediaRemote, que es privada y está bloqueada |
+| D-40 | La música no ocupa las alas | Serían horas tapando menús, con la mascota apartada y dibujando sin parar | Carátula y ecualizador, como en el iPhone |
+| D-41 | La firma ad hoc se queda como está, aunque macOS olvide el permiso de la música en cada actualización | Hacer que lo recuerde sin una firma de verdad dejaría que otra app con el mismo identificador lo heredara | Un requisito de firma que solo mire el identificador |
+| D-42 | Lo que se graba se elige cada vez en el selector de macOS | No pide el permiso de grabación de pantalla, que dejaría ver todo y para siempre, que macOS recuerda cada mes y que con esta firma se perdería en cada actualización | Pedir el permiso y grabar con un solo clic |
+| D-43 | El vídeo lo escribe macOS (`SCRecordingOutput`), en H.264, o en HEVC si la pantalla pasa de 4096×2304 | Se guarda aunque la app se cierre, no ocupa memoria y cuesta poco. El chip no hace H.264 más grande: lo haría el procesador, con un 480 % de CPU | Recibir los fotogramas y escribirlos con AVFoundation; abrir la herramienta de Comando + Mayúsculas + 5, y entonces el notch no sabría que se graba |
+| D-44 | La ventana de la isla mide 320 pt de alto, y no 260 | La página de la casa puede llegar a cuatro tarjetas: tarea, música, batería y grabación | Otra página, o esconder el botón en la cabecera |
+| D-45 | Con la voz se graba un MOV, y al parar la app lo pasa a MP4 con una sola pista de sonido | macOS puede guardarlas por separado, y YouTube, Slack o VLC solo ponen una: la voz se perdería al compartirlo. La imagen se copia sin volver a comprimirla (0,2 s para 295 MB). Si algo falla, queda el original | Dejar las dos pistas; mezclar en directo, y entonces el vídeo se perdería si la app se cierra |

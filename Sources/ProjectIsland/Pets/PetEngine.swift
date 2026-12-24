@@ -27,7 +27,7 @@ final class PetEngine: NSObject {
     private var isVisible = false
     /// El último hueco medido hasta los iconos.
     private var gap: CGFloat
-    private var isQuietTime = false
+    private(set) var isQuietTime = false
     /// Cuándo se para, si no vuelve a verse antes.
     private var pauseAt: ContinuousClock.Instant?
     /// Desde cuándo se pueden mirar los iconos, y cuándo hay que hacerlo.
@@ -124,23 +124,31 @@ final class PetEngine: NSObject {
     }
 
     func setIslandOpen(_ open: Bool) { send(.islandOpen(open)) }
+
+    /// Si la isla va a tener las alas fuera un buen rato.
+    func setQuietTime(_ quiet: Bool) {
+        isQuietTime = quiet
+        send(.quietTime(quiet))
+        if quiet {
+            send(.zoneChanged(stage.zone(gap: gap, avoidsWings: true)))
+        } else {
+            // Las alas siguen fuera mientras dure el aviso final: recupera el sitio en la próxima revisión.
+            nextZoneCheck = (.now + Self.zoneCheck.earliest)...(.now + Self.zoneCheck.latest)
+            schedule()
+        }
+    }
+
     func hear(_ cue: PetCue) {
         switch cue {
-        case .quietTime(let quiet):
-            isQuietTime = quiet
-            send(.quietTime(quiet))
-            if quiet {
-                send(.zoneChanged(stage.zone(gap: gap, avoidsWings: true)))
-            } else {
-                // Las alas siguen fuera mientras dure el aviso final: recupera el sitio en la próxima revisión.
-                nextZoneCheck = (.now + Self.zoneCheck.earliest)...(.now + Self.zoneCheck.latest)
-                schedule()
-            }
+        case .quietTime(let quiet, _):
+            setQuietTime(quiet)
         case .celebrate:
             send(.celebrate)
         case .startle:
             // El mismo sobresalto que con un clic. Si está descansando tras el notch, no sale.
             send(.click)
+        case .music(let isPlaying):
+            send(.musicPlaying(isPlaying))
         }
     }
 

@@ -10,15 +10,15 @@ let miloFolder = petFolder.appending(path: "Milo")
 
 @Suite("Arte de las mascotas")
 struct PetArtTests {
-    private nonisolated static let names = ["Milo", "Coco", "Pipo"]
+    private nonisolated static let names = ["Milo", "Coco", "Nori", "Pipo", "Tango"]
 
     private func load(_ name: String) throws -> PetSprites { try PetAssetManager.load(petFolder.appending(path: name)) }
 
-    @Test("Se pueden elegir las tres, con Milo delante")
+    @Test("Se pueden elegir las cinco, con Milo delante")
     func breeds() throws {
         let breeds = PetAssetManager.breeds(in: petFolder)
-        #expect(breeds.map(\.name) == ["Milo", "Coco", "Pipo"])
-        #expect(Set(breeds.map(\.id)).count == 3)
+        #expect(breeds.map(\.name) == Self.names)
+        #expect(Set(breeds.map(\.id)).count == 5)
         for breed in breeds {
             let portrait = try #require(PetAssetManager.portrait(of: breed))
             #expect(portrait.width <= 32 && portrait.height <= 20)
@@ -29,9 +29,9 @@ struct PetArtTests {
     @Test("Tiene los cinco clips, recortados y dentro del lienzo", arguments: names)
     func clips(name: String) throws {
         let pet = try load(name)
-        #expect(Set(pet.clips.keys) == Set(PetManifest.required))
+        #expect(Set(pet.clips.keys).isSuperset(of: PetManifest.required + [.dance]))
         for clip in pet.clips.values {
-            #expect(CGRect(x: 0, y: 0, width: 32, height: 22).contains(clip.bounds))
+            #expect(CGRect(x: 0, y: 0, width: pet.manifest.width, height: pet.manifest.height).contains(clip.bounds))
             #expect(CGFloat(clip.image.height) == clip.bounds.height)
             for step in clip.steps {
                 #expect(step.minX >= 0 && step.maxX <= 1)
@@ -44,10 +44,13 @@ struct PetArtTests {
 
     @Test("Pisa el suelo y no asoma por encima de la pantalla", arguments: names)
     func fitsUnderTheScreenEdge(name: String) throws {
-        for clip in try load(name).clips.values {
+        let pet = try load(name)
+        let stage = PetStage(geometry: try farAway(), manifest: pet.manifest, renderPixels: nil)
+        for clip in pet.clips.values {
             #expect(clip.bounds.minY == 0)
-            // Los pies van 2 pt por encima del borde del notch, así que se pierden dos filas.
-            #expect(clip.bounds.maxY <= 20)
+            // Los pies van 2 pt por encima del borde del notch, así que no cabe el lienzo entero. Al saltar
+            // puede perder parte de una fila, que no se nota.
+            #expect(clip.bounds.maxY * stage.pixel < stage.window.height - stage.origin.y + stage.pixel)
         }
     }
 
@@ -67,18 +70,55 @@ struct PetArtTests {
         #expect((2...16).contains(colors.count))
     }
 
-    @Test("Los PNG corresponden a los dibujos de Art/", arguments: names, ["idle", "walk", "play", "react", "sleep"])
-    func matchesSource(name: String, clipName: String) throws {
-        let source = petFolder.appending(path: "../../Art/\(name)/\(clipName).txt").standardizedFileURL
+    @Test("Los PNG corresponden a los dibujos de Art/", arguments: names)
+    func matchesSource(name: String) throws {
+        let folder = petFolder.appending(path: "../../Art/\(name)").standardizedFileURL
+        let drawings = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".txt") && $0 != "palette.txt" }
+        #expect(drawings.count >= 5)
+        for drawing in drawings { try compare(name, clip: String(drawing.dropLast(4)), with: folder.appending(path: drawing)) }
+    }
+
+    private func compare(_ name: String, clip clipName: String, with source: URL) throws {
         let rows = try String(contentsOf: source, encoding: .utf8).split(separator: "\n").filter { !$0.hasPrefix("#") }
-        let clip = try #require(try load(name).manifest.clips[clipName])
-        #expect(rows.count == clip.frames * 22)
+        let manifest = try load(name).manifest
+        let clip = try #require(manifest.clips[clipName]), width = manifest.width, height = manifest.height
+        #expect(rows.count == clip.frames * height)
 
         let image = try #require(NSImage(contentsOf: petFolder.appending(path: "\(name)/\(clip.file)")))
         let raster = try Raster(try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil)))
         for (i, row) in rows.enumerated() {
             for (x, letter) in row.enumerated() {
-                #expect((letter == ".") == (raster.alpha(i / 22 * 32 + x, i % 22) == 0))
+                #expect((letter == ".") == (raster.alpha(i / height * width + x, i % height) == 0), "\(name)/\(clipName)")
+            }
+        }
+    }
+}
+
+/// Mac y Windows enseñan las mismas mascotas: un cambio en una carpeta debe llegar a la otra.
+@Suite("Mascotas compartidas con Windows")
+struct SharedPetTests {
+    private let windows = petFolder.appending(path: "../../windows/assets/pets").standardizedFileURL
+
+    private func pixels(_ file: URL) throws -> [UInt32] {
+        let source = try #require(CGImageSourceCreateWithURL(file as CFURL, nil), "\(file.path)")
+        let raster = try Raster(try #require(CGImageSourceCreateImageAtIndex(source, 0, nil)))
+        return [UInt32(raster.width)] + (0..<raster.height).flatMap { y in
+            (0..<raster.width).map { raster.alpha($0, y) == 0 ? .max : raster.color($0, y) }
+        }
+    }
+
+    /// El baile, de momento, solo está aquí.
+    @Test("Los mismos dibujos, píxel a píxel, y al mismo ritmo")
+    func same() throws {
+        let breeds = PetAssetManager.breeds(in: petFolder)
+        #expect(Set(PetAssetManager.breeds(in: windows).map(\.id)) == Set(breeds.map(\.id)))
+        for breed in breeds {
+            let here = try PetAssetManager.load(breed.folder).manifest
+            let there = try PetAssetManager.load(windows.appending(path: breed.id)).manifest
+            #expect(here.name == there.name && here.canvas == there.canvas)
+            #expect(here.clips.filter { $0.key != "dance" } == there.clips)
+            for clip in there.clips.values {
+                #expect(try pixels(breed.folder.appending(path: clip.file)) == pixels(windows.appending(path: "\(breed.id)/\(clip.file)")), "\(breed.id)/\(clip.file)")
             }
         }
     }

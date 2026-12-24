@@ -1,0 +1,4 @@
+/* Lo que se lee cuando macOS pregunta si PetNotch puede controlar Music o Spotify. */
+"NSAppleEventsUsageDescription" = "Solo para reproducir, pausar y cambiar de canción cuando pulses esos botones en el notch.";
+/* Y cuando pregunta si puede usar el micrófono. */
+"NSMicrophoneUsageDescription" = "Solo para añadir tu voz a una grabación de pantalla, mientras el micrófono esté activado en su tarjeta.";

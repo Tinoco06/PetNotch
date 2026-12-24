@@ -7,8 +7,10 @@ public enum PetState: String, Sendable, CaseIterable, Codable {
     case run
     /// No se ve: descansa tras el notch, o no hay dónde ponerla. No se anima nada.
     case hidden
-    /// Para F7 (música) y F8 (arrastre). Nunca se entra sin un clip con su nombre.
-    case dance, dragged
+    /// Con la música. Quien no tenga clip propio no baila.
+    case dance
+    /// Para F8 (arrastre). Nunca se entra sin un clip con su nombre.
+    case dragged
 
     /// Lo que está haciendo solo se interrumpe por algo de más prioridad.
     var priority: Int {

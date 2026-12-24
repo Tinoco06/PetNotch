@@ -6,6 +6,13 @@
 "%lld%%" = "%lld %%";
 "%lld percent" = "%lld por ciento";
 
+"Now" = "Ahora";
+"Focus" = "Concentración";
+"Focus mode" = "Modo concentración";
+
+"On" = "Activado";
+"Off" = "Desactivado";
+
 /* Batería */
 "Battery" = "Batería";
 "Charger connected" = "Cargador conectado";
@@ -32,6 +39,94 @@
 "Ends at %@" = "Termina a las %@";
 "Done" = "¡Listo!";
 
+"Stopwatch" = "Cronómetro";
+"Start the stopwatch" = "Empezar el cronómetro";
+
+/* Pomodoro */
+"Pomodoro" = "Pomodoro";
+"Focus time" = "Concentración";
+"Short break" = "Descanso corto";
+"Long break" = "Descanso largo";
+"Well done, take a break" = "Muy bien, toca descansar";
+"Break’s over" = "Se acabó el descanso";
+"%lld min of focus, %lld min off" = "%lld min de trabajo, %lld de pausa";
+"Round %lld of %lld" = "Ronda %lld de %lld";
+"Start" = "Empezar";
+"Skip" = "Saltar";
+"Stop the pomodoro" = "Parar el pomodoro";
+
+/* Recordatorios */
+"Reminders" = "Recordatorios";
+"Reminder" = "Recordatorio";
+"New reminder" = "Nuevo recordatorio";
+"Remind me to…" = "Recuérdame…";
+"Call Ana tomorrow at 9" = "Llamar a Ana mañana a las 9";
+"In 10 min" = "En 10 min";
+"In 1 h" = "En 1 h";
+"Tomorrow at 9" = "Mañana a las 9";
+"Remind me in 10 minutes" = "Recordármelo en 10 minutos";
+"Mark as done" = "Marcar como hecho";
+"Delete reminder" = "Borrar el recordatorio";
+"Cancel" = "Cancelar";
+"Today" = "Hoy";
+"Tomorrow" = "Mañana";
+"once" = "una vez";
+"every day" = "cada día";
+"on weekdays" = "entre semana";
+"every week" = "cada semana";
+"No reminders yet. Write them in the notch." = "Aún no hay ninguno. Se escriben en el notch.";
+"And %lld more" = "Y %lld más";
+
+/* Calendario */
+"Calendar" = "Calendario";
+"Add cities in Settings to see their time here" = "Añade ciudades en Ajustes para ver aquí su hora";
+"Previous month" = "Mes anterior";
+"Next month" = "Mes siguiente";
+"Back to today" = "Volver a hoy";
+"Same time" = "Misma hora";
+"%@, tomorrow" = "%@, mañana";
+"%@, yesterday" = "%@, ayer";
+"Add a city" = "Añadir una ciudad";
+"Remove city" = "Quitar la ciudad";
+"Americas" = "América";
+"Europe" = "Europa";
+"Asia" = "Asia";
+"Africa" = "África";
+"Australia" = "Australia";
+"Pacific" = "Pacífico";
+"Atlantic" = "Atlántico";
+"Indian Ocean" = "Océano Índico";
+
+/* Música */
+"Music" = "Música";
+"Nothing playing" = "No suena nada";
+"Previous song" = "Canción anterior";
+"Next song" = "Canción siguiente";
+"Play" = "Reproducir";
+"Allow…" = "Permitir…";
+"Allow it in System Settings" = "Permitirlo en Ajustes del Sistema";
+"Open System Settings" = "Abrir Ajustes del Sistema";
+"The buttons don’t have permission" = "Los botones no tienen permiso";
+"Turn on Music or Spotify under PetNotch" = "Activa Música o Spotify debajo de PetNotch";
+"What’s playing in Music or Spotify. The first time you press a button, macOS asks for your permission." = "Lo que suena en Música o Spotify. La primera vez que pulses un botón, macOS te pedirá permiso.";
+
+/* Grabar la pantalla */
+"Screen recording" = "Grabar la pantalla";
+"You choose what to record each time. Videos stay on this Mac, in Movies › PetNotch." = "Eliges qué grabar cada vez. Los vídeos se quedan en este Mac, en Películas › PetNotch.";
+"With the Mac’s sound" = "Con el sonido del Mac";
+"With your voice" = "Con tu voz";
+"Sound and your voice" = "Sonido del Mac y tu voz";
+"Without sound" = "Sin sonido";
+"Record the Mac’s sound" = "Grabar el sonido del Mac";
+"Record your voice" = "Grabar tu voz";
+"Stop" = "Parar";
+"Saving…" = "Guardando…";
+"Recording saved" = "Grabación guardada";
+"Saved · %@" = "Guardada · %@";
+"Show in Finder" = "Mostrar en el Finder";
+"Recording failed" = "La grabación ha fallado";
+"Recording %@" = "Grabación %@";
+
 /* Avisos de tareas. Los tres primeros van detrás del nombre: "PetNotch ha terminado" */
 "is done" = "ha terminado";
 "failed" = "ha fallado";
@@ -57,6 +152,8 @@
 "Show %@" = "Mostrar a %@";
 "Choose pet" = "Elegir mascota";
 "Activity" = "Actividad";
+"Productivity" = "Productividad";
+"Turn on Reminders or Calendar to see their options here." = "Activa Recordatorios o Calendario para ver aquí sus opciones.";
 "Quiet" = "Tranquilo";
 "Normal" = "Normal";
 "Active" = "Activo";
@@ -72,6 +169,21 @@
 "Allow it in System Settings → General → Login Items." = "Falta permitirlo en Ajustes del Sistema → General → Ítems de inicio.";
 "macOS didn’t allow it: %@" = "macOS no lo ha permitido: %@";
 "General" = "General";
+
+/* Atajos */
+"Shortcuts" = "Atajos";
+"Open the panel" = "Abrir el panel";
+"Write a reminder" = "Escribir un recordatorio";
+"Start or stop recording" = "Empezar o parar de grabar";
+"Record" = "Grabar";
+"Type it…" = "Tecléalo…";
+"Space" = "Espacio";
+"Remove shortcut" = "Quitar el atajo";
+"They work from any app. PetNotch only finds out about these key combinations, not what you type." = "Funcionan desde cualquier app. PetNotch solo se entera de estas combinaciones, no de lo que escribes.";
+"Use at least two of ⌃ ⌥ ⇧ ⌘, so that it doesn’t get in the way." = "Usa al menos dos de ⌃ ⌥ ⇧ ⌘, para que no estorbe.";
+"You already use %@ for something else here." = "Aquí ya usas %@ para otra cosa.";
+"macOS already uses %@." = "macOS ya usa %@.";
+"macOS doesn’t allow %@." = "macOS no permite %@.";
 
 /* Arte de las mascotas */
 "The app comes without any pets." = "La app no trae ninguna mascota.";

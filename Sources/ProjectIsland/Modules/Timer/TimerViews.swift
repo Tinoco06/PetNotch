@@ -1,46 +1,30 @@
 import SwiftUI
 
-/// Lo que falta. Se despierta solo cuando cambia el texto, y solo mientras está a la vista.
-///
-/// `TimelineView` con esos mismos instantes despertaba 20 veces por segundo: un 1,1 % de CPU.
-struct TimerText: View {
-    let model: TimerModel
-    let isPrecise: Bool
-    /// Cambia para volver a escribir el texto.
-    @State private var tick = 0
-
-    var body: some View {
-        let format = CountdownFormat(isPrecise: isPrecise)
-        // Leerlo es lo que hace que la vista se rehaga.
-        let _ = tick
-        Text(verbatim: format.text(model.countdown.left(at: .now) / .seconds(1)))
-            .monospacedDigit()
-            .lineLimit(1)
-            .fixedSize()
-            .task(id: model.countdown.end) {
-                guard let end = model.countdown.end else { return }
-                while let next = format.nextChange(after: (end - .now) / .seconds(1)) {
-                    try? await Task.sleep(until: end - .seconds(next), tolerance: .milliseconds(20), clock: .continuous)
-                    guard !Task.isCancelled else { return }
-                    self.tick &+= 1
-                }
-            }
-    }
-}
-
 struct TimerIcon: View {
     let model: TimerModel
     var isDone = false
 
-    private var isPaused: Bool {
-        if case .paused = model.countdown.state { true } else { false }
-    }
-
     var body: some View {
-        Image(systemName: isDone ? "bell.fill" : isPaused ? "pause.fill" : "timer")
+        let clocks = model.clocks
+        let isPaused = clocks.countdown.isPaused || clocks.stopwatch.isPaused
+        Image(systemName: isDone ? "bell.fill" : isPaused ? "pause.fill" : clocks.isStopwatch ? "stopwatch" : "timer")
             .foregroundStyle(isDone ? .yellow : .orange)
             .contentTransition(.symbolEffect(.replace))
-            .accessibilityLabel(isPaused ? "Timer paused" : "Timer")
+            .accessibilityLabel(isPaused ? "Timer paused" : clocks.isStopwatch ? "Stopwatch" : "Timer")
+    }
+}
+
+/// Lo que falta, o lo que lleva el cronómetro.
+struct TimerText: View {
+    let model: TimerModel
+    let isPrecise: Bool
+
+    var body: some View {
+        let clocks = model.clocks
+        ClockText(
+            reading: clocks.isStopwatch ? clocks.stopwatch.reading : clocks.countdown.reading,
+            format: ClockFormat(counts: clocks.isStopwatch ? .up : .down, isPrecise: isPrecise)
+        )
     }
 }
 
@@ -63,32 +47,55 @@ struct TimerPanel: View {
     private static let presets = [5, 10, 25, 45]
 
     var body: some View {
+        let clocks = model.clocks
         HStack(spacing: 10) {
             TimerIcon(model: model)
                 .font(.system(size: 17, weight: .medium))
                 .frame(width: 28, height: 28)
-            switch model.countdown.state {
-            case .idle:
-                HStack(spacing: 6) {
+            switch (clocks.countdown.state, clocks.stopwatch.state) {
+            case (.idle, .idle):
+                HStack(spacing: 5) {
                     ForEach(Self.presets, id: \.self) { minutes in
-                        PillButton { model.change { $0.start(for: .seconds(minutes * 60), at: $1) } } label: {
+                        PillButton(padding: 4) { model.change { $0.countdown.start(for: .seconds(minutes * 60), at: $1) } } label: {
                             Text(verbatim: "\(minutes) min").frame(maxWidth: .infinity)
                         }
                         .accessibilityLabel("Start a \(minutes)-minute timer")
                     }
+                    PillButton { model.change { $0.stopwatch.start(at: $1) } } label: { Image(systemName: "stopwatch").frame(width: 12) }
+                        .accessibilityLabel("Start the stopwatch")
                 }
-            case .running:
+            case (.running, _):
                 time { Text("Ends at \(endTime)") }
-                controls(symbol: "pause.fill", label: Text("Pause")) { $0.pause(at: $1) }
-            case .paused:
+                HStack(spacing: 6) {
+                    addButton
+                    pauseButton { $0.countdown.pause(at: $1) }
+                    cancelButton
+                }
+            case (.paused, _):
                 time { Text("Paused") }
-                controls(symbol: "play.fill", label: Text("Resume")) { $0.resume(at: $1) }
+                HStack(spacing: 6) {
+                    addButton
+                    resumeButton { $0.countdown.resume(at: $1) }
+                    cancelButton
+                }
+            case (.idle, .running):
+                time { Text("Stopwatch") }
+                HStack(spacing: 6) {
+                    pauseButton { $0.stopwatch.pause(at: $1) }
+                    cancelButton
+                }
+            case (.idle, .paused):
+                time { Text("Paused") }
+                HStack(spacing: 6) {
+                    resumeButton { $0.stopwatch.resume(at: $1) }
+                    cancelButton
+                }
             }
         }
     }
 
     private var endTime: String {
-        (Date.now + model.countdown.left(at: .now) / .seconds(1)).formatted(date: .omitted, time: .shortened)
+        (Date.now + model.clocks.countdown.left(at: .now) / .seconds(1)).formatted(date: .omitted, time: .shortened)
     }
 
     private func time(@ViewBuilder detail: () -> Text) -> some View {
@@ -102,16 +109,23 @@ struct TimerPanel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func controls(
-        symbol: String, label: Text, toggle: @escaping (inout Countdown, Countdown.Instant) -> Void
-    ) -> some View {
-        HStack(spacing: 6) {
-            PillButton { model.change { $0.add(.seconds(300), at: $1) } } label: { Text(verbatim: "+5 min") }
-                .accessibilityLabel("Add 5 minutes")
-            PillButton { model.change(toggle) } label: { Image(systemName: symbol).frame(width: 12) }
-                .accessibilityLabel(label)
-            PillButton { model.change { countdown, _ in countdown.cancel() } } label: { Image(systemName: "xmark").frame(width: 12) }
-                .accessibilityLabel("Cancel timer")
-        }
+    private var addButton: some View {
+        PillButton { model.change { $0.countdown.add(.seconds(300), at: $1) } } label: { Text(verbatim: "+5 min") }
+            .accessibilityLabel("Add 5 minutes")
+    }
+
+    private func pauseButton(_ pause: @escaping TimerModel.Change) -> some View {
+        PillButton { model.change(pause) } label: { Image(systemName: "pause.fill").frame(width: 12) }
+            .accessibilityLabel("Pause")
+    }
+
+    private func resumeButton(_ resume: @escaping TimerModel.Change) -> some View {
+        PillButton { model.change(resume) } label: { Image(systemName: "play.fill").frame(width: 12) }
+            .accessibilityLabel("Resume")
+    }
+
+    private var cancelButton: some View {
+        PillButton { model.change { clocks, _ in clocks.cancel() } } label: { Image(systemName: "xmark").frame(width: 12) }
+            .accessibilityLabel("Cancel timer")
     }
 }

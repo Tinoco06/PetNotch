@@ -27,7 +27,12 @@ cp "$BIN/ProjectIsland" "$APP/Contents/MacOS/"
 cp Resources/Info.plist "$APP/Contents/"
 rsync -a --exclude Info.plist --exclude .DS_Store Resources/ "$APP/Contents/Resources/"
 
-# Firma local (ad hoc). En debug conserva el permiso de depuración que añade SwiftPM.
-codesign --force --sign - --options runtime --preserve-metadata=entitlements "$APP"
+# Firma local (ad hoc), declarando que la app puede pedir permiso para controlar la música y para usar el
+# micrófono. En debug añade el de depuración, que pone SwiftPM y aquí se sustituye.
+ENTITLEMENTS="$(mktemp -t petnotch-entitlements)"
+trap 'rm -f "$ENTITLEMENTS"' EXIT
+cp scripts/PetNotch.entitlements "$ENTITLEMENTS"
+[ "$CONFIG" != debug ] || plutil -insert 'com\.apple\.security\.get-task-allow' -bool true "$ENTITLEMENTS"
+codesign --force --sign - --options runtime --entitlements "$ENTITLEMENTS" "$APP"
 codesign --verify --strict "$APP"
 echo "Lista: $PWD/$APP ($CONFIG)"

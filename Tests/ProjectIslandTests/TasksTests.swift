@@ -96,11 +96,11 @@ struct TasksIslandTests {
     func line() throws {
         defer { modules.stopAll() }
         let tasks = try #require(modules.module(TasksModule.self))
-        #expect(modules.panels.map(\.id) == ["timer"])
+        #expect(modules.pages == [.focus])
         tasks.show(try notice(.done))
         #expect(island.model.phase == .compact)
         #expect(island.model.layout.frame == CGRect(x: 118, y: 0, width: 244, height: 61))
-        #expect(modules.panels.map(\.id) == ["tasks", "timer"])
+        #expect(modules.pages == [.now, .focus] && modules.panels(on: .now).map(\.id) == ["tasks"])
         #expect(cues.all == [.celebrate])
         tasks.show(try notice(.failed))
         #expect(cues.all == [.celebrate, .startle])

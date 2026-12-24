@@ -18,11 +18,15 @@ public struct Activity: Sendable, Equatable, Identifiable {
     public let priority: Priority
     /// Tiempo en pantalla. `nil`: hasta que el módulo la retire.
     public let duration: Duration?
+    /// Si no hay nadie delante, no caduca: sale cuando la isla se vuelva a ver. Para lo que importa
+    /// aunque llegue tarde, como un recordatorio.
+    public let waitsToBeSeen: Bool
 
-    public init(id: String, module: String, priority: Priority, duration: Duration?) {
+    public init(id: String, module: String, priority: Priority, duration: Duration?, waitsToBeSeen: Bool = false) {
         self.id = id
         self.module = module
         self.priority = priority
         self.duration = duration
+        self.waitsToBeSeen = waitsToBeSeen
     }
 }

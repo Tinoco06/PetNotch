@@ -30,7 +30,7 @@ La isla es **negra en ambos modos**, igual que el hardware. Su contenido usa sie
 | Reposo | Notch − 4 pt | Notch − 2 pt | 10 pt | Nada |
 | Compacto | Notch + 36 pt a la izquierda y 60 a la derecha | Notch + 1 pt | 10 pt | Un icono a la izquierda, un dato a la derecha |
 | Vistazo | Notch + 30 pt por lado, o lo que midan las alas | Notch + 28 pt | 16 pt | La batería y el tiempo que queda, en una línea |
-| Expandido | 380 pt | 40 pt + 60 por tarjeta | 24 pt | Una tarjeta por módulo |
+| Expandido | 380 pt | 40 pt + 60 por tarjeta | 24 pt | Una tarjeta por módulo de la página elegida. A la izquierda del notch, las páginas; a la derecha, el modo concentración y Ajustes |
 
 - En reposo queda 2 pt por dentro del notch a los lados y por abajo (`idleInset`), para no asomar nunca. Los demás estados parten del notch completo.
 - El ala izquierda va corta porque puede tapar menús de la app activa, y no hay forma de saber dónde acaban.
@@ -45,7 +45,7 @@ La isla es **negra en ambos modos**, igual que el hardware. Su contenido usa sie
 | Pasar por el notch | Nada |
 | Quedarse 0,25 s | Vistazo |
 | Clic | Panel abierto |
-| Salir | Se cierra a los 0,30 s. Con el panel abierto hay 8 pt de margen |
+| Salir | Se cierra a los 0,30 s. Con el panel abierto hay 8 pt de margen. Mientras se escribe, no |
 
 La isla responde también en la primera fila de la pantalla, que es donde el cursor suele acabar.
 
@@ -54,11 +54,18 @@ La isla responde también en la primera fila de la pantalla, que es donde el cur
 | Contexto | Compacto | Expandido |
 |---|---|---|
 | Tarea | Una línea bajo el notch, con la forma del vistazo: icono, nombre y qué ha pasado. Contorno de 1,5 pt y resplandor suave en verde, rojo o naranja, que se desvanecen hacia arriba. Sin sonido. 6 s, o 10 si espera | El último aviso, cuántos más hay, ir a su app y borrar |
-| Temporizador | Reloj naranja · minutos, y segundos en el último | Parado, cuatro tiempos. En marcha, lo que falta, a qué hora acaba, +5 min, pausa y cancelar |
+| Temporizador | Reloj naranja · minutos, y segundos en el último | Parado, cuatro tiempos y el cronómetro. En marcha, lo que falta, a qué hora acaba, +5 min, pausa y cancelar |
 | Fin del temporizador | Campana amarilla · "¡Listo!", 15 s | Igual que parado |
-| Cargador | Rayo verde · porcentaje, 3 s | Porcentaje y tiempo, si se conoce |
+| Cronómetro | Reloj naranja · segundos en el primer minuto, y luego minutos | Lo que lleva, pausa y cancelar |
+| Grabación | Punto rojo · segundos en el primer minuto, y luego minutos. Al acabar, una línea con contorno verde, o rojo si ha fallado, 6 s | Interruptores del sonido y de la voz, enseñar el último vídeo y grabar. En marcha, el tiempo y parar |
+| Pomodoro | Diana naranja al trabajar, taza menta al descansar · minutos | Lo que falta, la ronda, pausa, saltar y parar |
+| Fin de una fase | Una línea bajo el notch, con contorno del color de lo que toca ahora. 15 s | La siguiente, a la espera |
+| Cargador | Antes, una barra verde de 4 pt sube por el borde izquierdo desde la esquina de abajo y entra en el notch: 0,9 s en llegar y 0,55 en vaciarse. Luego, rayo verde · porcentaje, con contorno verde, 3 s. El rayo recibe la luz: destello blanco, una onda y dos latidos | Porcentaje y tiempo, si se conoce |
 | Batería baja | Batería roja · porcentaje, 4 s | Igual |
-| Música (F7) | Carátula · ecualizador | Carátula, título, artista, controles |
+| Recordatorio | Una línea bajo el notch: campana y texto, con contorno amarillo. 20 s | El que ha sonado, para posponer o dar por hecho; si no, el siguiente. Al escribir, lo que se ha entendido en amarillo o, sin hora, tres para elegir |
+| Calendario | — | El mes a la izquierda, con hoy en rojo. A la derecha, la fecha y hasta tres ciudades. Ocupa tres filas |
+| Canción nueva | Una línea bajo el notch: carátula, título y artista si cabe, con contorno rosa. 5 s | Carátula, título, artista y tres botones. Sin permiso, "Permitir…" |
+| Modo concentración, con el atajo | Luna · "Activado" o "Desactivado", 2 s | La luna de la cabecera |
 | Archivos (F8) | Bandeja · cantidad | Miniaturas arrastrables |
 
 ## Movimiento
@@ -100,6 +107,13 @@ Los botones son propios porque los controles del sistema se ven apagados en una 
 | Texto principal / secundario | Blanco / blanco al 60 % (`islandSecondary`: el del sistema no se aclara con Aumentar contraste) |
 | Cargador conectado | Verde del sistema |
 | Batería baja | Rojo del sistema |
+| Temporizador y trabajo | Naranja |
+| Descanso | Menta |
+| Recordatorios | Amarillo |
+| Música | Rosa |
+| Modo concentración | Índigo |
+| Hoy, en el calendario | Rojo |
+| Grabando | Rojo |
 
 El color nunca es la única señal: siempre acompaña a un icono o texto.
 
@@ -124,5 +138,6 @@ Zona pulsable mínima de 28 pt de alto en el panel expandido.
 
 - Mostrar algo en reposo "para que se vea que funciona".
 - Más de dos elementos en compacto.
+- Un dato cortado a una letra. O cabe, o no sale.
 - Avisos que se repiten.
 - Sombras alrededor del notch en compacto.
