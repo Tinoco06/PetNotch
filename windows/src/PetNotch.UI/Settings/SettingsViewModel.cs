@@ -40,6 +40,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         _text.Changed -= Rebuild;
         Selected = null;
+        // Pages do not announce changes, so WPF watches them in a way that would keep them for a while after the window is closed.
+        Pages = [];
     }
 
     partial void OnSelectedChanged(SettingsPage? value) => Visit();

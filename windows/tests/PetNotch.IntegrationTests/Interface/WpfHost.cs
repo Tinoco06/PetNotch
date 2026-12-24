@@ -80,6 +80,9 @@ public sealed partial class WpfHost : IDisposable
     }
 }
 
-/// <summary>They run one after another, because they share a thread and a theme.</summary>
-[CollectionDefinition(nameof(WpfHost))]
+/// <summary>
+/// They run one after another, because they share a thread and a theme, and with nothing else at the same time,
+/// because one of them measures the memory of the whole process.
+/// </summary>
+[CollectionDefinition(nameof(WpfHost), DisableParallelization = true)]
 public sealed class InterfaceTests : ICollectionFixture<WpfHost>;

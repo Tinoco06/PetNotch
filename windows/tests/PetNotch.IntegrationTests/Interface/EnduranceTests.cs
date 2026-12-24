@@ -1,4 +1,5 @@
 using PetNotch.Core.Settings;
+using PetNotch.UI.Settings;
 
 namespace PetNotch.Tests;
 
@@ -7,23 +8,34 @@ namespace PetNotch.Tests;
 public sealed class EnduranceTests(WpfHost host)
 {
     private const int WarmUp = 3, Rounds = 12;
-    private const long AllowedPerRound = 40_000;
+    private const long AllowedPerRound = 10_000;
 
     [Fact]
     public void A_lot_of_use_does_not_pile_up_memory() => host.Run(scene =>
     {
         scene.Fill();
-        var closed = new List<WeakReference>();
-        long before = 0;
+        var memory = new List<long>();
         for (var round = 0; round < Rounds; round++)
         {
-            if (round == WarmUp) before = MemoryInUse();
             UseEverything(scene, round);
-            closed.AddRange([new(scene.SettingsWindow), new(scene.SettingsWindow!.DataContext)]);
+            // WPF only cleans its own lists some time after a collection, so there is one in every round.
+            memory.Add(MemoryInUse());
         }
-        Assert.InRange((MemoryInUse() - before) / (Rounds - WarmUp), long.MinValue, AllowedPerRound);
-        // This test itself still holds the last window.
-        Assert.Equal(2, closed.Count(reference => reference.IsAlive));
+        var perRound = (memory[^1] - memory[WarmUp - 1]) / (Rounds - WarmUp);
+        var report = $"{perRound} bytes more in each round: {string.Join(", ", memory)}";
+        TestContext.Current.TestOutputHelper?.WriteLine(report);
+        Assert.True(perRound <= AllowedPerRound, report);
+    });
+
+    [Fact]
+    public void Nothing_of_the_settings_stays_when_they_are_closed() => host.Run(scene =>
+    {
+        scene.Fill();
+        var parts = OpenAndCloseSettings(scene);
+        // The scene remembers the last window, so there has to be another one.
+        scene.OpenSettings("General");
+        Collect();
+        Assert.Empty(parts.Select(part => part.Target?.GetType().Name).OfType<string>());
     });
 
     private static void UseEverything(Scene scene, int round)
@@ -47,13 +59,29 @@ public sealed class EnduranceTests(WpfHost host)
         scene.Wait(3);
     }
 
+    private static WeakReference[] OpenAndCloseSettings(Scene scene)
+    {
+        scene.OpenSettings("General");
+        var window = scene.SettingsWindow!;
+        var model = (SettingsViewModel)window.DataContext;
+        foreach (var page in model.Pages) scene.OpenSettings(page.Id);
+        WeakReference[] parts = [new(window), new(model), .. model.Pages.Select(page => new WeakReference(page))];
+        window.Close();
+        return parts;
+    }
+
     private static long MemoryInUse()
+    {
+        Collect();
+        return GC.GetTotalMemory(forceFullCollection: true);
+    }
+
+    private static void Collect()
     {
         for (var pass = 0; pass < 3; pass++)
         {
             GC.Collect();
             GC.WaitForPendingFinalizers();
         }
-        return GC.GetTotalMemory(forceFullCollection: true);
     }
 }
