@@ -48,12 +48,16 @@ struct PetStage: Equatable {
         )
     }
 
-    /// - Parameter gap: espacio libre entre el notch y el primer icono de la barra de menús.
-    func zone(gap: CGFloat) -> PetZone {
+    /// - Parameters:
+    ///   - gap: espacio libre entre el notch y el primer icono de la barra de menús.
+    ///   - avoidsWings: si la isla tiene las alas fuera un buen rato.
+    func zone(gap: CGFloat, avoidsWings: Bool = false) -> PetZone {
         PetZone(
             notchWidth: geometry.notch.width,
             left: Limits.left,
             right: min(Limits.right, gap - Limits.iconMargin),
+            leftCover: avoidsWings ? DesignTokens.leadingWing : 0,
+            rightCover: avoidsWings ? DesignTokens.trailingWing : 0,
             petWidth: Int(canvas.width),
             pixel: pixel
         )

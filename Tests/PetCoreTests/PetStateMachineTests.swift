@@ -338,6 +338,60 @@ struct PetSurroundingsTests {
 
 @Suite("Estados para fases futuras")
 struct PetFutureStatesTests {
+    // MARK: Temporizador
+
+    @Test("Con un temporizador se aparta de las alas, se duerme y no despierta hasta que acaba", arguments: 1...20)
+    func quietTime(seed: Int) {
+        var pet = PetSimulation(seed: UInt64(seed))
+        pet.wait(.seconds(seed * 7))
+        pet.send(.quietTime(true))
+        pet.send(.zoneChanged(.winged))
+        pet.wait(.seconds(180))
+        #expect(pet.state == .sleep && pet.machine.deadline == nil)
+        #expect(PetZone.winged.spots.contains { $0.contains(pet.x) })
+        let drawn = pet.actions.count
+        pet.wait(.seconds(3600))
+        #expect(pet.state == .sleep && pet.actions.count == drawn)
+
+        // Un clic la despierta un momento.
+        pet.send(.click)
+        #expect(pet.state == .react)
+        pet.wait(.seconds(30))
+        #expect(pet.state == .sleep)
+
+        pet.send(.quietTime(false))
+        pet.send(.zoneChanged(.real))
+        #expect(pet.send(.celebrate)?.state == .play)
+        pet.wait(.seconds(3600))
+        #expect(pet.actions.count > drawn + 10)
+    }
+
+    @Test("Si se cancela, despierta sola y sin fiesta")
+    func quietTimeCancelled() {
+        var pet = PetSimulation.calm()
+        pet.send(.quietTime(true))
+        pet.waitUntil(.sleep)
+        #expect(pet.send(.quietTime(false)) == nil)
+        pet.wait(.seconds(3))
+        #expect(pet.state == .idle)
+    }
+
+    @Test("Para celebrar sale de casa, pero no si no se la ve o la isla está abierta")
+    func celebrate() {
+        var pet = PetSimulation()
+        pet.goHome()
+        #expect(pet.send(.celebrate)?.state == .walk)
+        pet.step()
+        #expect(pet.state == .play)
+        pet.goHome()
+        pet.send(.visible(false))
+        #expect(pet.send(.celebrate) == nil && pet.state == .hidden)
+        pet.send(.visible(true))
+        pet.waitUntil(.idle)
+        pet.send(.islandOpen(true))
+        #expect(pet.send(.celebrate) == nil)
+    }
+
     @Test("Sin su clip, ni baila ni se deja arrastrar")
     func gated() {
         var pet = PetSimulation.calm()

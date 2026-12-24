@@ -19,17 +19,18 @@ Los de prioridad M están programados. Ninguno se da por cumplido hasta superar 
 | ISL-09 | Presente en todos los Spaces | M | Sin parpadeo al cambiar |
 | ISL-10 | Comportamiento definido en pantalla completa | M | Se oculta, y vuelve sola al salir. Se puede mostrar también ahí, en Ajustes |
 | ISL-11 | Pantallas sin notch | M | La isla se oculta sin errores |
+| ISL-13 | Con las alas fuera, una sola línea con el notch físico | M | No se ve el escalón entre los dos |
 | ISL-12 | Cápsula simulada en pantallas sin notch | D | — |
 
 ## Módulos
 
 | ID | Requisito | Prio. | Criterio de aceptación |
 |---|---|---|---|
-| VOL-01 | Mostrar cambios de volumen y silencio | M | Visible en menos de 100 ms; se retira a los 1,5 s |
-| VOL-02 | Seguir el cambio de salida de audio | M | Funciona al conectar y desconectar auriculares |
-| VOL-03 | Salidas sin control de volumen | M | No se muestra nada |
 | BAT-01 | Avisar al conectar y desconectar el cargador | M | Una vez por evento |
 | BAT-02 | Avisar con batería baja | M | Al cruzar el 20 % y el 10 %, sin repetir |
+| BAT-03 | Decir cuánta batería queda al pasar el cursor | M | Porcentaje y tiempo. Si macOS aún no lo sabe, solo el porcentaje |
+| TIM-01 | Temporizador: empezar, alargar, pausar y cancelar | M | Se ve en el notch mientras corre. Al acabar avisa, suena y la mascota lo celebra |
+| TIM-02 | Que mirarlo no cueste | M | En el notch cambia una vez por minuto, y cada segundo solo en el último. Cumple PERF-01 |
 | MED-01 | Mostrar y controlar Music y Spotify | D | Título, artista, carátula, reproducir, anterior, siguiente |
 | MED-02 | No lanzar apps cerradas | D | Consultar con Music cerrado no lo abre |
 | MED-03 | Permiso denegado | D | Estado claro con acceso a Ajustes; sin insistir |

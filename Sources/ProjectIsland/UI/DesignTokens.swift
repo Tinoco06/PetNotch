@@ -11,8 +11,13 @@ enum DesignTokens {
     /// no hay píxeles. Con 0, asoma.
     static let idleInset: CGFloat = 2
 
+    /// macOS redondea el alto del notch, y el de verdad baja algo más: con 0, las alas acababan un
+    /// píxel antes y se veía el escalón. De más no se nota, porque el borde pasa por debajo del notch.
+    static let compactDrop: CGFloat = 1
+
     static let island = IslandMetrics(
         idleInset: idleInset,
+        compactDrop: compactDrop,
         peekSide: 30,
         peekDrop: 28,
         expandedSize: CGSize(width: 380, height: 160),
@@ -26,6 +31,9 @@ enum DesignTokens {
         iconMargin: 4
     )
 
+    /// El panel abierto crece con cada tarjeta. Con dos mide lo que dice `island`.
+    static func expandedHeight(cards: Int) -> CGFloat { 40 + 60 * CGFloat(max(1, cards)) }
+
     /// Ala izquierda: solo un icono. Puede tapar menús de la app activa, así que va corta.
     static let leadingWing: CGFloat = 36
     /// Ala derecha: el dato.
@@ -37,6 +45,8 @@ enum DesignTokens {
     /// Concéntrico con el panel: su radio menos la separación.
     static let cardRadius: CGFloat = 12
     static let cardFill = Color.white.opacity(0.1)
+    /// Botones dentro de una tarjeta.
+    static let controlFill = Color.white.opacity(0.15)
 
     enum Motion {
         static let showCompact = Animation.spring(duration: 0.35, bounce: 0.15)

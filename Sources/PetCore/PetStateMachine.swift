@@ -21,6 +21,10 @@ public struct PetStateMachine: Sendable {
         /// El cursor se mueve cerca. `offset`: píxeles de arte desde el centro de la mascota.
         case pointerMoved(offset: Int)
         case musicPlaying(Bool)
+        /// El usuario está a lo suyo un rato: en cuanto se queda quieta se duerme, hasta que acabe.
+        case quietTime(Bool)
+        /// Ha terminado algo que esperaba el usuario: se despierta y juega, o sale si estaba escondida.
+        case celebrate
         case grabbed, released
         case activityChanged(PetActivity)
         /// `false` con Reducir movimiento: poses fijas y sin paseos.
@@ -69,6 +73,9 @@ public struct PetStateMachine: Sendable {
     private var isVisible = false
     private var isIslandOpen = false
     private var isMusicPlaying = false
+    private var isQuietTime = false
+    /// Tiene algo que celebrar en cuanto llegue adonde se la vea.
+    private var isCelebrating = false
     private var canMove = true
     /// Qué estaba haciendo al dejar de verse, si era descansar, y hasta cuándo. Al volver sigue
     /// igual, y el tiempo ha seguido contando: si empezara de cero, quien cambia mucho de
@@ -149,6 +156,17 @@ public struct PetStateMachine: Sendable {
             } else if !playing, state == .dance {
                 rest(at: now, x: x)
             }
+        case .quietTime(let quiet):
+            guard quiet != isQuietTime else { break }
+            isQuietTime = quiet
+            // Sin cambiar el dibujo: solo cuánto le queda de sueño.
+            if state == .sleep { deadline = quiet ? nil : now + timing.comeback }
+        case .celebrate:
+            guard isVisible, !isIslandOpen, state.priority < PetState.dragged.priority, state != .hidden || isAtHome else { break }
+            notice(at: now)
+            isCelebrating = true
+            rest(at: now, x: x)
+            restarted = true
         case .grabbed:
             guard state != .hidden, manifest[.dragged] != nil else { break }
             notice(at: now)
@@ -187,6 +205,7 @@ public struct PetStateMachine: Sendable {
     }
 
     private mutating func chooseNext(at now: Instant, x: Int) {
+        if isQuietTime { return fallAsleep(at: now) }
         if let ignoredSince, now - ignoredSince >= timing.sleepAfter * activity.factor { return fallAsleep(at: now) }
 
         let next = personality.next(after: history, activity: activity, canMove: canMove, using: &random)
@@ -211,6 +230,7 @@ public struct PetStateMachine: Sendable {
         if isIslandOpen { return shelter(from: x, at: now) }
         if isMusicPlaying, manifest[.dance] != nil { return begin(.dance, until: nil) }
         guard zone.isSpot(x) else { return walkOut(from: x, at: now) }
+        if isCelebrating { return startPlaying(at: now) }
         begin(.idle, until: now + .seconds(Double.random(in: timing.idle, using: &random)))
     }
 
@@ -293,6 +313,7 @@ public struct PetStateMachine: Sendable {
     }
 
     private mutating func startPlaying(at now: Instant) {
+        isCelebrating = false
         // Vueltas enteras, para no cortarla a mitad de un salto.
         let lap = clipDuration(.play)
         let laps = (Double.random(in: timing.play, using: &random) / (lap / .seconds(1))).rounded()
@@ -301,6 +322,7 @@ public struct PetStateMachine: Sendable {
     }
 
     private mutating func fallAsleep(at now: Instant) {
+        guard !isQuietTime else { return begin(.sleep, until: nil) }
         begin(.sleep, until: now + .seconds(Double.random(in: timing.sleep, using: &random) / activity.factor))
     }
 
@@ -314,6 +336,7 @@ public struct PetStateMachine: Sendable {
     private var isAtHome: Bool { state == .hidden && deadline != nil }
 
     private mutating func hide() {
+        isCelebrating = false
         begin(.hidden, until: nil)
         pointer = nil
     }

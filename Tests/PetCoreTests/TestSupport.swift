@@ -22,6 +22,10 @@ extension PetZone {
     static let real = PetZone(notchWidth: 184, left: 50, right: 132, petWidth: 32, pixel: 1.5)
     /// Un icono nuevo ha dejado 20 pt a la derecha.
     static let narrow = PetZone(notchWidth: 184, left: 50, right: 20, petWidth: 32, pixel: 1.5)
+    /// Con las alas de la isla fuera: 36 pt a la izquierda y 60 a la derecha.
+    static let winged = PetZone(
+        notchWidth: 184, left: 50, right: 132, leftCover: 36, rightCover: 60, petWidth: 32, pixel: 1.5
+    )
     static let none = PetZone(notchWidth: 184, left: 0, right: 0, petWidth: 32, pixel: 1.5)
 }
 

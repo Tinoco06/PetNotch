@@ -1,7 +1,7 @@
 import IslandCore
 import SwiftUI
 
-/// Una función de la isla: volumen, batería, música…
+/// Una función de la isla: batería, temporizador, música…
 ///
 /// Para añadir una basta una carpeta en Modules/ y una línea en `ModuleRegistry.available`. Los
 /// módulos no se importan entre sí ni conocen la ventana.
@@ -33,6 +33,22 @@ struct ModuleDescriptor {
 struct ModuleContext {
     let post: (Activity) -> Void
     let end: (Activity.ID) -> Void
+    /// Cuenta a la mascota lo que pasa. Qué hace con ello lo decide ella.
+    var tellPet: (PetCue) -> Void = { _ in }
+}
+
+/// Lo que un módulo puede contarle a la mascota.
+enum PetCue: Equatable {
+    /// Empieza o termina un rato largo con las alas a la vista. Se aparta de ellas y duerme.
+    case quietTime(Bool)
+    /// Algo que esperaba el usuario ha terminado.
+    case celebrate
+}
+
+/// Los módulos sin avisos solo tienen tarjeta en el panel.
+extension IslandModule {
+    func compactView(for activity: Activity) -> CompactView { CompactView { EmptyView() } trailing: { EmptyView() } }
+    var glance: AnyView? { nil }
 }
 
 /// Un icono a la izquierda del notch y un dato a la derecha.

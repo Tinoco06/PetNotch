@@ -28,9 +28,9 @@ La isla es **negra en ambos modos**, igual que el hardware. Su contenido usa sie
 | Estado | Ancho | Alto | Esquinas inferiores | Contenido |
 |---|---|---|---|---|
 | Reposo | Notch − 4 pt | Notch − 2 pt | 10 pt | Nada |
-| Compacto | Notch + 36 pt a la izquierda y 60 a la derecha | Notch | 10 pt | Un icono a la izquierda, un dato a la derecha |
-| Vistazo | Notch + 30 pt por lado, o lo que midan las alas | Notch + 28 pt | 16 pt | El dato de cada módulo, en una línea |
-| Expandido | 380 pt | 160 pt | 24 pt | Una tarjeta por módulo |
+| Compacto | Notch + 36 pt a la izquierda y 60 a la derecha | Notch + 1 pt | 10 pt | Un icono a la izquierda, un dato a la derecha |
+| Vistazo | Notch + 30 pt por lado, o lo que midan las alas | Notch + 28 pt | 16 pt | La batería y el tiempo que queda, en una línea |
+| Expandido | 380 pt | 40 pt + 60 por tarjeta | 24 pt | Una tarjeta por módulo |
 
 - En reposo queda 2 pt por dentro del notch a los lados y por abajo (`idleInset`), para no asomar nunca. Los demás estados parten del notch completo.
 - El ala izquierda va corta porque puede tapar menús de la app activa, y no hay forma de saber dónde acaban.
@@ -53,9 +53,8 @@ La isla responde también en la primera fila de la pantalla, que es donde el cur
 
 | Contexto | Compacto | Expandido |
 |---|---|---|
-| Volumen | Altavoz · barra, 1,5 s | Salida en uso, botón de silencio y barra que se arrastra |
-| Silencio | Altavoz tachado · "Silencio" | Igual, con la barra atenuada |
-| Salida sin volumen | — | "… no permite ajustar el volumen" |
+| Temporizador | Reloj naranja · minutos, y segundos en el último | Parado, cuatro tiempos. En marcha, lo que falta, a qué hora acaba, +5 min, pausa y cancelar |
+| Fin del temporizador | Campana amarilla · "¡Listo!", 15 s | Igual que parado |
 | Cargador | Rayo verde · porcentaje, 3 s | Porcentaje y tiempo, si se conoce |
 | Batería baja | Batería roja · porcentaje, 4 s | Igual |
 | Música (F7) | Carátula · ecualizador | Carátula, título, artista, controles |
@@ -82,7 +81,7 @@ Por ahora no se usa. Sobre negro el efecto es muy sutil, y solo se puede juzgar 
 - Solo en las tarjetas del panel y sus controles, agrupados en un `GlassEffectContainer`.
 - Nunca cristal sobre cristal, ni en la franja del notch.
 
-La barra de volumen es propia porque los controles del sistema se ven apagados en una ventana que nunca es la principal.
+Los botones son propios porque los controles del sistema se ven apagados en una ventana que nunca es la principal.
 
 ## Tipografía e iconos
 
@@ -112,7 +111,7 @@ El color nunca es la única señal: siempre acompaña a un icono o texto.
 | Aumentar contraste | Borde de 1 pt en blanco al 40 %; texto secundario al 80 % |
 | VoiceOver | Cada control con etiqueta y valor, y una acción para abrir y cerrar sin cursor. A Milo no lo anuncia: es un adorno |
 
-Zona pulsable mínima de 28 pt de alto en el panel expandido, también en la barra de volumen.
+Zona pulsable mínima de 28 pt de alto en el panel expandido.
 
 ## Milo junto a la isla
 

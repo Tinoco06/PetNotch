@@ -120,7 +120,7 @@ private struct IslandContentView: View {
                 .padding(.horizontal, DesignTokens.panelPadding + model.layout.topRadius)
                 .padding(.top, model.notch.height + 4)
                 .padding(.bottom, DesignTokens.panelPadding)
-                .frame(height: DesignTokens.island.expandedSize.height)
+                .frame(height: DesignTokens.expandedHeight(cards: items.count))
                 .transition(.islandContent)
             }
         }

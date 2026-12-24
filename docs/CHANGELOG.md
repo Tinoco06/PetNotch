@@ -2,6 +2,27 @@
 
 Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arriba. El detalle de la última sesión está en [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md).
 
+## Temporizador y tiempo de batería · 2026-12-23
+
+### Cambia
+
+- **Tiempo de batería al pasar el cursor:** "78 % · quedan 6 h 20 min", o lo que falta para llenarse.
+- **Temporizador.** Se empieza en el panel, con 5, 10, 25 o 45 minutos. Se puede alargar, pausar y cancelar. Mientras corre se ve en el notch, y al acabar avisa y suena.
+- **La mascota participa:** se aparta de la isla, duerme mientras corre y lo celebra al terminar.
+- **Sin volumen.** macOS ya enseña el suyo y salían dos avisos. Se retira también del panel y de Ajustes.
+- **Una sola línea con el notch.** Con las alas fuera se veía un escalón de un píxel por abajo. Ahora la isla baja 1 pt más.
+- El panel crece con cada tarjeta.
+
+### Pruebas y resultados
+
+- 213 pruebas automáticas en 37 grupos. Pasan todas, en debug y en release.
+- Consumo con un temporizador en marcha y sin mascota, 25 s: 0,011 % de CPU y 0,2 despertares/s. La primera versión gastaba un 1,127 % y no se publicó: [por qué](TECHNICAL_RESEARCH.md#10-consumo-reducido).
+
+### Límites
+
+- El temporizador vive en memoria: si se cierra la app, se pierde.
+- Mientras corre, la isla tapa 36 pt a la izquierda del notch, donde algunas apps con muchos menús llegan.
+
 ## Icono, dos idiomas y dos arreglos · 2026-12-23
 
 ### Cambia

@@ -2,7 +2,7 @@
 import IslandCore
 import SwiftUI
 
-/// Enseña los estados de la isla sin cursor y sin tocar el volumen ni la batería reales.
+/// Enseña los estados de la isla sin cursor y sin tocar la batería real.
 /// `scripts/run.sh debug -Demo recorrido`
 final class Demo {
     enum Mode: String {
@@ -12,6 +12,8 @@ final class Demo {
         case compacto, vistazo, abierta
         /// Abre y cierra sin parar, para medir las transiciones.
         case ciclo
+        /// Temporizador de 20 segundos: cuenta atrás, final y mascota.
+        case temporizador
     }
 
     private let island: IslandController
@@ -29,8 +31,9 @@ final class Demo {
             try? await Task.sleep(for: .seconds(1))
             switch mode {
             case .compacto:
-                island.post(Activity(id: "volume", module: "volume", priority: .ongoing, duration: nil))
+                startTimer(.seconds(25 * 60))
             case .vistazo:
+                startTimer(.seconds(25 * 60))
                 island.send(.pointer(inside: true))
             case .abierta:
                 island.send(.click)
@@ -41,23 +44,24 @@ final class Demo {
                     island.send(.dismiss)
                     try? await Task.sleep(for: .seconds(1))
                 }
+            case .temporizador:
+                startTimer(.seconds(20))
             case .recorrido:
                 while !Task.isCancelled { await tour() }
             }
         }
     }
 
+    private func startTimer(_ duration: Duration) {
+        modules.module(TimerModule.self)?.model.change { $0.start(for: duration, at: $1) }
+    }
+
     private func tour() async {
         func pause(_ seconds: Double = 3) async { try? await Task.sleep(for: .seconds(seconds)) }
-        let volume = modules.module(VolumeModule.self), battery = modules.module(BatteryModule.self)
+        let battery = modules.module(BatteryModule.self)
 
-        for level in stride(from: 0.2, through: 0.8, by: 0.1) {
-            volume?.simulate(VolumeReading(level: level, isMuted: false))
-            await pause(0.15)
-        }
-        await pause()
-        volume?.simulate(VolumeReading(level: 0.8, isMuted: true))
-        await pause()
+        startTimer(.seconds(5))
+        await pause(8)
         for (percent, plugged) in [(81, false), (81, true), (81, false), (20, false), (10, false)] {
             battery?.show(BatteryReading(percent: percent, isPluggedIn: plugged, isCharging: plugged, minutesLeft: 95))
             await pause(4.5)

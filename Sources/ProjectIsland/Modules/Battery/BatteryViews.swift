@@ -32,6 +32,13 @@ extension BatteryReading {
         return time.map { String(localized: "On battery · \($0) left") } ?? String(localized: "On battery")
     }
 
+    /// Para el vistazo. `nil` si no se sabe cuánto queda.
+    var summary: String? {
+        minutesLeft.map(Self.duration).map {
+            isPluggedIn ? String(localized: "\(text) · full in \($0)") : String(localized: "\(text) · \($0) left")
+        }
+    }
+
     /// "1 h 20 min", "45 min" o "2 h".
     static func duration(minutes: Int) -> String {
         let hours = minutes / 60, rest = minutes % 60
@@ -70,7 +77,14 @@ struct BatteryGlance: View {
     var body: some View {
         HStack(spacing: 5) {
             BatteryIcon(model: model)
-            BatteryPercent(model: model)
+            if let summary = model.reading.summary {
+                Text(summary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .foregroundStyle(model.reading.isLow ? .red : .white)
+            } else {
+                BatteryPercent(model: model)
+            }
         }
     }
 }

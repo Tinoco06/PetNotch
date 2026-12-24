@@ -15,9 +15,13 @@ public struct PetZone: Sendable, Equatable {
 
     /// - Parameters:
     ///   - notchWidth, left, right: ancho del notch y espacio libre a cada lado, en puntos.
+    ///   - leftCover, rightCover: lo que tapan las alas de la isla a cada lado, en puntos. Es como si el
+    ///     notch fuera más ancho: ahí se puede esconder, pero no pararse.
     ///   - petWidth: ancho del lienzo, en píxeles de arte.
     ///   - pixel: puntos que mide un píxel de arte.
-    public init(notchWidth: Double, left: Double, right: Double, petWidth: Int, pixel: Double) {
+    public init(
+        notchWidth: Double, left: Double, right: Double, leftCover: Double = 0, rightCover: Double = 0, petWidth: Int, pixel: Double
+    ) {
         let notchHalf = notchWidth / 2 / pixel
         let petHalf = Double(petWidth) / 2
         let left = max(0, left / pixel), right = max(0, right / pixel)
@@ -34,13 +38,15 @@ public struct PetZone: Sendable, Equatable {
         range = min(lower, 0)...max(upper, 0)
 
         let hidden = Int((notchHalf - petHalf).rounded(.down))
-        behindNotch = -hidden...hidden
+        let leftCover = leftCover / pixel, rightCover = rightCover / pixel
+        behindNotch = -(hidden + Int(leftCover))...(hidden + Int(rightCover))
 
         // Donde no cabe entera, no se para.
-        let clear = Int((notchHalf + petHalf).rounded(.up))
+        let clearLeft = Int((notchHalf + leftCover + petHalf).rounded(.up))
+        let clearRight = Int((notchHalf + rightCover + petHalf).rounded(.up))
         var spots: [ClosedRange<Int>] = []
-        if range.lowerBound <= -clear { spots.append(range.lowerBound ... -clear) }
-        if range.upperBound >= clear { spots.append(clear...range.upperBound) }
+        if range.lowerBound <= -clearLeft { spots.append(range.lowerBound ... -clearLeft) }
+        if range.upperBound >= clearRight { spots.append(clearRight...range.upperBound) }
         self.spots = spots
     }
 

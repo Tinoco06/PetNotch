@@ -4,6 +4,8 @@ import CoreGraphics
 public struct IslandMetrics: Sendable, Equatable {
     /// En reposo, cuánto queda por dentro del notch a los lados y por abajo.
     public var idleInset: CGFloat
+    /// Con las alas fuera, cuánto baja por debajo del notch para que se vea una sola línea.
+    public var compactDrop: CGFloat
     /// Cuánto asoma el vistazo a cada lado del notch.
     public var peekSide: CGFloat
     /// Cuánto baja el vistazo por debajo del notch.
@@ -23,11 +25,12 @@ public struct IslandMetrics: Sendable, Equatable {
     public var iconMargin: CGFloat
 
     public init(
-        idleInset: CGFloat, peekSide: CGFloat, peekDrop: CGFloat, expandedSize: CGSize, pointerSlack: CGFloat,
+        idleInset: CGFloat, compactDrop: CGFloat, peekSide: CGFloat, peekDrop: CGFloat, expandedSize: CGSize, pointerSlack: CGFloat,
         idleRadius: CGFloat, compactRadius: CGFloat, peekRadius: CGFloat, expandedRadius: CGFloat,
         topRadius: CGFloat, iconMargin: CGFloat
     ) {
         self.idleInset = idleInset
+        self.compactDrop = compactDrop
         self.peekSide = peekSide
         self.peekDrop = peekDrop
         self.expandedSize = expandedSize
@@ -90,7 +93,7 @@ public struct IslandLayout: Sendable, Equatable {
             bottomRadius = metrics.idleRadius
             showsTrailing = false
         case .compact:
-            frame = Self.extending(notch, by: wings, down: 0)
+            frame = Self.extending(notch, by: wings, down: metrics.compactDrop)
             pointerRegion = frame
             topRadius = metrics.topRadius
             bottomRadius = metrics.compactRadius

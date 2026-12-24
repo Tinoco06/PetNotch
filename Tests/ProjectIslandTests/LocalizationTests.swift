@@ -7,7 +7,7 @@ struct LocalizationTests {
     private static let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../..").standardizedFileURL
 
     /// Lo que va detrás de esto no se lee en pantalla, o no se traduce.
-    private static let notShown: Set<Substring> = ["verbatim: ", "systemImage: ", "id: ", "keyEquivalent: "]
+    private static let notShown: Set<Substring> = ["verbatim: ", "systemImage: ", "symbol: ", "id: ", "keyEquivalent: "]
 
     private func translations() throws -> [String: String] {
         let file = Self.root.appending(path: "Resources/es.lproj/Localizable.strings")

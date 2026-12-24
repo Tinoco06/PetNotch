@@ -6,7 +6,7 @@ Estados: **Pendiente**, **Superada** o **Fallida**, con la fecha y lo observado.
 
 Los comandos se ejecutan desde la carpeta del proyecto. `./scripts/run.sh`, sin nada más, vuelve a dejar la app normal.
 
-**Si solo tienes diez minutos**, en este orden: V1.1, V2.1, V2.2, V3.1, V4.1, V4.2 y V5.2. Son las que pueden cambiar el diseño.
+**Si solo tienes diez minutos**, en este orden: V1.1, V2.1, V2.2, V3.8, V4.1, V4.2 y V5.2. Son las que pueden cambiar el diseño.
 
 ## F0 · Base
 
@@ -102,9 +102,9 @@ El spike S1 está resuelto: la isla y Milo se ocultan solos. El registro lo conf
 
 **2026-12-23:** el usuario confirma que la isla no se ve a pantalla completa, tampoco al pasar de una app a otra, y pide poder mostrarla.
 
-4. Con la app normal, activa en Ajustes "Mostrar a pantalla completa" y vuelve a la app a pantalla completa. Cambia el volumen y espera a que salga la mascota.
+4. Con la app normal, activa en Ajustes "Mostrar a pantalla completa" y vuelve a la app a pantalla completa. Conecta el cargador y espera a que salga la mascota.
 
-**Debe pasar:** el aviso de volumen sale con su barra y la mascota pasea por los dos lados. Al desactivarlo, desaparecen de ahí.
+**Debe pasar:** el aviso del cargador sale con su porcentaje y la mascota pasea por los dos lados. Al desactivarlo, desaparecen de ahí.
 
 ### V1.7 · Spaces y Mission Control · Pendiente
 
@@ -153,9 +153,9 @@ Solo si tienes uno. Si no, se queda pendiente: no se da por bueno. Con las guía
 
 **Debe pasar:** la línea no se mueve.
 
-3. Con la barra oculta y el cursor lejos de ella, sube y baja el volumen con el teclado.
+3. Con la barra oculta, pon un temporizador y aleja el cursor.
 
-**Debe pasar:** el aviso sale completo, con el icono a la izquierda y la barra de nivel a la derecha. Antes salía sin la barra.
+**Debe pasar:** se ve completo, con el reloj a la izquierda y los minutos a la derecha.
 
 ### V1.11 · Sesión bloqueada · Pendiente
 
@@ -170,7 +170,7 @@ Solo si tienes uno. Si no, se queda pendiente: no se da por bueno. Con las guía
 
 `./scripts/run.sh debug -Demo recorrido`
 
-Pasa solo por todos los estados, sin tocar el volumen ni la batería reales: volumen, silencio, cargador, batería baja al 20 % y al 10 %, vistazo y panel abierto. Tarda unos 40 segundos y vuelve a empezar.
+Pasa solo por todos los estados, sin tocar la batería real: temporizador, cargador, batería baja al 20 % y al 10 %, vistazo y panel abierto. Tarda unos 40 segundos y vuelve a empezar.
 
 **Debe pasar:** la isla crece desde el notch sin tirones ni saltos, su negro se confunde con el del notch, el notch no tapa ningún texto y la parte derecha no cubre iconos de la barra de menús.
 
@@ -213,27 +213,9 @@ Entra, haz clic y sal del notch lo más rápido que puedas durante 15 segundos.
 
 **Anota** cuál se ve mejor. La actual es A: tarjetas grises sobre negro.
 
-## F3 · Volumen y batería
+## F3 · Batería y temporizador
 
-### V3.1 · Volumen · Pendiente
-
-1. `./scripts/run.sh`
-2. Sube y baja el volumen con el teclado. Silencia y vuelve a activar.
-3. Abre el panel y arrastra la barra de volumen.
-
-**Debe pasar:** el indicador aparece al instante, sigue al volumen y se va al segundo y medio. La barra cambia el volumen de verdad al primer intento.
-
-### V3.2 · Cambio de salida · Pendiente
-
-Conecta y desconecta unos auriculares, y cambia el volumen con cada salida.
-
-**Debe pasar:** siempre muestra el volumen de la salida actual, y el panel dice cuál es. Conectarlos, sin más, no enseña nada.
-
-### V3.3 · Salida sin volumen · Pendiente
-
-Solo si tienes un monitor o interfaz de audio que no deje ajustar el volumen desde el Mac. Elígelo como salida y pulsa las teclas de volumen.
-
-**Debe pasar:** no aparece nada, y el panel dice que esa salida no permite ajustarlo.
+V3.1 a V3.3 eran del volumen, que se retiró el 2026-12-23.
 
 ### V3.4 · Cargador · Pendiente
 
@@ -249,9 +231,27 @@ Cuando la batería baje del 20 % y del 10 % sin cargador.
 
 ### V3.6 · Apagar módulos · Pendiente
 
-En el icono de la barra de menús, quita la marca de Volumen. Cambia el volumen y abre el panel. Vuelve a ponerla. Haz lo mismo con Batería.
+En el icono de la barra de menús, quita la marca de Timer (Temporizador) y abre el panel. Vuelve a ponerla. Haz lo mismo con Battery (Batería).
 
 **Debe pasar:** el módulo apagado no aparece en ningún sitio, y sigue apagado al cerrar y abrir la app.
+
+### V3.7 · Tiempo de batería · Pendiente
+
+Deja el cursor quieto sobre el notch, sin cargador y con él.
+
+**Debe pasar:** dice el porcentaje y cuánto queda, o cuánto falta para llenarse, y cabe entero. Tras conectar o quitar el cargador puede salir solo el porcentaje un rato: macOS lo está calculando.
+
+### V3.8 · Temporizador · Pendiente
+
+1. `./scripts/run.sh release`. Abre el panel y elige 5 min. Prueba +5 min, la pausa y la X.
+2. Con uno en marcha, saca el cursor y mira el notch y a la mascota.
+3. Para ver el final sin esperar: `./scripts/run.sh debug -Demo temporizador`. Dura 20 segundos y suena.
+
+**Debe pasar:** la isla enseña un reloj naranja y los minutos, y en el último los segundos. La mascota se aparta, nunca queda a medias tras la isla, y se duerme. Al acabar suena, sale "Done" ("¡Listo!" en español) sin que la isla se cierre antes, y la mascota sale a jugar.
+
+**2026-12-23:** al usuario le gusta cómo funciona. Vio un escalón de un píxel entre el notch y la isla, por abajo: ahora baja 1 pt más. Falta que mire si ya es una sola línea.
+
+**Anota** si te molesta que tape los menús de la app a la izquierda del notch (36 pt) mientras corre.
 
 ## F4 · Milo visible
 

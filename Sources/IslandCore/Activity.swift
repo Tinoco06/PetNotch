@@ -2,9 +2,9 @@
 public struct Activity: Sendable, Equatable, Identifiable {
     /// De menor a mayor.
     public enum Priority: Int, Sendable, Comparable, CaseIterable {
-        /// Sigue ahí mientras dure: música sonando.
+        /// Sigue ahí mientras dure: un temporizador.
         case ongoing
-        /// Aparece y se va: un cambio de volumen.
+        /// Aparece y se va: el cargador, al conectarlo.
         case transient
         /// Se impone a lo demás: batería al 10 %.
         case critical

@@ -249,7 +249,7 @@ La isla real confirma la tabla: abrirla y cerrarla sin parar, una vez por segund
 
 ### Volumen — Oficial
 
-CoreAudio, `AudioObjectAddPropertyListenerBlock`. Sin sondeo ni permisos. Lectura, escritura y registro del observador funcionaron. [V] No se ha cambiado el volumen para ver llegar el evento: es la prueba V3.1.
+CoreAudio, `AudioObjectAddPropertyListenerBlock`. Sin sondeo ni permisos. Lectura, escritura y registro del observador funcionaron. [V] El usuario lo vio llegar con las teclas el 2026-12-23. La app ya no lo usa (D-25).
 
 - Propiedades: `kAudioHardwareServiceDeviceProperty_VirtualMainVolume` y `kAudioDevicePropertyMute`.
 - Observar también `kAudioHardwarePropertyDefaultOutputDevice` y **volver a registrar** al cambiar de salida.
@@ -343,6 +343,8 @@ Qué señal llega en cada caso [V]:
 | Sesión bloqueada | Deja de ser visible a los 0,3 s | — |
 | App a pantalla completa | Deja de ser visible | `isOnActiveSpace` pasa a `false` |
 | Pantalla apagada sin bloqueo | **No cambia** | `NSWorkspace.screensDidSleepNotification` |
+
+**`TimelineView` tampoco sirve para un texto que cambia una vez por minuto.** Con un calendario propio, con un instante por cambio, la isla gastaba un 1,127 % de CPU y despertaba 20,2 veces por segundo. Con una tarea que duerme hasta el siguiente cambio, 0,011 % y 0,2. Sin temporizador, 0,017 % y 0,2. Tandas de 20 y 25 s, en `measure` y sin mascota. [V]
 
 Con la barra de menús a la vista, la lista de ventanas incluye la suya: capa 24, dueño "Window Server", a lo ancho de la pantalla y 34 pt de alto. [V] Cuando se oculta sola debería faltar o quedar fuera de la pantalla. [H] Se comprueba con V1.10.
 

@@ -41,6 +41,17 @@ struct PetZoneTests {
         #expect(zone.range.contains(0))
     }
 
+    @Test("Con las alas fuera se para más allá de ellas, y solo si cabe")
+    func wings() {
+        #expect(PetZone.winged.range == PetZone.real.range)
+        #expect(PetZone.winged.spots == [118...133])
+        #expect(edges(118, petWidth: 32, pixel: 1.5).left >= 92 + 60)
+        for right in stride(from: 0.0, through: 107, by: 7) {
+            let zone = PetZone(notchWidth: 184, left: 50, right: right, leftCover: 36, rightCover: 60, petWidth: 32, pixel: 1.5)
+            #expect(zone.spots.isEmpty)
+        }
+    }
+
     @Test("Un notch más estrecho que ella no la esconde, así que no sale")
     func narrowNotch() {
         #expect(PetZone(notchWidth: 40, left: 50, right: 140, petWidth: 32, pixel: 1.5).spots.isEmpty)

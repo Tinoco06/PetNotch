@@ -161,14 +161,19 @@ final class IslandController: NSObject {
         let wings = compact == nil
             ? IslandWings.none
             : IslandWings(leading: DesignTokens.leadingWing, trailing: DesignTokens.trailingWing)
+        let content = content(for: phase, compact: compact)
+        var metrics = DesignTokens.island
+        if case .expanded(let cards) = content, !cards.isEmpty {
+            metrics.expandedSize.height = DesignTokens.expandedHeight(cards: cards.count)
+        }
         let layout = IslandLayout(
-            phase: phase, notch: model.notch, wings: wings, trailingGap: trailingGap, metrics: DesignTokens.island
+            phase: phase, notch: model.notch, wings: wings, trailingGap: trailingGap, metrics: metrics
         )
 
         withAnimation(animation) {
             model.phase = phase
             model.layout = layout
-            model.content = content(for: phase, compact: compact)
+            model.content = content
         }
 
         pointer.region = followsPointer && phase != .hidden ? layout.pointerRegion : nil

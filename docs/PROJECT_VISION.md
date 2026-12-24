@@ -28,7 +28,7 @@ Uso personal en un MacBook Air 15" M5 como primer objetivo. Será de código abi
 ## Alcance del MVP
 
 - Isla integrada en el notch con estados compacto, vistazo y expandido.
-- Módulos de volumen y batería.
+- Módulos de batería y temporizador.
 - Milo con cinco estados: IDLE, WALK, PLAY, REACT y SLEEP. Al abrir la isla, corre a esconderse.
 - Ajustes: módulos, mascota, actividad y arranque automático.
 - **Cero permisos de privacidad.**

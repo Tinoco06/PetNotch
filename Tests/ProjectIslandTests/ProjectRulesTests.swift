@@ -7,7 +7,7 @@ struct ProjectRulesTests {
     static let forbidden: [(pattern: String, reason: String)] = [
         ("ignoresMouseEvents\\s*=", "anula el paso de clics de toda la ventana"),
         ("Bundle\\.module", "se cierra con error en otros Mac"),
-        ("TimelineView\\(\\.animation", "despierta la CPU 96 veces por segundo"),
+        ("TimelineView\\(", "despierta la CPU de 20 a 96 veces por segundo, aunque se le den los instantes"),
         ("\\.onHover", "no detecta la salida del cursor en una ventana en parte transparente"),
         ("addGlobalMonitorForEvents", "captura eventos de otras apps"),
         ("CGEvent\\.tapCreate|CGEventTapCreate", "exige permiso de Accesibilidad"),

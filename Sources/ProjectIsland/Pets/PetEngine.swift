@@ -25,6 +25,9 @@ final class PetEngine: NSObject {
     private lazy var interaction = PetInteractionManager(view: view, pixel: stage.pixel) { [weak self] in self?.send($0) }
     private lazy var alarm = Alarm { [weak self] in self?.alarmRang() }
     private var isVisible = false
+    /// El último hueco medido hasta los iconos.
+    private var gap: CGFloat
+    private var isQuietTime = false
     /// Cuándo se para, si no vuelve a verse antes.
     private var pauseAt: ContinuousClock.Instant?
     /// Desde cuándo se pueden mirar los iconos, y cuándo hay que hacerlo.
@@ -70,6 +73,7 @@ final class PetEngine: NSObject {
         self.sight = sight
         let measure = measureGap ?? { [panel] in MenuBarGap.measure(beside: stage.geometry, for: panel) }
         self.measureGap = measure
+        gap = measure()
 
         panel.contentView = view
         panel.setFrame(stage.window, display: false)
@@ -84,7 +88,7 @@ final class PetEngine: NSObject {
         }
         #endif
         machine = PetStateMachine(
-            manifest: sprites.manifest, zone: stage.zone(gap: measure()),
+            manifest: sprites.manifest, zone: stage.zone(gap: gap),
             personality: personality, activity: activity, timing: timing, seed: seed
         )
         super.init()
@@ -120,6 +124,23 @@ final class PetEngine: NSObject {
     }
 
     func setIslandOpen(_ open: Bool) { send(.islandOpen(open)) }
+    func hear(_ cue: PetCue) {
+        switch cue {
+        case .quietTime(let quiet):
+            isQuietTime = quiet
+            send(.quietTime(quiet))
+            if quiet {
+                send(.zoneChanged(stage.zone(gap: gap, avoidsWings: true)))
+            } else {
+                // Las alas siguen fuera mientras dure el aviso final: recupera el sitio en la próxima revisión.
+                nextZoneCheck = (.now + Self.zoneCheck.earliest)...(.now + Self.zoneCheck.latest)
+                schedule()
+            }
+        case .celebrate:
+            send(.celebrate)
+        }
+    }
+
     func setActivity(_ activity: PetActivity) { send(.activityChanged(activity)) }
 
     // MARK: Sistema
@@ -173,7 +194,8 @@ final class PetEngine: NSObject {
         nextZoneCheck = (now + Self.zoneCheck.earliest)...(now + Self.zoneCheck.latest)
         // A mitad de un gesto los iconos no están, y parecería que no hay sitio.
         guard sight(panel) == .clear else { return }
-        send(.zoneChanged(stage.zone(gap: measureGap())))
+        gap = measureGap()
+        send(.zoneChanged(stage.zone(gap: gap, avoidsWings: isQuietTime)))
     }
 
     func send(_ event: PetStateMachine.Event) {

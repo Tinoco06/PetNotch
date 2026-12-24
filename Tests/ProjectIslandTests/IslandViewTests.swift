@@ -36,7 +36,8 @@ struct IslandViewTests {
             model: model(.compact, .compact(id: "x", content), wings: wings, gap: CGFloat(gap)), showsGuides: false
         )
         let ink = try #require(try Raster(view, size: DesignTokens.panelSize).inkedArea)
-        #expect(ink.height == notch.height)
+        // Un punto más que el notch, a todo lo ancho: así no se ve dónde acaba uno y empieza la otra.
+        #expect(ink.height == notch.height + DesignTokens.compactDrop)
         // Sin ala derecha queda la curva que une la isla con el borde de la pantalla.
         #expect(ink.maxX <= notch.maxX + max(DesignTokens.island.topRadius, CGFloat(gap)))
     }

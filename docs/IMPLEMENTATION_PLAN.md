@@ -76,14 +76,22 @@ En la primera revisión visual la isla sobresalía por la derecha. Está corregi
 
 ## F3 · Volumen y batería
 
-**Implementada el 2026-12-23. Validación manual pendiente:** V3.1 a V3.6, en [VALIDATION.md](VALIDATION.md#f3--volumen-y-batería).
+**Implementada el 2026-12-23. Validación manual pendiente:** V3.4 a V3.6, en [VALIDATION.md](VALIDATION.md#f3--batería-y-temporizador).
 
 - `IslandModule`, `ModuleRegistry` y `ModuleContext`. Un módulo que falla se desactiva y el menú dice por qué.
-- Volumen: avisos de CoreAudio, sin sondeo. En el panel, silencio y barra.
+- ~~Volumen.~~ Hecho y retirado después: duplicaba lo que ya hace macOS (D-25).
 - Batería: avisos de IOKit, sin sondeo. Una vez al conectar, al quitar, y al cruzar el 20 % y el 10 %.
 - El menú de la app enciende y apaga cada uno.
 
-**Hecho cuando:** VOL-01 a 03 y BAT-01 a 02 superados. *La lógica tiene pruebas. Falta ver los avisos con las teclas y el cargador de verdad.*
+**Hecho cuando:** BAT-01 y BAT-02 superados. *La lógica tiene pruebas. Falta ver los avisos con el cargador de verdad.*
+
+### Añadidos por encargo · 2026-12-23
+
+- Tiempo de batería al pasar el cursor.
+- Módulo de temporizador.
+- Se retira el volumen, que duplicaba lo que ya hace macOS.
+
+Falta validarlos: V3.7 y V3.8.
 
 ## F4 · Milo visible
 

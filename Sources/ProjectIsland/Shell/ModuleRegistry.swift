@@ -8,7 +8,7 @@ final class ModuleRegistry {
     /// Para añadir un módulo, una línea aquí. El orden es el del panel abierto.
     static let available: [any IslandModule.Type] = [
         BatteryModule.self,
-        VolumeModule.self,
+        TimerModule.self,
     ]
 
     private let log = Logger(category: "modules")
@@ -44,9 +44,8 @@ final class ModuleRegistry {
         return modules.first { $0.descriptor.id == id }.map { settings.isEnabled($0.descriptor) } ?? false
     }
 
-    #if DEBUG || MEASURE
+    /// Para la demo y las pruebas.
     func module<Module: IslandModule>(_ type: Module.Type) -> Module? { running[type.descriptor.id] as? Module }
-    #endif
 
     func startEnabled() {
         isActive = true

@@ -149,6 +149,8 @@ Un solo estado a la vez y un solo punto de cambio: `PetStateMachine.handle(event
 
 DANCE y DRAGGED están programados y probados, pero no se activan hasta que el manifiesto tenga un clip con su nombre. RUN usa el de andar, 2,5 veces más rápido, si no hay uno propio.
 
+Mientras corre un temporizador se queda al otro lado de las alas de la isla, y en cuanto está quieta se duerme hasta que acabe. Un clic la despierta un momento. Al terminar se levanta y juega; si estaba tras el notch, sale primero. Con la isla abierta o sin que se la vea, no hace nada.
+
 Prioridad: `DRAGGED > HIDDEN > RUN > REACT > DANCE > PLAY > WALK > SLEEP > IDLE`. Un evento de menor prioridad se descarta, no se encola. Única excepción: el doble clic pasa de REACT a PLAY.
 
 Ocultar temporalmente la mascota es otra cosa: detiene el motor y retira la ventana.

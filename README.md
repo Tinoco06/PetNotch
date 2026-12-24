@@ -10,7 +10,8 @@ Turns the MacBook notch into a dynamic island, with a pixel art pet living next 
 
 ## What it does
 
-- **Island:** hidden until something happens. It shows volume changes, the charger being plugged in or out, and low battery. Hover for a quick look, click to open the panel.
+- **Island:** hidden until something happens. It tells you when the charger is plugged in or out and when the battery is low. Hover to see how much battery time you have left, click to open the panel.
+- **Timer:** start one from the panel and it counts down in the notch. The pet naps next to it and celebrates when time is up.
 - **Pet:** pick Milo, Coco or Pipo. It comes out from behind the notch, walks a little, sits down and falls asleep. It reacts to clicks and petting.
 - **Settings:** turn each part on or off, choose how active the pet is, and decide whether everything also shows over full-screen apps.
 

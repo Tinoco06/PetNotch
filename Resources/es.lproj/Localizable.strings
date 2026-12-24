@@ -15,17 +15,22 @@
 "Charging · full in %@" = "Cargando · completa en %@";
 "On battery" = "Con batería";
 "On battery · %@ left" = "Con batería · quedan %@";
+"%@ · %@ left" = "%@ · quedan %@";
+"%@ · full in %@" = "%@ · completa en %@";
 "This Mac has no battery." = "Este Mac no tiene batería.";
 "macOS doesn’t allow following the battery." = "macOS no permite seguir la batería.";
 
-/* Volumen */
-"Volume" = "Volumen";
-"Muted" = "Silencio";
-"Mute" = "Silenciar";
-"Unmute" = "Activar el sonido";
-"No audio output" = "No hay salida de audio";
-"%@ has no volume control" = "%@ no permite ajustar el volumen";
-"macOS doesn’t allow following the audio output (code %d)." = "macOS no permite seguir la salida de audio (código %d).";
+/* Temporizador */
+"Timer" = "Temporizador";
+"Timer paused" = "Temporizador en pausa";
+"Start a %lld-minute timer" = "Empezar un temporizador de %lld minutos";
+"Add 5 minutes" = "Añadir 5 minutos";
+"Pause" = "Pausar";
+"Resume" = "Seguir";
+"Paused" = "En pausa";
+"Cancel timer" = "Cancelar el temporizador";
+"Ends at %@" = "Termina a las %@";
+"Done" = "¡Listo!";
 
 /* Menú y Ajustes */
 "PetNotch Settings" = "Ajustes de PetNotch";

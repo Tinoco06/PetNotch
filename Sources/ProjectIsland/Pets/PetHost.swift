@@ -15,6 +15,7 @@ final class PetHost {
 
     private var screen = ScreenState(geometry: nil, isAwake: true)
     private var isIslandOpen = false
+    private var isQuietTime = false
     private(set) var engine: PetEngine?
     /// Escondida por un rato, no apagada.
     private(set) var isAway = false
@@ -58,6 +59,12 @@ final class PetHost {
     func setIslandOpen(_ open: Bool) {
         isIslandOpen = open
         engine?.setIslandOpen(open)
+    }
+
+    /// Lo que cuentan los módulos.
+    func hear(_ cue: PetCue) {
+        if case .quietTime(let quiet) = cue { isQuietTime = quiet }
+        engine?.hear(cue)
     }
 
     // MARK: Usuario
@@ -132,6 +139,7 @@ final class PetHost {
             engine.showsInFullScreen = showsInFullScreen
             self.engine = engine
             failure = nil
+            if isQuietTime { engine.hear(.quietTime(true)) }
             engine.start()
             if isIslandOpen { engine.setIslandOpen(true) }
         } catch {

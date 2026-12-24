@@ -3,7 +3,7 @@ import IslandCore
 import Testing
 
 private let metrics = IslandMetrics(
-    idleInset: 2, peekSide: 30, peekDrop: 28, expandedSize: CGSize(width: 380, height: 160), pointerSlack: 8,
+    idleInset: 2, compactDrop: 1, peekSide: 30, peekDrop: 28, expandedSize: CGSize(width: 380, height: 160), pointerSlack: 8,
     idleRadius: 10, compactRadius: 10, peekRadius: 16, expandedRadius: 24, topRadius: 6, iconMargin: 4
 )
 /// El notch del equipo real dentro de su ventana de 480 × 260.
@@ -25,10 +25,10 @@ struct IslandLayoutTests {
         #expect(layout(.hidden) == idle)
     }
 
-    @Test("Las alas salen del notch sin moverlo")
+    @Test("Las alas salen del notch sin moverlo, y bajan un punto más que él")
     func compact() {
         let compact = layout(.compact, wings: IslandWings(leading: 36, trailing: 60))
-        #expect(compact.frame == CGRect(x: 112, y: 0, width: 280, height: 33))
+        #expect(compact.frame == CGRect(x: 112, y: 0, width: 280, height: 34))
         #expect(compact.showsTrailing)
         #expect(compact.pointerRegion == compact.frame)
     }

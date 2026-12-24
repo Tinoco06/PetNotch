@@ -272,6 +272,15 @@ struct BatteryReadingTests {
         #expect(reading.status == expected)
     }
 
+    @Test("Al pasar el cursor dice cuánto queda, y si no se sabe, nada", arguments: [
+        (BatteryReading(percent: 78, isPluggedIn: false, isCharging: false, minutesLeft: 380), "78% · 6 h 20 min left"),
+        (BatteryReading(percent: 78, isPluggedIn: true, isCharging: true, minutesLeft: 45), "78% · full in 45 min"),
+        (BatteryReading(percent: 78, isPluggedIn: false, isCharging: false, minutesLeft: nil), nil),
+    ] as [(BatteryReading, String?)])
+    func summary(reading: BatteryReading, expected: String?) {
+        #expect(reading.summary == expected)
+    }
+
     @Test("El rojo solo aparece sin cargador y con poca batería")
     func lowColor() {
         #expect(reading(20).isLow)
@@ -284,20 +293,6 @@ struct BatteryReadingTests {
 
 @Suite("Integración con macOS")
 struct SystemIntegrationTests {
-    @Test("El volumen se puede observar y dejar de observar, sin cambiarlo")
-    func volume() throws {
-        let monitor = VolumeMonitor { _ in }
-        try monitor.start()
-        // En un Mac sin salida de audio, o con una sin volumen, no hay lectura.
-        if let reading = monitor.reading {
-            #expect((0...1).contains(reading.level))
-            #expect(!monitor.deviceName.isEmpty)
-        }
-        monitor.stop()
-        #expect(monitor.reading == nil)
-        monitor.stop()
-    }
-
     @Test("La batería se puede observar y dejar de observar")
     func battery() throws {
         let monitor = BatteryMonitor {}

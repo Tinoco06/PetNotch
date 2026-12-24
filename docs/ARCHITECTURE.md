@@ -7,7 +7,7 @@
         ┌───────────────┬───────────┴───┬──────────────────┐
         ▼               ▼               ▼                  ▼
   ScreenMonitor   ModuleRegistry   SettingsStore      StatusMenu
-  (notch, reposo) (volumen, batería) (UserDefaults)   (encender y apagar)
+  (notch, reposo) (batería, tiempo) (UserDefaults)   (encender y apagar)
         │               │ actividades
         ├───────────────┼──────────────┐
         ▼               ▼              ▼
@@ -50,7 +50,7 @@ PetNotch/
 │       ├── Shell/      ScreenMonitor, OverlayPanel, IslandHost, IslandController, PointerTracker, Alarm,
 │       │               MenuBarGap, ModuleAPI, ModuleRegistry
 │       ├── UI/         IslandView, IslandShape, IslandModel, DesignTokens
-│       ├── Modules/    Volume/, Battery/ (después, Media/ y Shelf/)
+│       ├── Modules/    Battery/, Timer/ (después, Media/ y Shelf/)
 │       ├── Pets/       PetHost, PetEngine, PetStage, PetAnimator, PetRenderer,
 │       │               CALayerPetRenderer, PetInteractionManager, PetAssetManager, PetMenu
 │       └── Settings/   SettingsStore, SettingsView, SettingsWindow, PetPicker, FullScreenOption, LoginItem
@@ -120,8 +120,9 @@ Los módulos no dibujan cuando quieren. Publican una `Activity` y el árbitro de
 | Prioridad | Ejemplo | Duración |
 |---|---|---|
 | `critical` | Batería al 10 % | 4 s |
-| `transient` | Cambio de volumen | 1,5 s, se renueva con cada cambio |
-| `ongoing` | Música sonando | Mientras dure |
+| `critical` | Fin del temporizador | 15 s |
+| `transient` | Cargador conectado | 3 s |
+| `ongoing` | Temporizador en marcha | Mientras dure |
 
 1. Gana la mayor prioridad; a igualdad, la más reciente.
 2. Al caducar una temporal, vuelve la persistente que hubiera debajo.
@@ -135,23 +136,23 @@ Los módulos no dibujan cuando quieren. Publican una `Activity` y el árbitro de
 ```swift
 protocol IslandModule: AnyObject {
     static var descriptor: ModuleDescriptor { get }        // id, nombre, activo por defecto
-    init(context: ModuleContext)                           // publicar y retirar actividades
+    init(context: ModuleContext)                           // actividades, y avisar a la mascota
     func start() throws
     func stop()
-    func compactView(for activity: Activity) -> CompactView  // icono a la izquierda, dato a la derecha
-    var glance: AnyView? { get }                           // dato breve para el vistazo
+    func compactView(for activity: Activity) -> CompactView  // solo si publica actividades
+    var glance: AnyView? { get }                           // dato breve para el vistazo, si lo tiene
     var panel: AnyView? { get }                            // su tarjeta en el panel abierto
 }
 ```
 
 **Añadir una función = crear una carpeta en `Modules/` y una línea en la lista de `ModuleRegistry`.** Ni el núcleo ni la ventana cambian.
 
-Los dos módulos del MVP lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra esa lista.
+Los dos módulos lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra esa lista.
 
 - Un módulo puede publicar desde el primer momento, dentro de `start()`.
 - Si `start()` lanza un error, el registro desactiva el módulo, retira lo que hubiera publicado y el menú de la app explica por qué.
 - `stop()` libera observadores, procesos y temporizadores. Un módulo desactivado no existe en memoria.
-- Los módulos no se importan entre sí. El primero que necesite avisar a Milo será la música, en F7: `PetStateMachine` ya acepta ese evento.
+- Los módulos no se importan entre sí. A la mascota le hablan con `ModuleContext.tellPet`, que solo admite lo que hay en `PetCue`. Qué hace con ello lo decide `PetStateMachine`.
 - Todos se compilan con la app. No hay carga dinámica: añadiría riesgos de seguridad y firma sin beneficio.
 
 ## Ajustes
@@ -197,7 +198,10 @@ Los dos módulos del MVP lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los 
 | D-18 | Milo descansa tras el notch sin dibujarse, y dormido se queda quieto | Es lo que menos gasta: sin cambios de dibujo no trabaja nadie | Cruzar el notch andando, o respirar siempre |
 | D-19 | Al empezar un cambio de escritorio, Milo espera hasta 2 s antes de pararse | Los avisos de macOS llegan separados: pararse con el primero lo hacía parpadear | Exigir los dos avisos |
 | D-20 | Las mascotas se descubren leyendo `Resources/Pets/` | Añadir una es añadir una carpeta, sin código | Una lista en el código |
-| D-21 | Con "Mostrar a pantalla completa", que no haya iconos significa que la barra está libre | macOS los retira todos ahí: con la regla normal no habría sitio | Hueco 0 siempre, y el volumen sin su barra |
+| D-21 | Con "Mostrar a pantalla completa", que no haya iconos significa que la barra está libre | macOS los retira todos ahí: con la regla normal no habría sitio | Hueco 0 siempre, y los avisos sin su dato |
 | D-22 | La isla y la mascota deciden si se ven con la misma pieza, `WindowSight` | La isla solo miraba el escritorio activo y no se enteraba del bloqueo de sesión | Avisos de bloqueo sin documentar |
 | D-23 | Si la ventana de la barra de menús no está en pantalla, la isla usa su sitio. La mascota, no | La isla lo ocupa un momento. La mascota se quedaría encima de los iconos cuando la barra volviera | Leer el ajuste de macOS, que no está documentado |
 | D-24 | El inglés va en el código y el español en `Resources/es.lproj` | Quien no tenga ninguno de los dos idiomas la ve en inglés. No hace falta Xcode | `.xcstrings`, que sin Xcode no se compila |
+| D-25 | Sin módulo de volumen | macOS ya lo enseña y salían los dos. Ocultar el suyo exige Accesibilidad, y solo con la barra del panel aportaba poco | Interceptar las teclas |
+| D-26 | Con las alas fuera un buen rato, para la mascota es como si el notch fuera más ancho | Se aparta sin saber nada de la isla, y se esconde detrás sin que se note | Moverla por encima de las alas |
+| D-27 | Las alas bajan 1 pt más que el notch que da macOS | El de verdad es algo más alto que esos 33 pt, y se veía un escalón de un píxel. Lo que sobra pasa por debajo del notch y no se nota | Buscar la altura exacta: ninguna API la da |

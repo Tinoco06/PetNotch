@@ -8,7 +8,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let island = IslandController()
     private lazy var modules = ModuleRegistry(
         settings: settings,
-        context: ModuleContext(post: { [island] in island.post($0) }, end: { [island] in island.end($0) }),
+        context: ModuleContext(
+            post: { [island] in island.post($0) }, end: { [island] in island.end($0) }, tellPet: { [pet] in pet.hear($0) }
+        ),
         endAll: { [island] in island.endAll(module: $0) }
     )
     private lazy var islandHost = IslandHost(settings: settings, island: island, modules: modules)
