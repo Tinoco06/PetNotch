@@ -16,6 +16,8 @@ param(
 . "$PSScriptRoot\common.ps1"
 
 $MinimumCoverage = 0.8
+# How much of this runs depends on what the computer has connected and playing, so it is measured apart, without a minimum.
+$Devices = '\\PetNotch\.Platform\.Windows\\(Audio|Bluetooth|Media)\\'
 $results = "$Artifacts\test-results"
 
 # A line counts once, and is covered if any of the test projects reaches it.
@@ -26,6 +28,7 @@ function Measure-Coverage {
             $file = $class.filename
             if ($file -notmatch '\\src\\(?<project>[^\\]+)\\' -or $file -match '\\obj\\|\.g\.cs$|\.xaml$') { continue }
             $project = $Matches.project
+            if ($file -match $Devices) { $project += ' (devices)' }
             if (-not $lines.ContainsKey($project)) { $lines[$project] = @{} }
             foreach ($line in $class.SelectNodes('lines/line')) {
                 $key = "${file}:$($line.number)"
@@ -48,6 +51,6 @@ Invoke-Tool (Get-DotNet) $arguments
 if ($Coverage) {
     $report = @(Measure-Coverage)
     $report | Format-Table Project, Lines, @{ Name = 'Covered'; Expression = { $_.Covered.ToString('P1') }; Align = 'Right' } | Out-Host
-    $low = @($report | Where-Object Covered -LT $MinimumCoverage)
+    $low = @($report | Where-Object { $_.Covered -lt $MinimumCoverage -and $_.Project -notlike '*(devices)' })
     if ($low) { throw "Below the minimum coverage of $($MinimumCoverage.ToString('P0')): $($low.Project -join ', ')." }
 }

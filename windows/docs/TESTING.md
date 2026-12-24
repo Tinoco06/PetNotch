@@ -11,7 +11,7 @@ dotnet test --project tests\PetNotch.Core.Tests --filter-class PetNotch.Tests.Pl
 dotnet test --project tests\PetNotch.Core.Tests --filter-method "*priority*"
 ```
 
-They take about a minute. Every test is in the namespace `PetNotch.Tests`, and the reports are left in `artifacts\test-results`.
+They take one or two minutes. Every test is in the namespace `PetNotch.Tests`, and the reports are left in `artifacts\test-results`.
 
 You can go on using the computer meanwhile. The windows they open are drawn far outside your monitors, and never take the focus. Some tests do use the real Windows, so for an instant you may see an icon in the notification area, or a notification of *PetNotch tests*. They set the volume to the value it already has, take a combination of keys that nobody uses, and write only in a key of the registry of their own, `HKEY_CURRENT_USER\Software\PetNotch.Tests`, which they remove.
 
@@ -87,7 +87,9 @@ public void A_change_of_volume_is_seen() => host.Run(scene =>
 
 At least 80 % of the lines of each project, which `-Coverage` checks and the workflow of GitHub demands. It is a floor and not a goal: it says what nobody runs, and nothing about whether the rest is well tested. The generated code and the markup of the views do not count.
 
-The lines of `PetNotch.Platform.Windows` that no test reaches are mostly answers that this computer does not give, such as a battery that runs out.
+What talks to the audio, to Bluetooth and to the players has a row of its own, `PetNotch.Platform.Windows (devices)`, and no minimum, because how much of it runs depends on what the computer has connected and playing. After changing it, run [`HardwareTests`](#those-that-only-run-when-you-ask).
+
+The other lines of that project that no test reaches are mostly answers that this computer does not give, such as a battery that runs out.
 
 ## What they cannot tell
 
