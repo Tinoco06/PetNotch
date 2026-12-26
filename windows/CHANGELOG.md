@@ -4,7 +4,7 @@ What users of the Windows version will notice each time. The Mac version has its
 
 ## [Unreleased]
 
-## [0.1.0] - Not published yet
+## [0.1.0] - 2026-12-26
 
 The first version for Windows, for those who want to try it early.
 
@@ -25,7 +25,7 @@ The first version for Windows, for those who want to try it early.
 - **Focus mode,** which only lets important things through.
 - **Settings** for the look, the place, the time on screen, each module, and keyboard shortcuts.
 - **For everybody:** light, dark and high contrast themes, large text, reduced motion, the whole panel from the keyboard, and names for screen readers. In English and Spanish.
-- **An installer** for your user, without administrator rights, and a **portable copy** that keeps everything in its folder.
+- **An installer** that asks nothing, for your user and without administrator rights, and a **portable copy** that keeps everything in its folder.
 
 ### Known limits
 

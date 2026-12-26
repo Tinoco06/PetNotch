@@ -23,12 +23,17 @@ MinVersion=10.0.19041
 ArchitecturesAllowed={#Allowed}
 ArchitecturesInstallIn64BitMode={#Allowed}
 DefaultDirName={autopf}\{#Name}
+; Opening it is enough: it asks nothing, and leaves PetNotch open. What can be chosen is in its settings.
+ShowLanguageDialog=no
+DisableDirPage=yes
 DisableProgramGroupPage=yes
+DisableFinishedPage=yes
 ; PetNotch closes itself when it is asked to, which also saves what is pending.
 CloseApplications=no
 WizardStyle=modern dynamic
 SetupIconFile=..\assets\icons\petnotch.ico
 WizardSmallImageFile=..\assets\branding\petnotch.png
+WizardSmallImageFileDynamicDark=..\assets\branding\petnotch.png
 UninstallDisplayIcon={app}\{#Name}.exe
 Compression=lzma2/max
 SolidCompression=yes
@@ -40,21 +45,12 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [CustomMessages]
-en.StartWithWindows=Start PetNotch when I sign in
-es.StartWithWindows=Iniciar PetNotch al iniciar sesión
 en.StillRunning=PetNotch is still open. Close it from its icon in the notification area and try again.
 es.StillRunning=PetNotch sigue abierto. Ciérralo desde su icono del área de notificación e inténtalo de nuevo.
 en.IsOlder=Version %1 is already installed, and it is newer than this one (%2). Do you want to go back?
 es.IsOlder=Ya está instalada la versión %1, que es más reciente que esta (%2). ¿Quieres volver atrás?
-en.IsDataFolder=PetNotch keeps your settings in that folder. Choose another one for the program.
-es.IsDataFolder=PetNotch guarda tu configuración en esa carpeta. Elige otra para el programa.
 en.DeleteData=Do you also want to delete your settings, your reminders, and the pets you have added?
 es.DeleteData=¿Quieres borrar también tu configuración, tus recordatorios y las mascotas que has añadido?
-
-[Tasks]
-; An update leaves these as the user has them now.
-Name: "startup"; Description: "{cm:StartWithWindows}"; Flags: unchecked; Check: IsFirstInstallation
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked; Check: IsFirstInstallation
 
 [InstallDelete]
 ; The pets of the previous version, because the new ones may have other files. Nothing else that is there is touched.
@@ -69,23 +65,16 @@ Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs cre
 
 [Icons]
 Name: "{autoprograms}\{#Name}"; Filename: "{app}\{#Name}.exe"
-Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Name}.exe"; Tasks: desktopicon
 
 [Registry]
-; The same value that the settings window writes, so it is removed even if it was turned on there.
-Root: HKCU; Subkey: "{#RunKey}\Run"; ValueType: string; ValueName: "{#Name}"; ValueData: """{app}\{#Name}.exe"" --background"; Tasks: startup
+; The settings window writes these, to start with Windows. Here they are only removed.
 Root: HKCU; Subkey: "{#RunKey}\Run"; ValueType: none; ValueName: "{#Name}"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "{#RunKey}\Explorer\StartupApproved\Run"; ValueType: none; ValueName: "{#Name}"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
-Filename: "{app}\{#Name}.exe"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#Name}.exe"; Flags: nowait skipifsilent
 
 [Code]
-function IsFirstInstallation: Boolean;
-begin
-  Result := not RegKeyExists(HKCU, '{#RunKey}\Uninstall\{{#Id}}_is1');
-end;
-
 { Asks the copy that is running to close, and waits for it. }
 function CloseProgram: Boolean;
 var
@@ -110,21 +99,15 @@ begin
   Result := ExpandConstant('{localappdata}\{#Name}');
 end;
 
-{ Uninstalling the program must never take the settings with it. }
-function ConfirmFolder: Boolean;
-begin
-  Result := CompareText(RemoveBackslashUnlessRoot(WizardDirValue), DataFolder) <> 0;
-  if not Result then SuppressibleMsgBox(CustomMessage('IsDataFolder'), mbError, MB_OK, IDOK);
-end;
-
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
-  case CurPageID of
-    wpSelectDir: Result := ConfirmFolder;
-    wpReady: Result := ConfirmVersion;
-  else
-    Result := True;
-  end;
+  Result := (CurPageID <> wpReady) or ConfirmVersion;
+end;
+
+{ Setup always stops at its last page before installing, even when that page is disabled. This presses its button. }
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = wpReady) and not WizardSilent then PostMessage(WizardForm.Handle, $0111 { WM_COMMAND }, 0, WizardForm.NextButton.Handle);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

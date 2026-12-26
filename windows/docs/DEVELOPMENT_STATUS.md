@@ -36,7 +36,7 @@ They are three different things, and none of them implies the next one.
 | Locking, sleeping, changes of the clock | The messages of Windows, sent by us | It hides after half a second, and comes back at once | A real night of sleep |
 | Life of the program | `PetNotch.exe` itself | A second copy, a restart, closing in half a second | |
 | Accessibility | Names, contrast, keyboard, contrast themes, text at 225 %, reduced motion | It is read and used through the interface of screen readers. Pictures in a contrast theme and at 225 % | *Narrator*, used by somebody who needs it |
-| Installer | `scripts\test-installer.ps1` installs, updates and uninstalls for real | Its pages in both languages | Windows 10 |
+| Installer | `scripts\test-installer.ps1` installs, updates and uninstalls for real | It installs without asking anything, in both languages, updates an open copy, and asks before going back to an older version | Windows 10, and the warning about a file that comes from the internet |
 | Portable package | | It writes only in its own folder | |
 | Looking for updates | Made-up answers of GitHub | | The real ones: there are no releases yet |
 | Signing the packages | | | All of it: there is no certificate |

@@ -45,7 +45,7 @@ You can turn off any of them, and say how important each one is.
 Version 0.1.0 is not published yet. Until it is, you can [build it](#building-it).
 
 1. Download it from [Releases](https://github.com/Tinoco06/PetNotch/releases?q=windows&expanded=true), where the versions for Windows have a tag that begins with `windows-v`:
-   - **`PetNotch-Setup-x64.exe`** installs it for your user.
+   - **`PetNotch-Setup-x64.exe`** installs it for your user and opens it. It asks nothing.
    - **`PetNotch-Portable-x64.zip`** needs no installation. Extract it and open `PetNotch.exe`: it keeps everything in its own folder.
 2. Windows will warn you, because the packages are not signed yet. [Check that the file is ours](docs/TROUBLESHOOTING.md#windows-says-that-it-protected-your-pc) before you go on.
 3. The island appears at the top of your main monitor. Point at it to see more, click it to open the panel, and right-click it for its menu, where the settings are.

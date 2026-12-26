@@ -6,7 +6,7 @@ Opening PetNotch again, from the Start menu or from its file, always opens its s
 
 ### Windows says that it protected your PC
 
-Windows warns about programs that few people have downloaded and that have no digital signature. The packages of PetNotch are not signed yet.
+Windows warns about programs that few people have downloaded and that have no digital signature. The packages of PetNotch are not signed yet. Your browser may ask whether to keep the file, for the same reason.
 
 First, make sure that the file is the one we published. This has to give the same number that `SHA256SUMS.txt` has on the page of the release:
 

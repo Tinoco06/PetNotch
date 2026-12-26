@@ -6,7 +6,7 @@ It takes about an hour on one computer. No computer has everything, so say what 
 
 ## Installing
 
-- [ ] `PetNotch-Setup-x64.exe` installs without asking for an administrator. Windows may warn that it does not know it.
+- [ ] Opening `PetNotch-Setup-x64.exe` is enough. It asks nothing, not even for an administrator, and leaves PetNotch open. Windows may warn that it does not know it.
 - [ ] The island appears and says hello. The icon is sharp in the notification area, in the Start menu, and in the list of installed applications.
 - [ ] Installing it over the previous version, with PetNotch open, closes it, keeps every setting, and opens the new one.
 - [ ] Going back to the previous version asks first.
