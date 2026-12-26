@@ -23,8 +23,9 @@ $shortcut = "$([Environment]::GetFolderPath('Programs'))\PetNotch.lnk"
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $startCommand = "`"$folder\PetNotch.exe`" --background"
 
-function Find-Installation { Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -like 'PetNotch *' } }
-function Get-StartCommand { (Get-Item $runKey).GetValue('PetNotch') }
+# A new account, such as those of GitHub, does not have these keys yet.
+function Find-Installation { Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -like 'PetNotch *' } }
+function Get-StartCommand { if (Test-Path $runKey) { (Get-Item $runKey).GetValue('PetNotch') } }
 
 function Assert-That([string]$What, $IsTrue) {
     if (-not $IsTrue) { throw "It should be true, and it is not: $What." }

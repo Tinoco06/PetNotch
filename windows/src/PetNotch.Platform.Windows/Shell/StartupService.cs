@@ -8,7 +8,7 @@ namespace PetNotch.Platform.Windows.Shell;
 /// <param name="root">Another place, for tests that must not change the list of the user.</param>
 public sealed class StartupService(string command, string root = @"Software\Microsoft\Windows\CurrentVersion") : IStartupService
 {
-    /// <summary>The installer writes the same value.</summary>
+    /// <summary>The uninstaller removes the same value.</summary>
     private const string Name = "PetNotch";
 
     private readonly string _list = $@"{root}\Run";
