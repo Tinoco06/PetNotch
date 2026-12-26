@@ -1,6 +1,6 @@
 # Plan de la landing de PetNotch
 
-Encargada y aprobada el 2026-12-24. **L1 a L4 están hechas.** Vive en su propio repositorio, [petnotch-web](https://github.com/Tinoco06/petnotch-web), público desde ese mismo día; en este Mac, en `../petnotch-web`. Mientras se revisa, se enseña en Vercel.
+Encargada y aprobada el 2026-12-24. **L1 a L4 están hechas.** Vive en su propio repositorio, [petnotch-web](https://github.com/Tinoco06/petnotch-web), público desde ese mismo día; en este Mac, en `../petnotch-web`. Está en [petnotch.site](https://petnotch.site) desde el 2026-12-25.
 
 **Su trabajo:** que alguien entienda en cinco segundos qué es PetNotch, porque lo está usando, y lo instale.
 
@@ -76,7 +76,7 @@ El texto oscuro se lee bien sobre todos ellos: 5,8 o más, y hace falta 4,5. **U
 - **Repositorio nuevo,** `petnotch-web`. Quien instala la app descarga todo este repositorio: con la web dentro, bajaría cosas que no usa.
 - **Astro,** que entrega páginas ya hechas, y **GSAP** para el scroll y la pelota. GSAP es gratis entero, también para uso comercial.
 - **Las mascotas son las de la app:** los mismos PNG y los mismos `manifest.json`, copiados con un script. Las cinco ocupan 136 KB.
-- **Vercel** mientras se revisa, y **GitHub Pages** o el propio Vercel al lanzarla. La web vale para los dos sin tocar nada. Con dominio propio cuando lo haya.
+- **Vercel** mientras se revisa, y **GitHub Pages** o el propio Vercel al lanzarla. La web vale para los dos sin tocar nada. El dominio, petnotch.site, es de Namecheap y apunta a Vercel.
 - **Sin analítica ni cookies.** Un producto que presume de no espiar no puede hacerlo en su web.
 
 ### Skills
@@ -97,8 +97,8 @@ Son texto, sin programas, y con licencia MIT. Van solo en el repositorio de la w
 | L2 · Mascotas | Las cinco jugando juntas con la pelota | **Hecha** |
 | L3 · Notch | El notch de la página, la isla de Windows y la demo del portátil | **Hecha** |
 | L4 · Recorrido | Las demás secciones, los momentos de scroll, los textos que se mueven y las preguntas | **Hecha. Te toca verla entera** |
-| L5 · Acabado | Imagen para compartir el enlace, y verla en un iPhone, en Firefox y en Windows de verdad | — |
-| L6 · Publicar | En GitHub Pages, probada en tu Mac y en un móvil | Solo cuando me lo digas |
+| L5 · Acabado | Lo que ven buscadores, IA y quien recibe el enlace, y verla en un iPhone, en Firefox y en Windows de verdad | **Lo primero, hecho el 2026-12-25.** Falta verla en los otros tres |
+| L6 · Publicar | Anunciarla, probada en tu Mac y en un móvil | Solo cuando me lo digas |
 
 **Comprobado en L4,** en Chrome y con el procesador frenado cuatro veces: 60 fotogramas por segundo en todo el recorrido, 139 KB la de Mac y 250 la de Windows, que lleva capturas, ninguna petición a otros sitios y sin saltos de diseño (CLS de 0,03 como mucho). En siete tamaños, con el teclado, con Reducir movimiento y sin JavaScript. **Con el motor de Safari,** a tamaño de ordenador y de móvil: sin errores y a 60. En Safari en un iPhone, en Firefox y en Windows, sin probar.
 

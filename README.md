@@ -6,6 +6,8 @@
 
 **Your MacBook's notch, with a pet living next to it.**
 
+Try it in your browser, without installing anything: **[petnotch.site](https://petnotch.site)**
+
 On Windows? [There's a version for you too](windows/README.md), still in testing.
 
 It tells you what you'd otherwise go looking for, and stays out of the way the rest of the time.

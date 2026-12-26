@@ -16,7 +16,7 @@ Lee solo el que necesites:
 
 - `docs/IMPLEMENTATION_PLAN.md`: qué toca ahora y criterios de cada fase
 - `docs/INTEGRATION_PLAN.md`: qué comparten Mac y Windows, y las fases U1 a U5
-- `docs/LANDING_PLAN.md`: la web de lanzamiento. Va en otro repositorio, `../petnotch-web` ([en GitHub](https://github.com/Tinoco06/petnotch-web))
+- `docs/LANDING_PLAN.md`: la web, [petnotch.site](https://petnotch.site). Va en otro repositorio, `../petnotch-web` ([en GitHub](https://github.com/Tinoco06/petnotch-web))
 - `docs/VALIDATION.md`: pruebas manuales, instrucciones y resultados
 - `docs/ARCHITECTURE.md`: targets, contratos y decisiones (D-xx)
 - `docs/REQUIREMENTS.md`: requisitos y presupuestos (PERF-xx)
