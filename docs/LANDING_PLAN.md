@@ -4,7 +4,7 @@ Encargada y aprobada el 2026-12-24. **L1 a L4 están hechas.** Vive en su propio
 
 **Su trabajo:** que alguien entienda en cinco segundos qué es PetNotch, porque lo está usando, y lo instale.
 
-**Son dos páginas, una por sistema,** con el mismo diseño y solo en inglés. En la de Mac manda el notch; en la de Windows, su isla flotante, con lo que esa versión hace de verdad. Quien entra desde Windows va a la suya, y un botón lleva de una a otra. La guía para terminar la de Windows está en [docs/WINDOWS.md](https://github.com/Tinoco06/petnotch-web/blob/main/docs/WINDOWS.md) de ese repositorio.
+**Son dos páginas, una por sistema,** cada una en inglés y, desde el 2026-12-25, en español. En la de Mac manda el notch; en la de Windows, su isla flotante, con lo que esa versión hace de verdad. Quien entra desde Windows va a la suya. Un botón lleva de una a otra y otro cambia de idioma, que nunca cambia solo. La guía para terminar la de Windows está en [docs/WINDOWS.md](https://github.com/Tinoco06/petnotch-web/blob/main/docs/WINDOWS.md) de ese repositorio.
 
 ## La idea
 
@@ -26,6 +26,8 @@ Ahí va toda la audacia. Lo demás, quieto y limpio.
 | `#4AC1C0` | La pelota y el icono de la app | Botón principal y pelota |
 | `#EEA35C` `#A0BAD1` `#F3927B` | Milo, Nori y Tango | Fondo entero de la sección que presenta cada uno |
 
+**El hero es la pantalla de cada computadora,** con los colores de quien vive en ella: así se sabe de un vistazo en cuál estás. El de Mac tiene barra de menús y Dock, sobre la barriga de Milo (`#F9E3C2`) y su pelo aclarado (`#F2B573`). El de Windows, barra de tareas, sobre el color de Nori. Propuesto y aprobado el 2026-12-25; antes las dos eran blancas y se confundían.
+
 El texto oscuro se lee bien sobre todos ellos: 5,8 o más, y hace falta 4,5. **Una mascota no sale sobre su propio color,** porque no se la ve, ni dos veces en la misma pantalla.
 
 **Letra:** la del sistema: San Francisco en un Mac y Segoe en Windows, las mismas de cada app. Sobrias, conocidas y sin nada que descargar.
@@ -33,16 +35,16 @@ El texto oscuro se lee bien sobre todos ellos: 5,8 o más, y hace falta 4,5. **U
 **Composición:** texto alineado a la izquierda y línea corta. Solo el hero va centrado, porque el notch también lo está. En las demás, el texto cuelga del notch abierto, con su mismo ancho. **El borde de cada sección es el suelo** de las mascotas de la anterior.
 
 ```
-┌ PetNotch ──────────────[ ▉▉▉▉▉▉▉ ] Milo ───────────── Install ┐
-│                                                               │
+┌ PetNotch ──────────────[ ▉▉▉▉▉▉▉ ] Milo ─── Install  (EN|ES) ┐
+│                      ( Mac | Windows )                        │
 │                   Your notch has a pet now                    │
 │     Battery, timers, reminders and music beside your          │
 │     MacBook’s camera. And someone who lives next door.        │
 │                                                               │
 │               [ Install PetNotch ]   Try it here              │
-│                      ( Mac | Windows )                        │
 │      Nori         Coco    ● pelota      Pipo        Tango     │
 │ ───────────────────────────────────────────────────────────── │
+│                      ( ●  ▪  ▪  ▪  ▪ )  Dock                  │
 └───────────────────────────────────────────────────────────────┘
 ```
 
@@ -66,7 +68,7 @@ El texto oscuro se lee bien sobre todos ellos: 5,8 o más, y hace falta 4,5. **U
 - Cuatro momentos ligados al scroll: la pelota, la pantalla que crece, la luz del cargador (en Windows, la línea) y las mascotas que se duermen.
 - **Los textos también se mueven,** a petición del usuario. Las palabras de los títulos suben al llegar, un párrafo se enciende al ritmo de lo que cuenta, y alguna palabra hace lo que dice. Nada de bloques que aparecen flotando.
 - **En el móvil pasa lo mismo que en el ordenador,** con el dedo en vez del cursor.
-- **De Mac a Windows se pasa sin corte:** el notch se vuelve isla, rueda la palabra del título que cambia, y la mascota de arriba y la de abajo se cruzan.
+- **De Mac a Windows se pasa sin corte:** el notch se vuelve isla y el Dock, barra de tareas; rueda la palabra del título que cambia, y la mascota de arriba y la de abajo se cruzan.
 - Lo que responde a un clic tarda menos de 0,3 s y se puede interrumpir.
 - El notch usa los tiempos y las medidas de la app. Si algo no es igual, está mal.
 - Con "Reducir movimiento", poses quietas y cambios inmediatos. Se entiende todo igual.
