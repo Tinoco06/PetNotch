@@ -1,6 +1,6 @@
 # Development status
 
-Where PetNotch for Windows is, and how we know it. Written on 24 December 2026 for version 0.1.0, which has not been published yet.
+Where PetNotch for Windows is, and how we know it. Written on 24 December 2026 for version 0.1.0, which was published on the 26th.
 
 Everything planned for 0.1.0 is written. It builds without warnings, its tests pass, and its packages install, update, and uninstall. But only its tests have run on more than one computer, and no person has gone through the [QA checklist](QA_CHECKLIST.md) by hand yet. What is missing needs other computers, or the owner of the repository. [What is next](#what-is-next) has the list.
 
@@ -38,9 +38,9 @@ They are three different things, and none of them implies the next one.
 | Accessibility | Names, contrast, keyboard, contrast themes, text at 225 %, reduced motion | It is read and used through the interface of screen readers. Pictures in a contrast theme and at 225 % | *Narrator*, used by somebody who needs it |
 | Installer | `scripts\test-installer.ps1` installs, updates and uninstalls for real | It installs without asking anything, in both languages, updates an open copy, and asks before going back to an older version | Windows 10, and the warning about a file that comes from the internet |
 | Portable package | | It writes only in its own folder | |
-| Looking for updates | Made-up answers of GitHub | | The real ones: there are no releases yet |
+| Looking for updates | Made-up answers of GitHub. Once, the real ones: an older version finds 0.1.0 | | A real answer in its settings |
 | Signing the packages | | | All of it: there is no certificate |
-| Workflows of GitHub | Their format, against the schemas of GitHub Actions | *Windows CI* builds the program and runs its tests | *Windows release*, which has never run |
+| Workflows of GitHub | Their format, against the schemas of GitHub Actions | *Windows CI* builds the program and runs its tests. *Windows release* made the packages of 0.1.0 and tested them | |
 
 ## Platforms
 
@@ -93,9 +93,9 @@ They are those of [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | 4. Pets | Done |
 | 5. Everyday tools | Done |
 | 6. Finish | Done |
-| 7. Distribution | Done, without a signature. *Windows release* waits for its first run |
+| 7. Distribution | Done, without a signature |
 | 8. Validation | Done on one computer. The checklist is waiting for a person |
-| 9. Release candidate | The packages of 0.1.0 can be made with `scripts\package.ps1`. Publishing them is a decision of the owner |
+| 9. Release candidate | Done. [0.1.0](https://github.com/Tinoco06/PetNotch/releases/tag/windows-v0.1.0) is published |
 
 ## Known limitations
 
@@ -121,7 +121,6 @@ The ones about the code, with their reasons, are in [ARCHITECTURE.md](ARCHITECTU
 ## What is next
 
 1. **Go through the [QA checklist](QA_CHECKLIST.md):** on the same computer, on a laptop, with two monitors, and on Windows 10.
-2. **Run *Windows release*** for the first time. The owner of the repository has to [prepare a few things once](RELEASING.md#once).
-3. **Decide about the signature,** or publish without it and say so.
-4. **Publish `windows-v0.1.0`,** following [RELEASING.md](RELEASING.md).
-5. Then, the [roadmap](../ROADMAP.md).
+2. **Prepare the repository.** Its owner has to do [a few things once](RELEASING.md#once).
+3. **Decide about [the signature](RELEASING.md#the-signature).** 0.1.0 does not have it, and Windows warns about it.
+4. Then, the [roadmap](../ROADMAP.md).

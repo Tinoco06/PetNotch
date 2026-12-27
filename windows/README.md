@@ -42,8 +42,6 @@ You can turn off any of them, and say how important each one is.
 
 ## Installing it
 
-Version 0.1.0 is not published yet. Until it is, you can [build it](#building-it).
-
 1. Download it from [Releases](https://github.com/Tinoco06/PetNotch/releases?q=windows&expanded=true), where the versions for Windows have a tag that begins with `windows-v`:
    - **`PetNotch-Setup-x64.exe`** installs it for your user and opens it. It asks nothing.
    - **`PetNotch-Portable-x64.zip`** needs no installation. Extract it and open `PetNotch.exe`: it keeps everything in its own folder.

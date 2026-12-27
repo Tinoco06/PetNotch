@@ -17,7 +17,7 @@ The Mac version is in the same repository and has its own numbers. That is why t
    ```
 
 5. **Try the draft.** The workflow tests the program, makes the packages, installs, updates and uninstalls them, and leaves a draft in *Releases*. Download the files from there and not from anywhere else. Compare them with `SHA256SUMS.txt`, install them over the previous version, and open the portable one.
-6. **Publish it.** Until this moment you can still delete the draft and the tag. After the first version, remove from [README.md](../README.md#installing-it) the line that says that it is not published yet.
+6. **Publish it.** Until this moment you can still delete the draft and the tag.
 7. **Tell the website.** The button of [petnotch.site/windows](https://petnotch.site/windows/) downloads one version, the one that `version` says in `src/texts/links.ts` of [petnotch-web](https://github.com/Tinoco06/petnotch-web). Change it after publishing, never before: until then there is nothing to download.
 
 ### Versions
