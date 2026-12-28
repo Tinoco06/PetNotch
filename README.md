@@ -8,7 +8,7 @@
 
 Try it in your browser, without installing anything: **[petnotch.site](https://petnotch.site)**, also [in Spanish](https://petnotch.site/es/)
 
-On Windows? [There's a version for you too](windows/README.md), still in testing.
+On Windows? There's a version for you too: [install it](https://petnotch.site/windows/), or [read about it](windows/README.md) first.
 
 It tells you what you'd otherwise go looking for, and stays out of the way the rest of the time.
 

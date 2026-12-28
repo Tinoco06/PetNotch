@@ -119,5 +119,5 @@ Son texto, sin programas, y con licencia MIT. Van solo en el repositorio de la w
 
 - **"Dynamic Island" es una marca de Apple.** En la web se dice "notch" o "isla".
 - Solo se ha probado en un MacBook Air de 15" con macOS 26.6. Se dice tal cual.
-- La versión de Windows no está publicada: su página lo dice y enseña a compilarla, sin botón de descarga.
+- La versión de Windows se descarga desde su página. El instalador no está firmado y Windows avisa: la página lo dice, y qué elegir.
 - **Las cifras y lo que hace cada app están escritos en la web.** Si cambian aquí, hay que cambiarlos allí: `src/texts`.
