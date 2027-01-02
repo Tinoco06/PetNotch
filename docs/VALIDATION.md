@@ -385,11 +385,13 @@ Para dejarla en español y el Mac en inglés: System Settings → General → La
 ### V6.6 · Instalador · Pendiente
 
 1. `./scripts/install.sh`. Cierra la app y ábrela desde Aplicaciones o Spotlight.
-2. Si tienes otro Mac con macOS 26, sigue ahí la sección "Install" del README desde cero.
+2. Si tienes otro Mac con macOS 26 o posterior, sigue ahí la sección "Install" del README desde cero.
 
 **Debe pasar:** se abre sin ningún aviso de macOS, con su icono y con los ajustes que tenías.
 
 **2026-12-23:** instalada en este Mac. `diagnose` da todo correcto y los ajustes se conservan. Falta que el usuario la abra desde Spotlight, y otro Mac.
+
+**2027-01-01:** en Macs de GitHub con macOS 26 y 27, sin notch, se instala y se queda abierta. En macOS 27 antes no se podía ([detalle](CHANGELOG.md#instalador-en-otros-mac--2027-01-01)). Falta verla en otro Mac con notch.
 
 Con la app en Aplicaciones, los hooks de Claude Code tienen que apuntar a `/Applications/PetNotch.app`.
 

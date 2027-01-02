@@ -88,12 +88,12 @@ You can turn each part on or off in Settings. In English and Spanish, following 
 Open Terminal and paste this:
 
 ```bash
-git clone https://github.com/Tinoco06/PetNotch.git && cd PetNotch && ./scripts/install.sh
+git clone https://github.com/Tinoco06/PetNotch.git; cd PetNotch && git pull && ./scripts/install.sh
 ```
 
-It builds the app on your Mac, which takes about a minute, puts it in Applications and opens it. If something is missing, it tells you what to do.
+It builds the app on your Mac, which takes from one to three minutes, puts it in Applications and opens it. If something is missing, it tells you what to do. Then paste the same line again.
 
-**You need** an Apple silicon MacBook with a notch, macOS 26 or later, and Apple's free Command Line Tools (`xcode-select --install`).
+**You need** an Apple silicon MacBook with a notch, macOS 26 or later, and Apple's free Command Line Tools. If you don't have them, run `xcode-select --install` first and wait for it to finish.
 
 - **Settings:** use the menu bar icon, or open the app again.
 - **Update:** in the same folder, `git pull && ./scripts/install.sh`

@@ -4,7 +4,9 @@ import SwiftUI
 /// que la funden con el borde; abajo, esquinas convexas.
 ///
 /// Las curvas de arriba ocupan `topRadius` a cada lado, dentro del rectángulo que recibe.
-struct IslandShape: Shape {
+///
+/// `nonisolated`, porque SwiftUI la dibuja desde cualquier hilo: el SDK de macOS 27 exige decirlo.
+nonisolated struct IslandShape: Shape {
     var topRadius: CGFloat
     var bottomRadius: CGFloat
     /// Sin el borde superior, para dibujar solo el contorno visible.

@@ -2,6 +2,28 @@
 
 Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arriba. El detalle de la última sesión está en [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md).
 
+## Instalador en otros Mac · 2027-01-01
+
+Alguien no pudo instalarla. Solo se había probado en un Mac, y en macOS 27 no podía funcionar. La app no cambia, así que sigue siendo la 1.1.0.
+
+### Cambia
+
+- **Se instala en macOS 27 sin Xcode.** Con las herramientas de Apple de esa versión no compilaba nunca: les falta la pieza que entiende `@State` (D-46, [detalle](TECHNICAL_RESEARCH.md#15-macos-27)).
+- También con Xcode 27, que tampoco podía.
+- El comando se puede pegar otra vez. Antes, tras un primer intento fallido, se paraba porque la carpeta ya existía.
+- El instalador avisa si las herramientas son anteriores a las de Xcode 26.2 o no funcionan, y si el Mac no tiene notch, que antes parecía un fallo.
+
+### Pruebas y resultados
+
+- En un Mac de GitHub con macOS 27.0.1 y las Command Line Tools 27.3, el instalador anterior falla y el nuevo la instala. También pasa allí con Xcode 27.1, y en macOS 26.7.3 sin Xcode y con Xcode 26.2, 26.3 y 26.4.1. En todos la app sigue abierta a los cinco segundos.
+- `mac-ci.yml` lo repite en cada cambio, con cuatro combinaciones de sistema y herramientas.
+- En este Mac, imitándolo: herramientas viejas, Xcode sin la licencia aceptada, macOS 27 sin el SDK de macOS 26, un Mac sin notch y el comando pegado dos veces.
+- 325 pruebas automáticas en 62 grupos. Pasan todas, en debug y en release.
+
+### Sin comprobar
+
+- Cómo se ve en un Mac con notch y macOS 27. Los de GitHub no tienen notch: solo prueban que se instala y que se queda abierta.
+
 ## 1.1.0 · 2026-12-24
 
 Segunda versión. Reúne U1 a U5: luz del cargador, Nori y Tango, panel con páginas, cronómetro, pomodoro, modo concentración, recordatorios, calendario, atajos, música y grabar la pantalla. Quien tenga la 1.0.0 la actualiza con `git pull && ./scripts/install.sh`, y conserva sus ajustes.

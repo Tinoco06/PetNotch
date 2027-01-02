@@ -7,6 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+source scripts/sdk.sh
 DEV="$(xcode-select -p)/Library/Developer"
 exec swift test \
     -Xswiftc -enable-testing \

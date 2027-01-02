@@ -217,7 +217,7 @@ final class PetEngine: NSObject {
             if action.state != old {
                 log.info("\(old.rawValue, privacy: .public) → \(action.state.rawValue, privacy: .public)")
                 if action.state == .hidden, let deadline = machine.deadline {
-                    let wait = Int((deadline - .now) / .seconds(1))
+                    let wait = Int((deadline - .now) / Duration.seconds(1))
                     log.notice("descansa tras el notch \(wait, privacy: .public) s")
                 }
             }

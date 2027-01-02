@@ -335,8 +335,8 @@ public struct PetStateMachine: Sendable {
 
     /// Vueltas enteras, para no cortarlo a mitad de un salto.
     private mutating func repeatClip(_ state: PetState, for seconds: ClosedRange<Double>, at now: Instant) {
-        let lap = clipDuration(state)
-        let laps = (Double.random(in: seconds, using: &random) / (lap / .seconds(1))).rounded()
+        let lap = clipDuration(state), length = Duration.seconds(Double.random(in: seconds, using: &random))
+        let laps = (length / lap).rounded()
         begin(state, until: now + lap * max(1, laps))
     }
 

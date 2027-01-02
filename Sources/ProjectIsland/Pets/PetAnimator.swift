@@ -31,7 +31,7 @@ final class PetAnimator {
             renderer.play(clip, rate: isStill ? 0 : rate(of: clip, for: action))
         }
         if let move = action.move {
-            renderer.move(to: move.destination, duration: move.duration / .seconds(1))
+            renderer.move(to: move.destination, duration: move.duration / Duration.seconds(1))
         }
     }
 
@@ -43,6 +43,6 @@ final class PetAnimator {
     /// El que hace que los pies no resbalen a la velocidad a la que va.
     private func rate(of clip: PetSprites.Clip, for action: PetAction) -> Double {
         guard let speed = clip.speed, let move = action.move, move.duration > .zero else { return 1 }
-        return Double(abs(move.destination - renderer.x)) / (move.duration / .seconds(1)) / speed
+        return Double(abs(move.destination - renderer.x)) / (move.duration / Duration.seconds(1)) / speed
     }
 }

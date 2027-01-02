@@ -14,7 +14,7 @@ enum ClockReading: Equatable {
         case .until(let end): end - now
         case .since(let start): now - start
         }
-        return max(0, value / .seconds(1))
+        return max(0, value / Duration.seconds(1))
     }
 
     /// Cuándo marcará ese valor. `nil` si está quieto.

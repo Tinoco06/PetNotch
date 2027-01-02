@@ -95,7 +95,7 @@ struct TimerPanel: View {
     }
 
     private var endTime: String {
-        (Date.now + model.clocks.countdown.left(at: .now) / .seconds(1)).formatted(date: .omitted, time: .shortened)
+        (Date.now + model.clocks.countdown.left(at: .now) / Duration.seconds(1)).formatted(date: .omitted, time: .shortened)
     }
 
     private func time(@ViewBuilder detail: () -> Text) -> some View {

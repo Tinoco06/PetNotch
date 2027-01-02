@@ -1,0 +1,54 @@
+name: Mac CI
+
+# The app is built on the Mac of whoever installs it, so a new version of Apple's tools can break it.
+on:
+  push:
+    paths: ['Sources/**', 'Resources/**', 'scripts/**', 'Package.swift', '.github/workflows/mac-ci.yml']
+  pull_request:
+    paths: ['Sources/**', 'Resources/**', 'scripts/**', 'Package.swift', '.github/workflows/mac-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  install:
+    name: Install on ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 'macOS 27 without Xcode', os: xcode-27, tools: /Library/Developer/CommandLineTools }
+          - { name: 'macOS 27 with Xcode', os: xcode-27, tools: /Applications/Xcode.app }
+          - { name: 'macOS 26 without Xcode', os: macos-26, tools: /Library/Developer/CommandLineTools }
+          # The oldest tools that install.sh accepts.
+          - { name: 'macOS 26 with Xcode 26.2', os: macos-26, tools: /Applications/Xcode_26.2.app }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Choose the tools
+        run: sudo xcode-select --switch '${{ matrix.tools }}'
+
+      - name: Install
+        run: ./scripts/install.sh
+
+      - name: Check that it stays open
+        run: sleep 5 && pgrep -x ProjectIsland
+
+      - name: Show why it could not be built
+        if: failure()
+        run: |
+          errors="$(grep -h 'error:' "$TMPDIR"/petnotch-install.* | sort -u | head -20)"
+          echo "::error title=${{ matrix.name }}::${errors//$'\n'/%0A}"

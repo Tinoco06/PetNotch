@@ -1,6 +1,6 @@
 # Investigación técnica
 
-Última actualización: 2026-12-24. Equipo de referencia: MacBook Air 15" M5 (`Mac17,4`), macOS 26.6 (25G72), Swift 6.3.3, SDK 26.5, solo Command Line Tools (CLT).
+Última actualización: 2027-01-01. Equipo de referencia: MacBook Air 15" M5 (`Mac17,4`), macOS 26.6 (25G72), Swift 6.3.3, SDK 26.5, solo Command Line Tools (CLT).
 
 ## Cómo leer este documento
 
@@ -528,7 +528,7 @@ El área existe solo con Milo quieto y despierto. Dormido, solo cubre su dibujo,
 
 | Necesidad | Sin Xcode [V] |
 |---|---|
-| Compilar SwiftUI, AppKit, `@Observable`, Liquid Glass | Sí, con SwiftPM |
+| Compilar SwiftUI, AppKit, `@Observable`, Liquid Glass | Sí, con SwiftPM. En macOS 27, con el SDK de macOS 26 ([sección 15](#15-macos-27)) |
 | Pruebas | Swift Testing sí, con rutas explícitas (abajo). No hay XCTest |
 | Autocompletado en VS Code | `sourcekit-lsp` incluido, con la extensión `swiftlang.swift-vscode` |
 | Depuración en VS Code | `lldb-dap` incluido, **sin probar**. El modo desarrollador está desactivado: macOS pedirá la contraseña, o se activa con `sudo DevToolsSecurity -enable`. El `.vscode/launch.json` que genera la extensión lanza el ejecutable suelto, sin `Info.plist` ni recursos: hay que apuntarlo a `build/PetNotch.app` antes de usarlo |
@@ -575,6 +575,18 @@ macOS 27 se publicó en septiembre de 2026 [T]; este Mac sigue en 26.6. Nada se 
 - Accesibilidad renombrada y endurecida en 27.3.
 - Con el SDK 27, los menús ocultan por defecto sus iconos ([notas de Apple](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)). [D]
 - Repetir la prueba de clics (4.1).
+
+**Sin Xcode, el SDK de macOS 27 no compila SwiftUI.** Ahí `@State` es una macro ([notas de Apple](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)) [D], y la pieza que la entiende, `libSwiftUIMacros.dylib`, no viene en las Command Line Tools, solo en Xcode. Toda vista con `@State` falla así:
+
+```
+external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found
+```
+
+Esas mismas herramientas traen también el SDK de macOS 26, donde `@State` no es una macro. `scripts/sdk.sh` lo elige cuando falta la pieza, y lo cargan todos los scripts que compilan. Si se llama a `swift build` a mano en macOS 27, hay que cargarlo antes: `source scripts/sdk.sh`.
+
+**El mismo SDK exige que un `Shape` no dependa del hilo principal.** Con `.defaultIsolation(MainActor.self)` hay que escribir `nonisolated struct`, o falla con `conformance of 'IslandShape' to protocol 'Shape' crosses into main actor-isolated code`.
+
+Las dos cosas las comprueba en cada cambio `.github/workflows/mac-ci.yml`, que instala la app en Macs de GitHub con macOS 26 y 27, con y sin Xcode.
 
 ## 16. Proyectos de referencia
 

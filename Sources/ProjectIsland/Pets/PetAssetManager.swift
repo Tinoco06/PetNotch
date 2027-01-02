@@ -113,7 +113,7 @@ enum PetAssetManager {
                     width: inked.width / CGFloat(sheet.width), height: 1
                 )
             },
-            duration: clip.duration / .seconds(1),
+            duration: clip.duration / Duration.seconds(1),
             loops: clip.loop,
             laps: clip.laps,
             mirrors: clip.mirrors ?? true,

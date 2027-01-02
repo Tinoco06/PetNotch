@@ -85,6 +85,7 @@ Cada una evita un fallo comprobado en este equipo:
 12. **No te fíes de un solo aviso al cambiar de escritorio.** `occlusionState` cambia al empezar el gesto e `isOnActiveSpace` al terminar, unos 0,4 s después. Al volver, al revés.
 13. **La isla no toma el teclado por su cuenta.** Solo tras un clic o un atajo del usuario, con `Keyboard`, y lo devuelve al terminar. En las pruebas usa uno falso: el de verdad se lo quitaría a quien esté escribiendo.
 14. **Cuenta los cambios de dibujo por segundo.** Cada uno suma medio punto de CPU en WindowServer, aunque la app marque cero y aunque el valor se repita. Un bucle a 30 fps no sale gratis por ser de Core Animation.
+15. **No llames a `swift` en un script sin cargar antes `scripts/sdk.sh`.** En macOS 27, sin Xcode, falta la pieza que entiende `@State`, y hay que compilar con el SDK de macOS 26.
 
 ## Arquitectura en breve
 

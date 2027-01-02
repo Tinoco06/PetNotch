@@ -41,5 +41,5 @@ struct Recording: Equatable {
     let length: Duration
 
     /// "0:42" o "1:05:00".
-    var lengthText: String { ClockFormat(counts: .up, isPrecise: true).text(length / .seconds(1)) }
+    var lengthText: String { ClockFormat(counts: .up, isPrecise: true).text(length / Duration.seconds(1)) }
 }

@@ -17,6 +17,7 @@ case "$CONFIG" in
     *) echo "Configuración desconocida: $CONFIG" >&2; exit 1 ;;
 esac
 
+source scripts/sdk.sh
 swift build "${OPTIONS[@]}" --product ProjectIsland
 BIN="$(swift build "${OPTIONS[@]}" --show-bin-path)"
 

@@ -86,7 +86,7 @@ struct TasksPanel: View {
 
     /// "Hace 3 min · 2 más". Se calcula al abrir el panel: no se actualiza solo.
     private func detail(of entry: TaskInbox.Entry) -> String {
-        let minutes = Int((ContinuousClock.now - entry.date) / .seconds(60)), others = model.inbox.entries.count - 1
+        let minutes = Int((ContinuousClock.now - entry.date) / Duration.seconds(60)), others = model.inbox.entries.count - 1
         let age = switch minutes {
         case ..<1: String(localized: "Just now")
         case ..<60: String(localized: "\(minutes) min ago")
