@@ -25,6 +25,29 @@ struct IslandLayoutTests {
         #expect(layout(.hidden) == idle)
     }
 
+    @Test("Si el notch es dibujado, en reposo se ve entero")
+    func drawnIdle() {
+        var metrics = metrics
+        (metrics.idleInset, metrics.idleTopRadius) = (0, 6)
+        let idle = IslandLayout(phase: .idle, notch: notch, wings: .none, trailingGap: 264, metrics: metrics)
+        #expect(idle.frame == notch)
+        #expect(idle.topRadius == 6)
+    }
+
+    @Test("Y las alas van dentro: no crece ni depende de los iconos", arguments: [0, 58, 264])
+    func drawnWings(gap: CGFloat) {
+        var metrics = metrics
+        (metrics.idleInset, metrics.compactDrop, metrics.holdsWings) = (0, 0, true)
+        let wings = IslandWings(leading: 36, trailing: 60)
+        let compact = IslandLayout(phase: .compact, notch: notch, wings: wings, trailingGap: gap, metrics: metrics)
+        #expect(compact.frame == notch)
+        #expect(compact.showsTrailing && compact.holdsWings)
+        let line = IslandLayout(phase: .compact, notch: notch, wings: .none, hasLine: true, trailingGap: gap, metrics: metrics)
+        #expect(line.frame.minX == notch.minX - 30)
+        #expect(line.frame.maxX == notch.maxX + (gap == 0 ? 0 : 30))
+        #expect(!line.showsTrailing)
+    }
+
     @Test("Las alas salen del notch sin moverlo, y bajan un punto más que él")
     func compact() {
         let compact = layout(.compact, wings: IslandWings(leading: 36, trailing: 60))

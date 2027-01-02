@@ -44,7 +44,8 @@ Milo vive **detrás del notch** y sale a la **franja de la barra de menús**, co
 | Un lado donde no cabe entera | No sale por ahí. **Se para siempre entera a la vista**, nunca a medias tras el notch |
 | Isla en `peek` o `expanded` | Milo corre a esconderse tras el notch. Dormido no molesta: se queda y la isla lo tapa |
 | Pantalla completa | Oculto y detenido, salvo con "Mostrar a pantalla completa" |
-| Sesión bloqueada, pantalla apagada o sin notch | Oculto y detenido |
+| Sesión bloqueada o pantalla apagada | Oculto y detenido |
+| Mac sin notch | Vive junto al que dibuja la app, que lo tapa igual al esconderse |
 
 Los valores son iniciales y se ajustan en el spike S2. La zona se expresa **relativa al notch** y en píxeles de arte, así que Milo siempre cae en la rejilla.
 

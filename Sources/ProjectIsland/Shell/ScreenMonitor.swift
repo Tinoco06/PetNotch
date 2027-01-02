@@ -4,7 +4,7 @@ import os
 
 /// Lo que la app necesita saber de las pantallas.
 struct ScreenState {
-    /// `nil` si ninguna tiene notch.
+    /// El notch, de verdad o dibujado. `nil` si no hay pantallas.
     var geometry: NotchGeometry?
     /// `false` con la pantalla apagada: no hay nada que dibujar.
     var isAwake: Bool
@@ -16,6 +16,8 @@ final class ScreenMonitor: NSObject {
     private let log = Logger(category: "screen")
     private let onUpdate: (ScreenState) -> Void
     private var isAwake = true
+    /// El último alto que se ha visto. Cuando la barra de menús se esconde sola, macOS no lo dice.
+    private var menuBarHeight: CGFloat = 25
 
     init(onUpdate: @escaping (ScreenState) -> Void) {
         self.onUpdate = onUpdate
@@ -58,9 +60,12 @@ final class ScreenMonitor: NSObject {
 
     private func update(reason: String) {
         let screens = NSScreen.screens
-        let geometry = screens.lazy.compactMap { NotchGeometry(ScreenMetrics($0)) }.first
+        if let main = screens.first, main.frame.maxY > main.visibleFrame.maxY {
+            menuBarHeight = main.frame.maxY - main.visibleFrame.maxY
+        }
+        let geometry = NotchGeometry.choose(from: screens.map { ScreenMetrics($0) }, menuBarHeight: menuBarHeight)
 
-        let found = geometry.map { "notch \($0.notch) en pantalla \($0.screen)" } ?? "sin notch"
+        let found = geometry.map { "notch\($0.isDrawn ? " dibujado" : "") \($0.notch) en pantalla \($0.screen)" } ?? "sin pantallas"
         log.notice("\(reason, privacy: .public): \(screens.count) pantallas, \(found, privacy: .public), encendida \(self.isAwake)")
         onUpdate(ScreenState(geometry: geometry, isAwake: isAwake))
     }

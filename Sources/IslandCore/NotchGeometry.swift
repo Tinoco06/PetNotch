@@ -28,6 +28,8 @@ public struct ScreenMetrics: Sendable, Equatable {
 /// que la isla sobresaliera por la derecha. El notch físico está centrado, así que se toma el
 /// lado que menos hueco le deja y se repite en el otro.
 ///
+/// Si no hay notch, se inventa uno y lo dibuja la app. Lo demás no nota la diferencia.
+///
 /// La pantalla no siempre empieza en (0, 0): con un monitor externo, su origen puede ser
 /// cualquiera, incluso negativo.
 ///
@@ -39,6 +41,15 @@ public struct NotchGeometry: Sendable, Equatable {
     public let notch: CGRect
     /// Píxeles de render por punto. Lo usa la mascota para dibujarse nítida.
     public let scale: CGFloat
+    /// La pantalla no tiene notch: este hay que dibujarlo, también en reposo.
+    public let isDrawn: Bool
+
+    /// La isla va en el notch que haya, aunque esté en otra pantalla. Si no hay ninguno, en uno dibujado en
+    /// la principal, que es la primera.
+    public static func choose(from screens: [ScreenMetrics], menuBarHeight: CGFloat) -> NotchGeometry? {
+        screens.lazy.compactMap { NotchGeometry($0) }.first
+            ?? screens.first.map { NotchGeometry(drawnOn: $0, menuBarHeight: menuBarHeight) }
+    }
 
     /// `nil` si la pantalla no tiene notch o sus datos no son coherentes.
     public init?(_ metrics: ScreenMetrics) {
@@ -49,6 +60,7 @@ public struct NotchGeometry: Sendable, Equatable {
 
         screen = metrics.frame
         scale = metrics.scale
+        isDrawn = false
         let halfWidth = screen.width / 2 - max(left, right)
         guard halfWidth > 0 else { return nil }
         notch = CGRect(
@@ -57,6 +69,18 @@ public struct NotchGeometry: Sendable, Equatable {
             width: halfWidth * 2,
             height: metrics.topInset
         )
+    }
+
+    /// Un notch para una pantalla que no lo tiene, con las proporciones del de un MacBook Air. En una grande no
+    /// pasa de lo que mide en él: más ancho solo taparía menús.
+    init(drawnOn metrics: ScreenMetrics, menuBarHeight: CGFloat) {
+        screen = metrics.frame
+        scale = metrics.scale
+        isDrawn = true
+        let halfWidth = (min(184, screen.width * 0.108) / 2).rounded()
+        // Como el de verdad, acaba un punto antes que la barra de menús.
+        let height = menuBarHeight - 1
+        notch = CGRect(x: screen.midX - halfWidth, y: screen.maxY - height, width: halfWidth * 2, height: height)
     }
 
     /// Marco de una ventana centrada en el notch y pegada al borde superior.

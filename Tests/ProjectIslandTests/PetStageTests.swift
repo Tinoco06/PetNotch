@@ -49,6 +49,29 @@ struct PetStageTests {
         }
     }
 
+    @Test("Junto a un notch dibujado cabe en la barra de menús, pisa donde acaba y se puede esconder", arguments: [
+        (1408, 31, 2), (1204, 25, 2), (2240, 31, 2), (1920, 25, 1), (1080, 25, 1),
+    ] as [(CGFloat, CGFloat, CGFloat)])
+    func drawnNotch(width: CGFloat, menuBar: CGFloat, scale: CGFloat) throws {
+        let screen = ScreenMetrics(
+            frame: CGRect(x: 0, y: 0, width: width, height: 900), topInset: 0, leftAuxWidth: nil, rightAuxWidth: nil, scale: scale
+        )
+        let geometry = try #require(NotchGeometry.choose(from: [screen], menuBarHeight: menuBar))
+        let stage = PetStage(geometry: geometry, manifest: manifest, renderPixels: nil)
+        #expect((stage.pixel * scale).rounded() == stage.pixel * scale)
+        #expect(stage.pixel * 22 <= geometry.notch.height)
+        #expect(stage.origin.y == stage.window.height - geometry.notch.height)
+        #expect(screen.frame.contains(stage.window))
+
+        let zone = stage.zone(gap: 1000)
+        #expect(zone.spots.count == 2)
+        #expect(stage.pixel * 32 <= geometry.notch.width)
+        // Las alas van dentro del notch: no le quitan sitio.
+        #expect(stage.zone(gap: 1000, avoidsWings: true) == zone)
+        // Aunque macOS no diga dónde están los iconos, sale por los dos lados.
+        #expect(stage.zone(gap: MenuBarGap.blind).spots.count == 2)
+    }
+
     @Test("Se puede forzar el tamaño para compararlo", arguments: [2, 3, 4])
     func forced(pixels: Int) throws {
         let stage = PetStage(geometry: try farAway(), manifest: manifest, renderPixels: pixels)

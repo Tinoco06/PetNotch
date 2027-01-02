@@ -10,7 +10,7 @@ Uso personal en un MacBook Air 15" M5 como primer objetivo. Será de código abi
 
 ## Principios
 
-1. **Invisible hasta que aporta.** En reposo, la isla queda oculta tras el notch.
+1. **Invisible hasta que aporta.** En reposo, la isla queda oculta tras el notch. En un Mac que no lo tiene se ve solo uno dibujado.
 2. **Nunca estorba.** No roba el foco, no bloquea clics ajenos y no tapa iconos de la barra de menús.
 3. **Nativo de verdad.** Swift, SwiftUI y AppKit. Sin Electron ni tecnologías web.
 4. **Ligero.** Si una función no cabe en el presupuesto de consumo, no entra.

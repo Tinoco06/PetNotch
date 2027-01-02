@@ -93,7 +93,9 @@ git clone https://github.com/Tinoco06/PetNotch.git; cd PetNotch && git pull && .
 
 It builds the app on your Mac, which takes from one to three minutes, puts it in Applications and opens it. If something is missing, it tells you what to do. Then paste the same line again.
 
-**You need** an Apple silicon MacBook with a notch, macOS 26 or later, and Apple's free Command Line Tools. If you don't have them, run `xcode-select --install` first and wait for it to finish.
+**You need** an Apple silicon Mac with macOS 26 or later, and Apple's free Command Line Tools. If you don't have them, run `xcode-select --install` first and wait for it to finish.
+
+**No notch?** On a MacBook Neo, an iMac or an external display, PetNotch draws one at the top of the screen, and your pet lives next to it.
 
 - **Settings:** use the menu bar icon, or open the app again.
 - **Update:** in the same folder, `git pull && ./scripts/install.sh`
@@ -144,7 +146,7 @@ Only the name of the project folder and the app it runs in are sent, and only wi
 
 ## Good to know
 
-This is version 1.1. So far it has only been tried on a 15" MacBook Air with macOS 26.6. If something looks off on yours, [open an issue](https://github.com/Tinoco06/PetNotch/issues) with your model and macOS version.
+This is version 1.2. It's in daily use on a 15" MacBook Air with macOS 26.6. Other Macs have had less testing, so if something looks off on yours, [open an issue](https://github.com/Tinoco06/PetNotch/issues) with your model and macOS version.
 
 ## Contributing
 

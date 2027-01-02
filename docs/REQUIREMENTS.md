@@ -18,9 +18,9 @@ Los de prioridad M están programados. Ninguno se da por cumplido hasta superar 
 | ISL-08 | No tapar iconos de la barra de menús | M | El ala derecha nunca supera el hueco libre |
 | ISL-09 | Presente en todos los Spaces | M | Sin parpadeo al cambiar |
 | ISL-10 | Comportamiento definido en pantalla completa | M | Se oculta, y vuelve sola al salir. Se puede mostrar también ahí, en Ajustes |
-| ISL-11 | Pantallas sin notch | M | La isla se oculta sin errores |
+| ISL-11 | Mac sin notch | M | Dibuja uno en la pantalla principal, sin salirse de la barra de menús. Si alguna pantalla tiene notch, usa ese |
 | ISL-13 | Con las alas fuera, una sola línea con el notch físico | M | No se ve el escalón entre los dos |
-| ISL-12 | Cápsula simulada en pantallas sin notch | D | — |
+| ISL-12 | ~~Cápsula simulada en pantallas sin notch~~ | — | Es el notch dibujado de ISL-11 |
 
 ## Módulos
 

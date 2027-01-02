@@ -161,8 +161,13 @@ if let (screen, notch) = notchScreen {
     } else {
         print("Mascota: no está en pantalla")
     }
-} else {
-    check(islands.isEmpty, "Sin notch: la ventana está oculta")
+} else if let screen = NSScreen.screens.first?.frame {
+    // Sin notch lo dibuja la app, en la pantalla principal.
+    check(islands.count == 1, "Su ventana está en pantalla")
+    if let frame = islands.first?.frame {
+        print("    ventana \(short(frame))")
+        check(abs(frame.maxY - screen.maxY) < 0.01 && abs(frame.midX - screen.midX) <= 0.5, "Centrada y pegada al borde superior")
+    }
 }
 check(!app.isActive, "No tiene el foco")
 

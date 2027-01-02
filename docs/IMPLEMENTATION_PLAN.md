@@ -158,7 +158,7 @@ Falta validarlos: de V3.7 a V3.9.
 
 ## F9 · Opcionales
 
-Cada una es independiente y se decide por separado: dibujo propio para RUN, brillo (**spike S7**), Now Playing universal, y cápsula en pantallas sin notch.
+Cada una es independiente y se decide por separado: dibujo propio para RUN, brillo (**spike S7**) y Now Playing universal. ~~Cápsula en pantallas sin notch:~~ hecho el 2027-01-01, como un notch dibujado.
 
 Las privadas exigen aviso en Ajustes, desactivadas por defecto y prueba de fallo simulado.
 

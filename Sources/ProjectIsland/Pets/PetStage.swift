@@ -41,7 +41,7 @@ struct PetStage: Equatable {
             height: (notch.height + Limits.reach).rounded(.up)
         ))
         // Pisa donde acaba la isla en reposo. Más abajo se le verían los pies al pasar por detrás.
-        let floor = ((notch.height - DesignTokens.idleInset) * scale).rounded(.down) / scale
+        let floor = ((notch.height - DesignTokens.island(at: geometry).idleInset) * scale).rounded(.down) / scale
         origin = CGPoint(
             x: (geometry.notchFrame(in: window).midX * scale).rounded() / scale,
             y: window.height - floor
@@ -52,7 +52,9 @@ struct PetStage: Equatable {
     ///   - gap: espacio libre entre el notch y el primer icono de la barra de menús.
     ///   - avoidsWings: si la isla tiene las alas fuera un buen rato.
     func zone(gap: CGFloat, avoidsWings: Bool = false) -> PetZone {
-        PetZone(
+        // En un notch dibujado van dentro.
+        let avoidsWings = avoidsWings && !geometry.isDrawn
+        return PetZone(
             notchWidth: geometry.notch.width,
             left: Limits.left,
             right: min(Limits.right, gap - Limits.iconMargin),

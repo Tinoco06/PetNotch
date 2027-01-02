@@ -152,18 +152,19 @@ private struct IslandContentView: View {
         }
     }
 
-    /// Icono a la izquierda del notch y dato a la derecha.
+    /// Icono a la izquierda del notch y dato a la derecha. En uno dibujado, los dos dentro.
     private func wings(_ leading: AnyView, _ trailing: AnyView) -> some View {
-        HStack(spacing: 0) {
+        let both = DesignTokens.leadingWing + DesignTokens.trailingWing, isInside = model.layout.holdsWings
+        return HStack(spacing: 0) {
             leading.frame(width: DesignTokens.leadingWing)
-            Color.clear.frame(width: model.notch.width)
+            Color.clear.frame(width: isInside ? max(0, model.notch.width - both) : model.notch.width)
             trailing
                 .frame(width: DesignTokens.trailingWing)
                 .opacity(model.layout.showsTrailing ? 1 : 0)
         }
         .font(DesignTokens.Text.compact)
         .frame(height: model.notch.height)
-        .offset(x: notchOffset + (DesignTokens.trailingWing - DesignTokens.leadingWing) / 2)
+        .offset(x: notchOffset + (isInside ? 0 : (DesignTokens.trailingWing - DesignTokens.leadingWing) / 2))
     }
 
     /// Las alas no miden lo mismo, así que el notch no queda en el centro de la forma.

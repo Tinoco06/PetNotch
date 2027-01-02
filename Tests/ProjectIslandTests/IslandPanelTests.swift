@@ -1,6 +1,7 @@
 import AppKit
 import IslandCore
 @testable import ProjectIsland
+import SwiftUI
 import Testing
 
 @Suite("Ventanas")
@@ -26,6 +27,21 @@ struct OverlayPanelTests {
     }
 }
 
+/// No tiene nada que contar en el vistazo, como todos menos la batería.
+private class QuietModule: IslandModule {
+    class var descriptor: ModuleDescriptor { ModuleDescriptor(id: "quiet", name: "Callado") }
+    required init(context: ModuleContext) {}
+    func start() throws {}
+    func stop() {}
+    func compactView(for activity: Activity) -> CompactView { CompactView { Text("a") } trailing: { Text("b") } }
+    var glance: AnyView? { nil }
+    var panel: AnyView? { AnyView(Text("panel")) }
+}
+
+private final class TalkativeModule: QuietModule {
+    override var glance: AnyView? { AnyView(Text("78 %")) }
+}
+
 @Suite("Controlador de la isla")
 struct IslandControllerTests {
     private func makeIsland() throws -> IslandController {
@@ -46,6 +62,42 @@ struct IslandControllerTests {
         #expect(island.model.phase == .hidden)
         island.update(try farAway(), isDisplayAwake: true)
         #expect(island.model.phase == .idle)
+    }
+
+    @Test("Sin notch, en reposo dibuja uno")
+    func drawnNotch() throws {
+        let island = IslandController(sight: { _ in .clear })
+        island.followsPointer = false
+        island.update(try farAwayWithoutNotch(), isDisplayAwake: true)
+        #expect(island.model.phase == .idle)
+
+        let raster = try Raster(IslandView(model: island.model, showsGuides: false), size: DesignTokens.panelSize)
+        // El notch, más las dos curvas que lo unen con el borde de la pantalla.
+        #expect(raster.inkedArea == CGRect(x: 158, y: 0, width: 164, height: 30))
+        #expect(raster.alpha(480, 30) == 255 && raster.color(480, 30) == 0)
+    }
+
+    @Test("En un Mac sin batería, el cursor no abre un vistazo vacío. El clic sí abre el panel", arguments: [false, true])
+    func emptyPeek(hasGlance: Bool) async throws {
+        let island = try makeIsland()
+        let modules = ModuleRegistry(
+            modules: [hasGlance ? TalkativeModule.self : QuietModule.self], settings: SettingsStore(defaults: MemoryDefaults()),
+            context: ModuleContext(post: { island.post($0) }, end: { island.end($0) }), endAll: { island.endAll(module: $0) }
+        )
+        island.modules = modules
+        modules.startEnabled()
+        island.pointerMoved(inside: true)
+        if hasGlance {
+            try await eventually { island.model.phase == .peek }
+        } else {
+            // Bastante más de lo que tarda en abrirse.
+            try await Task.sleep(for: .milliseconds(600))
+            #expect(island.model.phase == .idle)
+        }
+        island.send(.click)
+        #expect(island.model.phase == .expanded)
+        island.pointerMoved(inside: false)
+        try await eventually { island.model.phase == .idle }
     }
 
     private final class World { var sight = WindowSight.clear }

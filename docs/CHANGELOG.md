@@ -2,6 +2,38 @@
 
 Qué cambió en cada fase, con sus pruebas y resultados. Lo más reciente, arriba. El detalle de la última sesión está en [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md).
 
+## 1.2.0 · 2027-01-01
+
+Tercera versión. Funciona en los Mac sin notch y se instala en macOS 27. Quien tenga la 1.1.0 la actualiza con `git pull && ./scripts/install.sh`, y conserva sus ajustes.
+
+## Mac sin notch · 2027-01-01
+
+En la versión 1.2.0.
+
+### Cambia
+
+- **Funciona en los Mac sin notch:** MacBook Neo, iMac, Mac mini, o un MacBook con la tapa cerrada y un monitor. La app dibuja uno en la pantalla principal, con las proporciones del de un MacBook Air y el alto de la barra de menús (D-47). Antes se instalaba y no se veía nada.
+- Como ahí no hay cámara en medio, el temporizador, la batería y los demás datos van dentro del notch: no crece a los lados ni tapa menús.
+- La mascota vive al lado, como siempre, y se esconde detrás aunque la isla esté apagada. Es algo más pequeña, porque esa barra es más baja.
+- En un Mac sin batería, pasar el cursor ya no baja un recuadro vacío. El panel se abre con un clic, como siempre.
+- Si alguna pantalla tiene notch, nada cambia.
+
+### Pruebas y resultados
+
+- 338 pruebas automáticas en 63 grupos. Pasan todas, en debug y en release. Las nuevas miran dónde cae el notch en siete tamaños de pantalla, que en reposo se vea, que se pueda pulsar y que la mascota no asome por detrás.
+- En Macs de GitHub sin notch, con macOS 26.7.3 y 27.0.1, mirado en capturas de pantalla: el notch en reposo, la mascota a los dos lados y detrás, el panel con un clic, solo la mascota y solo la isla.
+- Los datos dentro del notch, dibujados en memoria en pantallas de 1024, 1204 y 1408 pt de ancho.
+
+### Sin comprobar
+
+- Que lo mire una persona en su Mac: V10.1 en [VALIDATION.md](VALIDATION.md#mac-sin-notch).
+
+### Límites
+
+- En una pantalla pequeña puede tapar los últimos menús de una app que tenga muchos. macOS no dice dónde acaban sin el permiso de Accesibilidad.
+- Si la barra de menús se esconde sola, el notch se queda sobre las ventanas.
+- **En macOS 27 con un notch de verdad,** el dato de la derecha no se ve y la mascota solo sale por la izquierda. Apple ya no dice dónde está cada icono, y la app no se arriesga a taparlos ([detalle](TECHNICAL_RESEARCH.md#15-macos-27)). Con uno dibujado no pasa.
+
 ## Instalador en otros Mac · 2027-01-01
 
 Alguien no pudo instalarla. Solo se había probado en un Mac, y en macOS 27 no podía funcionar. La app no cambia, así que sigue siendo la 1.1.0.

@@ -42,6 +42,25 @@ struct IslandViewTests {
         #expect(ink.maxX <= notch.maxX + max(DesignTokens.island.topRadius, CGFloat(gap)))
     }
 
+    @Test("En un notch dibujado el icono y el dato van dentro, sin que crezca")
+    func drawnWings() throws {
+        let geometry = try farAwayWithoutNotch()
+        let content = CompactView { Color.red.frame(width: 10, height: 10) } trailing: { Color.green.frame(width: 40, height: 10) }
+        let model = IslandModel()
+        model.notch = geometry.notchFrame(in: geometry.panelFrame(size: DesignTokens.panelSize))
+        (model.phase, model.content) = (.compact, .compact(id: "x", content))
+        model.layout = IslandLayout(
+            phase: .compact, notch: model.notch, wings: IslandWings(leading: 36, trailing: 60), trailingGap: 0,
+            metrics: DesignTokens.island(at: geometry)
+        )
+        let raster = try Raster(IslandView(model: model, showsGuides: false), size: DesignTokens.panelSize)
+        #expect(raster.inkedArea == model.notch.insetBy(dx: -6, dy: 0))
+        // En el centro de cada ala, a media altura, y negro en medio.
+        #expect(raster.color(Int(model.notch.minX + 18) * 2, 30) != 0)
+        #expect(raster.color(Int(model.notch.maxX - 30) * 2, 30) != 0)
+        #expect(raster.color(Int(model.notch.minX + 60) * 2, 30) == 0)
+    }
+
     @Test("La primera fila de la pantalla forma parte de la isla", arguments: [IslandState.Phase.idle, .compact, .peek, .expanded])
     func topRow(phase: IslandState.Phase) throws {
         let model = model(phase)

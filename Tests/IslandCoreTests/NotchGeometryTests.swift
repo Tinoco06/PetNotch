@@ -177,3 +177,55 @@ struct TrailingGapTests {
         #expect(geometry.trailingGap(before: [left, screenOnTheRight, screenAbove, item(1211)]) == 264)
     }
 }
+
+/// Una pantalla sin notch.
+private func plain(_ width: CGFloat, _ height: CGFloat, origin: CGPoint = .zero, scale: CGFloat = 2) -> ScreenMetrics {
+    ScreenMetrics(
+        frame: CGRect(origin: origin, size: CGSize(width: width, height: height)),
+        topInset: 0, leftAuxWidth: nil, rightAuxWidth: nil, scale: scale
+    )
+}
+
+@Suite("Notch dibujado")
+struct DrawnNotchTests {
+    @Test("Sin notch en ninguna pantalla, va en la principal y mide como su barra de menús")
+    func mainScreen() throws {
+        // Un MacBook Neo con un monitor al lado.
+        let screens = [plain(1408, 881), plain(1920, 1080, origin: CGPoint(x: 1408, y: 0), scale: 1)]
+        let geometry = try #require(NotchGeometry.choose(from: screens, menuBarHeight: 31))
+        #expect(geometry.isDrawn)
+        #expect(geometry.screen == screens[0].frame)
+        #expect(geometry.notch == CGRect(x: 628, y: 851, width: 152, height: 30))
+    }
+
+    @Test("Si alguna tiene notch, gana el de verdad aunque no sea la principal")
+    func realNotchWins() throws {
+        let air = airMetrics(origin: CGPoint(x: -1710, y: 0))
+        let geometry = try #require(NotchGeometry.choose(from: [plain(1920, 1080), air], menuBarHeight: 31))
+        #expect(!geometry.isDrawn)
+        #expect(geometry == NotchGeometry(air))
+    }
+
+    @Test("Sin pantallas no hay dónde ponerla")
+    func noScreens() { #expect(NotchGeometry.choose(from: [], menuBarHeight: 31) == nil) }
+
+    @Test("En la pantalla de un MacBook Air sale igual que el suyo")
+    func sameAsReal() throws {
+        let drawn = try #require(NotchGeometry.choose(from: [plain(1710, 1107)], menuBarHeight: 34))
+        let real = try #require(NotchGeometry(airMetrics()))
+        #expect(drawn.notch == real.notch)
+    }
+
+    @Test("Centrado, en puntos enteros y sin crecer en las pantallas grandes", arguments: [
+        (1204, 753), (1408, 881), (1440, 900), (1920, 1080), (2240, 1260), (3440, 1440), (1080, 1920),
+    ] as [(CGFloat, CGFloat)])
+    func sizes(width: CGFloat, height: CGFloat) throws {
+        let screen = plain(width, height, origin: CGPoint(x: -300, y: 40))
+        let geometry = try #require(NotchGeometry.choose(from: [screen], menuBarHeight: 25))
+        #expect(geometry.notch == geometry.notch.integral)
+        #expect(geometry.notch.midX == screen.frame.midX)
+        #expect(geometry.notch.maxY == screen.frame.maxY)
+        #expect(geometry.notch.width <= 184)
+        #expect(abs(geometry.notch.width - min(184, width * 0.108)) <= 1)
+    }
+}

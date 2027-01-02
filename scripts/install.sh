@@ -57,10 +57,10 @@ rm -rf build/PetNotch.app
 open "$APP"
 
 echo "Installed in $APP and running. Look for its icon in the menu bar."
-# Sin notch no se dibuja nada, y parecería que no funciona.
+# Que nadie lo tome por un fallo de la pantalla.
 if [ "$(osascript -l JavaScript -e 'ObjC.import("AppKit"); let found = false
     for (let i = 0; i < $.NSScreen.screens.count; i++) found = found || $.NSScreen.screens.objectAtIndex(i).safeAreaInsets.top > 0
     found')" = false ]; then
-    echo "This Mac has no notch, or its lid is closed. PetNotch only shows up beside a notch."
+    echo "There's no notch here, so PetNotch draws its own at the top of the main screen."
 fi
 echo "To update it later: git pull && ./scripts/install.sh"

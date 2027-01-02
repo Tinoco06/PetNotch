@@ -25,6 +25,13 @@ func farAway() throws -> NotchGeometry {
     )))
 }
 
+/// La de un MacBook Neo, que no tiene notch, también muy lejos.
+func farAwayWithoutNotch(menuBarHeight: CGFloat = 31) throws -> NotchGeometry {
+    try #require(NotchGeometry.choose(from: [ScreenMetrics(
+        frame: CGRect(x: -30_000, y: 0, width: 1408, height: 881), topInset: 0, leftAuxWidth: nil, rightAuxWidth: nil, scale: 2
+    )], menuBarHeight: menuBarHeight))
+}
+
 /// Ajustes en memoria. Un `UserDefaults` normal dejaría un archivo en ~/Library/Preferences por
 /// cada prueba, aunque se borre su contenido.
 ///

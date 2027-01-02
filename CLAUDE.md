@@ -1,10 +1,10 @@
 # PetNotch
 
-App nativa de macOS que convierte el notch en una isla dinámica, con una mascota pixel art a elegir: Milo, Coco, Nori, Pipo o Tango. Swift 6, SwiftUI, AppKit y Core Animation.
+App nativa de macOS que convierte el notch en una isla dinámica, con una mascota pixel art a elegir: Milo, Coco, Nori, Pipo o Tango. En un Mac sin notch, dibuja uno (D-47). Swift 6, SwiftUI, AppKit y Core Animation.
 
 Identificador: `com.yojoalabs.projectisland`. **PetNotch es el nombre público; en el código, el ejecutable y el identificador sigue siendo ProjectIsland.** No lo cambies: se perderían los ajustes guardados.
 
-**Versión 1.1.0, publicada el 2026-12-24. La usa el usuario a diario, instalada en Aplicaciones, y prueba él mismo.** F0 a F5 implementadas, y de F6, Ajustes, arranque automático, icono e idiomas. Aparte del plan, el temporizador y los avisos de tareas. **Lo último es acercarla a la versión de Windows:** U1 a U4 (pomodoro, recordatorios, calendario, atajos y música), y aparte U5, grabar la pantalla. Hechas el 2026-12-24 y sin validar (`docs/INTEGRATION_PLAN.md`). Casi toda la validación manual está pendiente (`docs/VALIDATION.md`). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
+**Versión 1.2.0, publicada el 2027-01-01. La usa el usuario a diario, instalada en Aplicaciones, y prueba él mismo.** F0 a F5 implementadas, y de F6, Ajustes, arranque automático, icono e idiomas. Aparte del plan, el temporizador y los avisos de tareas. En la 1.1.0 se acercó a la versión de Windows: U1 a U4 (pomodoro, recordatorios, calendario, atajos y música), y aparte U5, grabar la pantalla. Hechas el 2026-12-24 y sin validar (`docs/INTEGRATION_PLAN.md`). **Lo último, en la 1.2.0, es que funcione en los Mac sin notch y se instale en macOS 27.** Casi toda la validación manual está pendiente (`docs/VALIDATION.md`). No sigas con F6 hasta que el usuario valide lo anterior o lo pida.
 
 `windows/` es la versión de Windows, en C#. La mantiene Angelfmoncada y tiene su propio `CLAUDE.md`: no toques sus archivos sin que el usuario lo pida.
 

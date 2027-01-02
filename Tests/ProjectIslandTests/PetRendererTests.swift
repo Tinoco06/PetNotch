@@ -235,6 +235,32 @@ struct PetRendererTests {
         }
     }
 
+    @Test("Un notch dibujado la tapa entera al esconderse, aunque la isla esté apagada")
+    func drawnNotch() throws {
+        let stage = PetStage(geometry: try farAwayWithoutNotch(), manifest: sprites.manifest, renderPixels: nil)
+        func picture(at x: Int) throws -> Raster {
+            let root = CALayer()
+            let renderer = CALayerPetRenderer(stage: stage, in: root)
+            renderer.play(try clip(.idle), rate: 1)
+            renderer.move(to: x, duration: 0)
+            root.removeAllAnimations()
+            return try Compositor(root, size: stage.window.size).picture()
+        }
+        let notch = stage.geometry.notchFrame(in: stage.window)
+        let behind = try picture(at: 0)
+        // Solo el notch, con las dos curvas que lo unen con el borde de la pantalla.
+        #expect(behind.inkedArea == notch.insetBy(dx: -6, dy: 0))
+        for y in 0..<Int(notch.height * 2) - 20 {
+            for x in stride(from: Int(notch.minX * 2), to: Int(notch.maxX * 2), by: 3) {
+                #expect(behind.alpha(x, y) == 255 && behind.color(x, y) == 0)
+            }
+        }
+        let spot = try #require(stage.zone(gap: 1000).spots.last).lowerBound
+        let beside = try #require(try picture(at: spot).inkedArea)
+        #expect(beside.maxX > notch.maxX + 20)
+        #expect(beside.maxY == notch.maxY)
+    }
+
     /// Que en esa columna se vea justo ese trozo de la tira.
     private func check(_ raster: Raster, shows step: CGRect, of clip: PetSprites.Clip, at x: Int) throws {
         let sheet = try Raster(clip.image)

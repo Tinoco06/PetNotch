@@ -78,7 +78,9 @@ public struct NotchGeometry: Sendable, Equatable {
     public let screen: CGRect
     public let notch: CGRect
     public let scale: CGFloat
+    public let isDrawn: Bool                               // no hay notch: lo dibuja la app
     public init?(_ metrics: ScreenMetrics)                 // nil = sin notch
+    public static func choose(from: [ScreenMetrics], menuBarHeight: CGFloat) -> NotchGeometry?  // el que haya, o uno dibujado
     public func panelFrame(size: CGSize) -> CGRect         // siempre en puntos enteros
     public func notchFrame(in panel: CGRect) -> CGRect     // el desfase exacto, para dibujar
     public func trailingGap(before: [CGRect]) -> CGFloat   // hueco hasta el primer icono
@@ -90,6 +92,8 @@ Caso de prueba obligatorio: el equipo real, 1710×1107 con áreas de 763 y 762 p
 **El notch se mide desde el centro de la pantalla.** macOS solo da el espacio libre a cada lado, y no siempre es igual. Se toma el lado que menos hueco deja y se repite en el otro. Tomar el hueco tal cual hacía que la isla sobresaliera por la derecha: está en el [diagnóstico](TECHNICAL_RESEARCH.md#por-qué-sobresalía-la-isla).
 
 **La ventana va en puntos enteros y el contenido corrige el resto.** AppKit recorta los decimales de la posición. Si el centro de la pantalla cae en medio punto, la ventana se redondea y `notchFrame(in:)` devuelve la diferencia para dibujar en el sitio exacto. El tratamiento completo está en [coordenadas fraccionarias](TECHNICAL_RESEARCH.md#coordenadas-fraccionarias).
+
+**Si no hay notch, se inventa uno.** `choose` lo pone en la pantalla principal, con las proporciones del de un MacBook Air y el alto de la barra de menús. La isla y la mascota no notan la diferencia, salvo en dos cosas. En reposo la isla lo dibuja entero, y la ventana de la mascota también, para taparla aunque la isla esté apagada. Y las alas van dentro, porque no hay cámara en medio.
 
 `PetStage` parte de esta geometría para saber dónde pisa la mascota y cuánto mide un píxel de su arte.
 
@@ -105,9 +109,9 @@ hidden ◄──► idle ──actividad──► compact
 
 | Estado | Tamaño | Entra | Sale |
 |---|---|---|---|
-| `hidden` | — | Apagada, sin notch, a pantalla completa, con la pantalla apagada o la sesión bloqueada | Se vuelve a ver |
-| `idle` | 2 pt por dentro del notch, oculta | Sin actividad | Actividad o hover |
-| `compact` | Notch + alas | Hay actividad | Caduca o termina |
+| `hidden` | — | Apagada, a pantalla completa, con la pantalla apagada o la sesión bloqueada | Se vuelve a ver |
+| `idle` | 2 pt por dentro del notch, oculta. Con uno dibujado, el notch entero | Sin actividad | Actividad o hover |
+| `compact` | Notch + alas. Con uno dibujado van dentro, y no crece | Hay actividad | Caduca o termina |
 | `peek` | Algo mayor | Hover ≥ 250 ms | Cursor fuera 300 ms |
 | `expanded` | Panel completo | Clic, o VoiceOver. En F8, arrastre | Cursor fuera 300 ms, o VoiceOver |
 
@@ -235,3 +239,4 @@ Los ocho módulos lo cumplen: en `Shell/`, `UI/` e `IslandCore` solo los nombra 
 | D-44 | La ventana de la isla mide 320 pt de alto, y no 260 | La página de la casa puede llegar a cuatro tarjetas: tarea, música, batería y grabación | Otra página, o esconder el botón en la cabecera |
 | D-45 | Con la voz se graba un MOV, y al parar la app lo pasa a MP4 con una sola pista de sonido | macOS puede guardarlas por separado, y YouTube, Slack o VLC solo ponen una: la voz se perdería al compartirlo. La imagen se copia sin volver a comprimirla (0,2 s para 295 MB). Si algo falla, queda el original | Dejar las dos pistas; mezclar en directo, y entonces el vídeo se perdería si la app se cierra |
 | D-46 | En macOS 27 sin Xcode se compila con el SDK de macOS 26 (`scripts/sdk.sh`) | El de macOS 27 no compila `@State` sin una pieza que solo trae Xcode. Con el de macOS 26, además, la app se comporta como la que se ha probado | Pedir Xcode, que ocupa muchos GB; quitar `@State` del código, y la app tomaría el aspecto del SDK 27, que nadie ha visto |
+| D-47 | En un Mac sin notch, la app dibuja uno en la barra de menús | Casi todo parte de `NotchGeometry`, así que funciona sin tocarlo, y la mascota tiene dónde esconderse. No hacer nada parecía un fallo. Sin cámara en medio, los datos caben dentro | Una cápsula flotante, como en Windows: taparía las ventanas, y habría que rehacer la mascota |

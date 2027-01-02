@@ -21,13 +21,17 @@ public struct IslandMetrics: Sendable, Equatable {
     public var expandedRadius: CGFloat
     /// Curva cóncava que une la isla con el borde de la pantalla. Asoma por fuera de `frame`.
     public var topRadius: CGFloat
+    /// La misma, en reposo. Con un notch de verdad se vería.
+    public var idleTopRadius: CGFloat
     /// Separación mínima entre la isla y el primer icono de la barra de menús.
     public var iconMargin: CGFloat
+    /// En un notch dibujado no hay cámara en medio: las alas van dentro, y no tapan nada.
+    public var holdsWings = false
 
     public init(
         idleInset: CGFloat, compactDrop: CGFloat, peekSide: CGFloat, peekDrop: CGFloat, expandedSize: CGSize, pointerSlack: CGFloat,
         idleRadius: CGFloat, compactRadius: CGFloat, peekRadius: CGFloat, expandedRadius: CGFloat,
-        topRadius: CGFloat, iconMargin: CGFloat
+        topRadius: CGFloat, idleTopRadius: CGFloat = 0, iconMargin: CGFloat
     ) {
         self.idleInset = idleInset
         self.compactDrop = compactDrop
@@ -40,6 +44,7 @@ public struct IslandMetrics: Sendable, Equatable {
         self.peekRadius = peekRadius
         self.expandedRadius = expandedRadius
         self.topRadius = topRadius
+        self.idleTopRadius = idleTopRadius
         self.iconMargin = iconMargin
     }
 }
@@ -67,6 +72,8 @@ public struct IslandLayout: Sendable, Equatable {
     public let bottomRadius: CGFloat
     /// `false` si el dato del ala derecha no cabe sin tapar iconos.
     public let showsTrailing: Bool
+    /// Si las alas van dentro del notch y no a sus lados.
+    public let holdsWings: Bool
 
     /// - Parameters:
     ///   - notch: el notch dentro de la ventana, con el origen arriba a la izquierda.
@@ -79,8 +86,9 @@ public struct IslandLayout: Sendable, Equatable {
     ) {
         let limit = max(0, trailingGap - metrics.topRadius - metrics.iconMargin)
         // El ala derecha se omite si no cabe entera. Un dato cortado no informa.
-        let fits = wings.trailing > 0 && wings.trailing <= limit
-        let wings = IslandWings(leading: wings.leading, trailing: fits ? wings.trailing : 0)
+        let fits = wings.trailing > 0 && (metrics.holdsWings || wings.trailing <= limit)
+        let wings = metrics.holdsWings ? .none : IslandWings(leading: wings.leading, trailing: fits ? wings.trailing : 0)
+        holdsWings = metrics.holdsWings
 
         switch phase {
         case .hidden, .idle:
@@ -91,7 +99,7 @@ public struct IslandLayout: Sendable, Equatable {
                 height: max(0, notch.height - metrics.idleInset)
             )
             pointerRegion = notch
-            topRadius = 0
+            topRadius = metrics.idleTopRadius
             bottomRadius = metrics.idleRadius
             showsTrailing = false
         case .compact where !hasLine:

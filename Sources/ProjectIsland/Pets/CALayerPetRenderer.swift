@@ -34,6 +34,7 @@ final class CALayerPetRenderer: PetRenderer {
         sprite.allowsEdgeAntialiasing = false
         body.addSublayer(sprite)
         root.addSublayer(body)
+        if stage.geometry.isDrawn { root.addSublayer(Self.notch(on: stage)) }
     }
 
     var x: Int {
@@ -115,6 +116,21 @@ final class CALayerPetRenderer: PetRenderer {
         stop()
         sprite.removeAnimation(forKey: Key.frames)
         body.isHidden = true
+    }
+
+    /// Lo que tapa a la mascota cuando no hay un notch de verdad. La isla dibuja el mismo encima, pero puede
+    /// estar apagada.
+    private static func notch(on stage: PetStage) -> CALayer {
+        let metrics = DesignTokens.island(at: stage.geometry), notch = stage.geometry.notchFrame(in: stage.window)
+        let size = CGSize(width: notch.width + 2 * metrics.idleTopRadius, height: notch.height)
+        let shape = IslandShape(topRadius: metrics.idleTopRadius, bottomRadius: metrics.idleRadius)
+        let layer = CAShapeLayer()
+        layer.frame = CGRect(origin: CGPoint(x: notch.minX - metrics.idleTopRadius, y: stage.window.height - notch.maxY), size: size)
+        // La forma mide desde arriba, y las capas, desde abajo.
+        layer.path = shape.path(in: CGRect(origin: .zero, size: size))
+            .applying(CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: size.height)).cgPath
+        layer.contentsScale = stage.geometry.scale
+        return layer
     }
 
     private func position(_ x: Int) -> CGFloat { stage.origin.x + CGFloat(x) * stage.pixel }

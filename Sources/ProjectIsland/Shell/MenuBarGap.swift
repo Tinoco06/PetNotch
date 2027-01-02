@@ -7,8 +7,13 @@ import IslandCore
 /// aparece o desaparece uno.
 ///
 /// Lee la posición de las ventanas del sistema, que no exige permisos. Apple no garantiza
-/// que los iconos sigan apareciendo ahí: si dejan de verse, el hueco es 0.
+/// que los iconos sigan apareciendo ahí, y desde macOS 27 no aparecen: la barra es una sola ventana.
+/// Si no se ven, el hueco es 0.
 enum MenuBarGap {
+    /// Lo que se ocupa sin saber qué hay, junto a un notch dibujado: 50 pt y 8 de aire, lo mismo que la
+    /// mascota por la izquierda. En el centro de la pantalla es raro que haya iconos.
+    static let blind: CGFloat = 58
+
     /// - Parameter panel: la ventana que lo va a ocupar. A pantalla completa macOS retira todos los
     ///   iconos, así que si puede estar ahí, que no haya ninguno es que está libre.
     /// - Parameter usesHiddenBar: si puede ocupar el sitio de una barra de menús que se oculta sola.
@@ -17,9 +22,10 @@ enum MenuBarGap {
         let windows = windowsOnScreen()
         // Sin ninguna ventana es que no se han podido leer.
         let isBarHidden = !windows.isEmpty && !geometry.hasMenuBar(windows.filter { $0.level == .mainMenu }.map(\.frame))
+        let isFree = panel.showsInFullScreen || (usesHiddenBar && isBarHidden)
         return geometry.trailingGap(
             before: windows.filter { $0.level == .statusBar }.map(\.frame),
-            whenEmpty: panel.showsInFullScreen || (usesHiddenBar && isBarHidden) ? .infinity : 0
+            whenEmpty: isFree ? .infinity : geometry.isDrawn ? blind : 0
         )
     }
 

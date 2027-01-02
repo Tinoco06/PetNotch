@@ -19,7 +19,7 @@ final class IslandController: NSObject {
     private let sight: (NSWindow) -> WindowSight
     private let keyboard: Keyboard
     private let content: IslandHostingView
-    private lazy var pointer = PointerTracker(view: content) { [weak self] in self?.send(.pointer(inside: $0)) }
+    private lazy var pointer = PointerTracker(view: content) { [weak self] in self?.pointerMoved(inside: $0) }
 
     private var state = IslandState()
     private var focusMode = FocusMode()
@@ -297,7 +297,14 @@ final class IslandController: NSObject {
     /// La zona ha podido cambiar bajo un cursor quieto. Es un evento más: si mientras tanto ha
     /// caducado algo, también se dibuja.
     private func checkPointer() {
-        if followsPointer { send(.pointer(inside: pointer.pointer != nil)) }
+        if followsPointer { pointerMoved(inside: pointer.pointer != nil) }
+    }
+
+    /// Sin nada que contar, como en un Mac sin batería, el vistazo sería un recuadro vacío: no se abre. El
+    /// panel, con un clic, sí.
+    func pointerMoved(inside: Bool) {
+        if inside, !state.phase.isOpen, modules?.glances.isEmpty == true { return }
+        send(.pointer(inside: inside))
     }
 
     // MARK: Dibujo
@@ -314,7 +321,7 @@ final class IslandController: NSObject {
             ? IslandWings.none
             : IslandWings(leading: DesignTokens.leadingWing, trailing: DesignTokens.trailingWing)
         let content = content(for: phase, compact: compact)
-        var metrics = DesignTokens.island
+        var metrics = DesignTokens.island(at: geometry)
         if case .expanded(let cards) = content, !cards.isEmpty {
             metrics.expandedSize.height = DesignTokens.expandedHeight(rows: cards.rows)
         }

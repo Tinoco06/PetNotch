@@ -77,7 +77,7 @@ notch.height = screen.safeAreaInsets.top
 - **Medir desde el centro de la pantalla**, con el lado que menos hueco deja. Las dos áreas pueden no ser iguales, así que el centro del hueco no es el del notch.
 - Usar solo los *anchos* de las áreas auxiliares evita depender de su origen cuando la pantalla integrada no es la principal.
 - Los puntos cambian con la resolución elegida. Nunca se guardan ni se escriben como constantes.
-- **Sin notch** (monitor externo, o modos 16:10, que dejan fuera la franja de la cámara): las áreas son `nil` y la isla se oculta. [D] Comportamiento real en modos 16:10: [H] spike S5.
+- **Sin notch** (monitor externo, o modos 16:10, que dejan fuera la franja de la cámara): las áreas son `nil` y la app dibuja uno (D-47). [D] Comportamiento real en modos 16:10: [H] spike S5. El alto de la barra de menús sale de `frame.maxY − visibleFrame.maxY`: en este Mac, 34 pt con un notch de 33 [V]. `NSStatusBar.thickness` da 22 y no sirve [V].
 
 Modos HiDPI de esta pantalla, según su proporción [V]:
 
@@ -586,7 +586,17 @@ Esas mismas herramientas traen también el SDK de macOS 26, donde `@State` no es
 
 **El mismo SDK exige que un `Shape` no dependa del hilo principal.** Con `.defaultIsolation(MainActor.self)` hay que escribir `nonisolated struct`, o falla con `conformance of 'IslandShape' to protocol 'Shape' crosses into main actor-isolated code`.
 
-Las dos cosas las comprueba en cada cambio `.github/workflows/mac-ci.yml`, que instala la app en Macs de GitHub con macOS 26 y 27, con y sin Xcode.
+**La barra de menús ya no dice dónde está cada icono.** Hasta macOS 26 cada uno es una ventana en el nivel 25, y con eso `MenuBarGap` sabe cuánto sitio hay a la derecha del notch. En macOS 27 la barra es una sola ventana ([Ice](https://github.com/jordanbaird/Ice/issues/954), [murmur](https://github.com/georgenijo/murmur-app/pull/800)) [T]; en un Mac de GitHub con la 27.0.1 el hueco sale 0, como si no hubiera sitio. Consecuencias con un notch de verdad: el ala derecha no sale, así que el temporizador enseña su icono y no los minutos, y la mascota solo usa el lado izquierdo. Con uno dibujado no pasa: los datos van dentro, y a cada lado se usan 50 pt sin mirar.
+
+Por decidir, al pasar a macOS 27:
+
+| Opción | A favor | En contra |
+|---|---|---|
+| Permiso de Accesibilidad, que sí da la posición de los iconos | Exacto | Es un permiso muy amplio, y hoy la app no pide ninguno para funcionar |
+| Poner el dato a la izquierda, junto al icono | Sin permisos | Puede tapar menús largos mientras dure |
+| Medir hasta el icono de la propia app | Sin permisos | Los de apps abiertas después pueden quedar más a la izquierda, y se taparían |
+
+Lo de compilar lo comprueba en cada cambio `.github/workflows/mac-ci.yml`, que instala la app en Macs de GitHub con macOS 26 y 27, con y sin Xcode.
 
 ## 16. Proyectos de referencia
 
@@ -608,7 +618,7 @@ Lo que no se podía dar por hecho al escribir la investigación. Los pasos que n
 | S2 | ¿Se ve bien Milo a 1,5 pt por píxel? | Pendiente de una persona: V4.2 | 2 pt, o arte más simple |
 | S3 | ¿El cristal se ve correcto en un panel no principal? | Pendiente de una persona: V2.6. Mientras, tarjetas de color sólido | Se quedan así |
 | S4 | ¿El panel no activable recibe hover, clics, teclado y arrastres? | **Resuelto** para hover, clics (4.4) y teclado (4.5). El arrastre, en F8 | — |
-| S5 | ¿Qué ocurre en modos 16:10 y con monitor externo? | Pendiente de una persona: V1.4, V1.5 y V1.9 | Desactivar sin notch |
+| S5 | ¿Qué ocurre en modos 16:10 y con monitor externo? | Pendiente de una persona: V1.4, V1.5 y V1.9 | Desactivar sin notch. Desde el 2027-01-01, dibujar uno |
 | S6 | ¿Llegan las notificaciones de Music y Spotify? | Casi: Music las manda y la app las entiende. Falta una canción de verdad: V8.4 | Consulta puntual por Apple Events |
 | S7 | ¿Funciona la notificación privada de brillo? | Para F9 | No ofrecer brillo |
 | S8 | ¿Se puede grabar sin el permiso de grabación de pantalla? | **Resuelto** (sección 7 bis): sí, con el selector de macOS | — |

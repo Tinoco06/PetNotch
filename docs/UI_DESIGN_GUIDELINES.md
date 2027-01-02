@@ -28,7 +28,9 @@ La isla es **negra en ambos modos**, igual que el hardware. Su contenido usa sie
 | Estado | Ancho | Alto | Esquinas inferiores | Contenido |
 |---|---|---|---|---|
 | Reposo | Notch − 4 pt | Notch − 2 pt | 10 pt | Nada |
+| Reposo, con un notch dibujado | El 10,8 % de la pantalla, 184 pt como mucho | La barra de menús − 1 pt | 10 pt, y 6 pt arriba | Nada |
 | Compacto | Notch + 36 pt a la izquierda y 60 a la derecha | Notch + 1 pt | 10 pt | Un icono a la izquierda, un dato a la derecha |
+| Compacto, con un notch dibujado | El mismo | El mismo | 10 pt | Dentro: el icono a la izquierda y el dato a la derecha |
 | Vistazo | Notch + 30 pt por lado, o lo que midan las alas | Notch + 28 pt | 16 pt | La batería y el tiempo que queda, en una línea |
 | Expandido | 380 pt | 40 pt + 60 por tarjeta | 24 pt | Una tarjeta por módulo de la página elegida. A la izquierda del notch, las páginas; a la derecha, el modo concentración y Ajustes |
 
@@ -43,7 +45,7 @@ La isla es **negra en ambos modos**, igual que el hardware. Su contenido usa sie
 | Gesto | Respuesta |
 |---|---|
 | Pasar por el notch | Nada |
-| Quedarse 0,25 s | Vistazo |
+| Quedarse 0,25 s | Vistazo. Sin batería no hay nada que enseñar y no se abre |
 | Clic | Panel abierto |
 | Salir | Se cierra a los 0,30 s. Con el panel abierto hay 8 pt de margen. Mientras se escribe, no |
 

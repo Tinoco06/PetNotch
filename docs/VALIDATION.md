@@ -88,7 +88,7 @@ Para enseñarlo, **haz una foto con el móvil**, de frente y centrada en el notc
 2. Ejecuta `./scripts/diagnose.swift`.
 3. Vuelve a 1710 × 1107 y repítelo.
 
-**Debe pasar:** a 1440 × 900 no queda rastro verde ni rojo y aparece "Sin notch: la ventana está oculta". Al volver, la línea reaparece sola.
+**Debe pasar:** a 1440 × 900 aparece un notch rojo con su línea verde en el centro de la barra de menús, y `diagnose` termina en "Todo correcto". Al volver, la línea rodea otra vez el de verdad.
 
 ### V1.6 · Pantalla completa · Pendiente
 
@@ -142,9 +142,9 @@ Solo si tienes uno. Si no, se queda pendiente: no se da por bueno. Con las guía
 | Conéctalo con la app abierta | Línea en el MacBook, nada en el monitor | Pendiente |
 | Displays → el monitor → "Use as" → "Main display" | Igual | Pendiente |
 | Displays → "Arrange…": colócalo encima y luego a la izquierda | Igual en ambos casos | Pendiente |
-| "Use as" → "Mirror for…" (duplicar) | Línea bien colocada, u oculta si se pierde el notch | Pendiente |
-| Cierra la tapa con el cargador puesto | No aparece nada en el monitor | Pendiente |
-| Abre la tapa y desconéctalo | La línea vuelve | Pendiente |
+| "Use as" → "Mirror for…" (duplicar) | Línea bien colocada, alrededor del notch o de uno dibujado | Pendiente |
+| Cierra la tapa con el cargador puesto | Aparece un notch dibujado en el monitor | Pendiente |
+| Abre la tapa y desconéctalo | El del monitor desaparece y la línea vuelve | Pendiente |
 
 ### V1.10 · Barra de menús oculta · Pendiente
 
@@ -534,3 +534,19 @@ La grabación de 14 s se hizo con la voz activada y el vídeo quedó bien. Tarda
 **Debe pasar:** se oyen tu voz y la canción, también en el navegador, y a la vez que la imagen. En la carpeta queda un solo archivo, en MP4. Sin permiso, el micrófono no se enciende y se abren los Ajustes del Sistema.
 
 **Anota** si hay eco sin auriculares, y si tu voz se oye baja al lado del sonido.
+
+## Mac sin notch
+
+### V10.1 · Notch dibujado · Pendiente
+
+En un Mac que no lo tenga, como un MacBook Neo, o en un MacBook con un monitor y la tapa cerrada. Instala con el comando del README.
+
+1. Mira el centro de la barra de menús: hay un notch negro y la mascota sale de detrás.
+2. Deja el cursor encima y luego haz clic.
+3. En Ajustes, apaga la isla y deja la mascota. Después, al revés.
+4. Abre una app con muchos menús, como Safari, y mira si el notch tapa alguno.
+5. Pon una app a pantalla completa y sal.
+
+**Debe pasar:** el notch no baja de la barra de menús. La mascota pisa donde acaba y desaparece entera al esconderse, también con la isla apagada. Con las dos apagadas no queda nada. A pantalla completa se oculta, y vuelve solo.
+
+**Anota** si el tamaño te parece bien, si la mascota se ve pequeña y si el notch tapa algún menú que uses.

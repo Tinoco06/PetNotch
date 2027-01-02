@@ -31,6 +31,17 @@ enum DesignTokens {
         iconMargin: 4
     )
 
+    /// Un notch dibujado es la propia isla en reposo: se ve entero, con las mismas curvas que abierta, y los
+    /// datos le caben dentro.
+    static func island(at geometry: NotchGeometry?) -> IslandMetrics {
+        var metrics = island
+        guard geometry?.isDrawn == true else { return metrics }
+        (metrics.idleInset, metrics.compactDrop) = (0, 0)
+        metrics.idleTopRadius = metrics.topRadius
+        metrics.holdsWings = true
+        return metrics
+    }
+
     /// El panel abierto crece con cada fila de tarjetas. Con dos mide lo que dice `island`.
     static func expandedHeight(rows: Int) -> CGFloat { 40 + 60 * CGFloat(max(1, rows)) }
 

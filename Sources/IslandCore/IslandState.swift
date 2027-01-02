@@ -7,9 +7,9 @@ public struct IslandState: Sendable {
     public typealias Instant = ContinuousClock.Instant
 
     public enum Phase: Sendable, Equatable, CaseIterable {
-        /// Sin notch, a pantalla completa o con la pantalla apagada.
+        /// Apagada, a pantalla completa o con la pantalla apagada.
         case hidden
-        /// Oculta tras el notch.
+        /// Oculta tras el notch. Si no lo hay, es la isla quien lo dibuja.
         case idle
         /// Una actividad, en las alas.
         case compact
@@ -23,7 +23,7 @@ public struct IslandState: Sendable {
     }
 
     public enum Event: Sendable, Equatable {
-        /// Hay notch y la ventana se puede ver.
+        /// Hay dónde ponerla y la ventana se puede ver.
         case available(Bool)
         case pointer(inside: Bool)
         case click

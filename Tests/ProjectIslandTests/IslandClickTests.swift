@@ -37,11 +37,11 @@ struct IslandClickTests {
         model.notch = CGRect(x: 148, y: 0, width: 184, height: 33)
     }
 
-    private func show(_ phase: IslandState.Phase, _ content: IslandModel.Content = .empty) {
+    private func show(_ phase: IslandState.Phase, _ content: IslandModel.Content = .empty, metrics: IslandMetrics = DesignTokens.island) {
         model.phase = phase
         model.content = content
         model.layout = IslandLayout(
-            phase: phase, notch: model.notch, wings: .none, trailingGap: 264, metrics: DesignTokens.island
+            phase: phase, notch: model.notch, wings: .none, trailingGap: 264, metrics: metrics
         )
         panel.contentView?.layoutSubtreeIfNeeded()
     }
@@ -52,6 +52,19 @@ struct IslandClickTests {
         model.onClick = { clicks += 1 }
         show(.idle)
         for x in [152.0, 240, 328] { try press(CGPoint(x: x, y: y), in: panel) }
+        #expect(clicks == 3)
+    }
+
+    @Test("Un notch dibujado se pulsa igual, de arriba abajo, y alrededor tampoco recibe nada", arguments: [0.25, 1, 16, 29])
+    func drawnNotch(y: CGFloat) throws {
+        let geometry = try farAwayWithoutNotch()
+        var clicks = 0
+        model.onClick = { clicks += 1 }
+        model.notch = geometry.notchFrame(in: geometry.panelFrame(size: DesignTokens.panelSize))
+        show(.idle, metrics: DesignTokens.island(at: geometry))
+        for x in [168.0, 240, 312] { try press(CGPoint(x: x, y: y), in: panel) }
+        #expect(clicks == 3)
+        for (x, y) in [(240.0, 40.0), (140, 10), (340, 10)] { try press(CGPoint(x: x, y: y), in: panel) }
         #expect(clicks == 3)
     }
 
